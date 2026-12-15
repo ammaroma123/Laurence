@@ -1,7 +1,30 @@
 module ApplicationHelper
+  QAR_PER_USD = BigDecimal("3.64") # the riyal is pegged to the dollar
+
+  # The QAR / USD switch: when USD is on, every price on screen is shown in USD
+  # (converted through QAR with each city's rate). Printed invoices stay as sold.
+  def show_usd? = session[:display_currency] == "USD"
+
   def money(amount, currency = "QAR")
     return "—" if amount.nil?
+    if show_usd? && currency != "USD"
+      amount = to_qar(amount, currency) / QAR_PER_USD
+      currency = "USD"
+    end
     "#{number_with_delimiter(format('%.2f', amount))} #{currency}"
+  end
+
+  def to_qar(amount, currency)
+    return amount.to_d if currency == "QAR"
+    return amount.to_d * QAR_PER_USD if currency == "USD"
+    rate = (@rates ||= Branch.group(:currency).maximum(:rate_to_qar))[currency] || 1
+    amount.to_d * rate
+  end
+
+  # Exact QAR, never converted (invoices, receipts).
+  def qar_exact(amount)
+    return "—" if amount.nil?
+    "#{number_with_delimiter(format('%.2f', amount))} QAR"
   end
 
   # Pieces, selling value and cost of a holder and everyone under them.
@@ -34,10 +57,7 @@ module ApplicationHelper
     safe_join(tags, " ")
   end
 
-  def qar(amount)
-    return "—" if amount.nil?
-    "#{number_with_delimiter(format('%.2f', amount))} QAR"
-  end
+  def qar(amount) = money(amount, "QAR")
 
   STATUS_LABELS = { "in_stock" => "IN · In stock", "reserved" => "IN · Reserved", "sold" => "S · Sold",
                     "returned_to_supplier" => "RS · Returned", "out_for_repair" => "R · Repair" }.freeze

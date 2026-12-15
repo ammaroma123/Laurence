@@ -38,6 +38,7 @@
           <% end %>
         </div>
         <div class="px-3 space-y-2">
+          <%= render "shared/currency_switch" %>
           <%= link_to "Sell", new_sale_path, class: "btn-primary w-full" %>
           <%= link_to "Add stock", new_purchase_path, class: "btn-light w-full" %>
         </div>
@@ -73,6 +74,7 @@
       <header class="lg:hidden border-b border-zinc-200 bg-white/95 backdrop-blur sticky top-0 z-30 no-print">
         <div class="px-3 flex items-center gap-2 h-12">
           <%= link_to store.name, root_path, class: "font-serif text-xl mr-auto" %>
+          <%= render "shared/currency_switch" %>
           <%= link_to "Sell", new_sale_path, class: "btn-primary !min-h-9 !py-1.5" %>
           <details class="relative">
             <summary class="list-none cursor-pointer text-sm text-zinc-600 px-2 py-1.5">More</summary>

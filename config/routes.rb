@@ -40,6 +40,7 @@ Rails.application.routes.draw do
   get "reports/sales", to: "reports#sales", as: :sales_report
   resources :users, only: %i[index new create edit update]
   resource :settings, only: :edit
+  resource :display_currency, only: :update
   resources :stores, path: "shops", only: %i[index new create edit update] do
     post :switch, on: :member
     resources :code_series, only: :create

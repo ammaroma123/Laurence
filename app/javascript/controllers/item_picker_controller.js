@@ -37,7 +37,7 @@ export default class extends Controller {
         <div class="flex-1 min-w-0"><div class="font-medium truncate">${esc(w.title)}</div>
         <div class="text-xs text-zinc-500">${esc(w.code)}${w.supplier ? " · from " + esc(w.supplier) : ""}${w.sold_before ? ' · <span class="text-rose-700 font-medium">Sold before</span>' : ""}${w.reference_number ? " · Ref " + esc(w.reference_number) : ""}${w.serial_number ? " · S/N " + esc(w.serial_number) : ""}</div>
         ${(w.whereabouts || w.other_store) ? `<div class="text-xs font-medium text-brand-700 mt-0.5">${w.other_store ? esc(w.store) + " · " : ""}${esc(w.whereabouts || "")}</div>` : ""}</div>
-        <div class="text-sm font-semibold">${w.asking_price ? Number(w.asking_price).toLocaleString() + " " + (w.currency || "QAR") : ""}</div>
+        <div class="text-sm font-semibold">${esc(w.price_label || "")}</div>
       </button>`).join("")
   }
 

@@ -21,7 +21,7 @@
 
     <div>
       <div class="text-2xl font-semibold tabular-nums"><%= money @item.asking_price, @item.branch.currency %></div>
-      <% if @item.branch.currency != "QAR" && @item.asking_price %><div class="text-sm text-zinc-500">≈ <%= qar @item.value_in_qar %></div><% end %>
+      <% if @item.branch.currency != "QAR" && @item.asking_price && !show_usd? %><div class="text-sm text-zinc-500">≈ <%= qar @item.value_in_qar %></div><% end %>
     </div>
 
     <% if show_whereabouts?(current_store) %>

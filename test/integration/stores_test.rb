@@ -103,6 +103,21 @@ class StoresTest < ActionDispatch::IntegrationTest
     assert_equal order.sort, order, "Doha first, then outside, then sold"
   end
 
+  test "QAR / USD switch shows prices in dollars, invoice stays in riyals" do
+    add_watches(@watch_shop, where: "#{@dubai.id}:", models: [ [ "Sky-Dweller", "36400" ] ])
+    add_watches(@watch_shop, where: "#{@doha.id}:", models: [ [ "Datejust", "36400" ] ])
+    patch display_currency_path(currency: "USD")
+    get items_path
+    assert_match "10,000.00 USD", response.body   # 36,400 QAR / 3.64
+    assert_match "9,900.00 USD", response.body    # 36,400 AED * 0.99 / 3.64
+    post sales_path, params: { sale: { item_id: Item.find_by(model: "Datejust").id, new_customer_name: "B", price: "36400", payment_method: "cash" } }
+    get invoice_sale_path(Sale.all_stores.last)
+    assert_match "36,400.00 QAR", response.body
+    patch display_currency_path(currency: "QAR")
+    get items_path
+    assert_match "36,400.00 AED", response.body
+  end
+
   test "moving a watch to another person logs it" do
     post switch_store_path(@watch_shop)
     add_watches(@watch_shop, where: "#{@doha.id}:", models: [ [ "Day-Date", "90000" ] ])

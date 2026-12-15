@@ -51,24 +51,24 @@
             <div class="text-xs text-zinc-500"><%= [i.code, (i.reference_number && "Ref #{i.reference_number}"), (i.serial_number && "S/N #{i.serial_number}"),
                                                      i.karat, (i.weight_grams && "#{i.weight_grams.to_s('F')} g"), i.stones].compact_blank.join(" · ") %></div>
           </td>
-          <td class="py-3 text-right font-medium tabular-nums"><%= qar si.price %></td>
+          <td class="py-3 text-right font-medium tabular-nums"><%= qar_exact si.price %></td>
         </tr>
       <% end %>
     </tbody>
   </table>
 
   <div class="ml-auto w-80 space-y-1.5">
-    <div class="flex justify-between"><span>Subtotal</span><span class="tabular-nums"><%= qar @sale.subtotal %></span><span class="ar text-zinc-500">المجموع الفرعي</span></div>
+    <div class="flex justify-between"><span>Subtotal</span><span class="tabular-nums"><%= qar_exact @sale.subtotal %></span><span class="ar text-zinc-500">المجموع الفرعي</span></div>
     <% if @sale.discount.positive? %>
-      <div class="flex justify-between"><span>Discount</span><span class="tabular-nums">− <%= qar @sale.discount %></span><span class="ar text-zinc-500">الخصم</span></div>
+      <div class="flex justify-between"><span>Discount</span><span class="tabular-nums">− <%= qar_exact @sale.discount %></span><span class="ar text-zinc-500">الخصم</span></div>
     <% end %>
-    <div class="flex justify-between font-bold text-base border-t border-zinc-300 pt-2"><span>Total</span><span class="tabular-nums"><%= qar @sale.total %></span><span class="ar">الإجمالي</span></div>
-    <div class="flex justify-between text-zinc-600"><span>Paid</span><span class="tabular-nums"><%= qar @sale.amount_paid %></span><span class="ar">المدفوع</span></div>
+    <div class="flex justify-between font-bold text-base border-t border-zinc-300 pt-2"><span>Total</span><span class="tabular-nums"><%= qar_exact @sale.total %></span><span class="ar">الإجمالي</span></div>
+    <div class="flex justify-between text-zinc-600"><span>Paid</span><span class="tabular-nums"><%= qar_exact @sale.amount_paid %></span><span class="ar">المدفوع</span></div>
     <% if @sale.balance_due.positive? %>
-      <div class="flex justify-between font-semibold"><span>Balance due</span><span class="tabular-nums"><%= qar @sale.balance_due %></span><span class="ar">المتبقي</span></div>
+      <div class="flex justify-between font-semibold"><span>Balance due</span><span class="tabular-nums"><%= qar_exact @sale.balance_due %></span><span class="ar">المتبقي</span></div>
     <% end %>
     <% if @sale.refunded.positive? %>
-      <div class="flex justify-between text-zinc-600"><span>Refunded</span><span class="tabular-nums"><%= qar @sale.refunded %></span><span class="ar">المسترد</span></div>
+      <div class="flex justify-between text-zinc-600"><span>Refunded</span><span class="tabular-nums"><%= qar_exact @sale.refunded %></span><span class="ar">المسترد</span></div>
     <% end %>
   </div>
 

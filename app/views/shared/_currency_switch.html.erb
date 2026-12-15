@@ -1,0 +1,6 @@
+<div class="inline-flex w-full lg:w-full max-lg:w-auto rounded-full bg-zinc-900/5 p-1 text-xs font-semibold">
+  <% %w[QAR USD].each do |c| on = (show_usd? ? "USD" : "QAR") == c %>
+    <%= button_to c, display_currency_path(currency: c), method: :patch, form_class: "flex-1",
+                  class: "w-full rounded-full px-3 py-1.5 #{on ? 'bg-white text-ink shadow-sm' : 'text-zinc-500 hover:text-ink'}" %>
+  <% end %>
+</div>
