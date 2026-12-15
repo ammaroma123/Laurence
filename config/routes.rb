@@ -38,7 +38,16 @@ Rails.application.routes.draw do
   resources :expenses, except: :show
   get "reports/sales", to: "reports#sales", as: :sales_report
   resources :users, only: %i[index new create edit update]
-  resource :settings, only: %i[edit update]
+  resource :settings, only: :edit
+  resources :stores, only: %i[index new create edit update] do
+    post :switch, on: :member
+    resources :code_series, only: :create
+  end
+  resources :branches, only: :show do
+    resources :holders, only: %i[create]
+  end
+  resources :holders, only: %i[show edit update]
+  get "stock/where", to: "branches#index", as: :stock_where
 
   get "up" => "rails/health#show", as: :rails_health_check
 end

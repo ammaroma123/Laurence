@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
-  <% setting = Setting.current %>
+  <% store = Current.store || Store.ordered.first || Store.new(name: "Laurence") %>
   <head>
-    <title><%= content_for(:title) || setting.shop_name %></title>
+    <title><%= content_for(:title) || store.name %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="<%= setting.shop_name %>">
+    <meta name="apple-mobile-web-app-title" content="<%= store.name %>">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <%= yield :head %>
@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
-    <style>:root { --accent: <%= setting.accent_hex %>; }</style>
+    <style>:root { --accent: <%= store.accent_hex %>; }</style>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
   </head>
@@ -24,7 +24,19 @@
     <% if authenticated? %>
       <%# Computer: fixed sidebar with words. Phone: top bar + bottom bar. %>
       <aside class="sidebar hidden lg:flex fixed w-56 flex-col z-20 no-print">
-        <div class="px-5 h-16 flex items-center"><%= link_to setting.shop_name, root_path, class: "font-serif text-2xl side-strong" %></div>
+        <div class="px-5 pt-4 pb-2">
+          <%= link_to store.name, root_path, class: "font-serif text-2xl side-strong" %>
+          <% if current_user.stores.many? %>
+            <details class="relative mt-1">
+              <summary class="list-none cursor-pointer text-xs side-muted hover:opacity-80">Switch store</summary>
+              <div class="absolute left-0 mt-2 w-52 card py-1 z-40 text-sm">
+                <% current_user.stores.each do |s| %>
+                  <%= button_to s.name, switch_store_path(s), class: "w-full text-left px-4 py-2 hover:bg-zinc-50 #{'font-semibold' if s == store}" %>
+                <% end %>
+              </div>
+            </details>
+          <% end %>
+        </div>
         <div class="px-3 space-y-2">
           <%= link_to "Sell", new_sale_path, class: "btn-primary w-full" %>
           <%= link_to "Add stock", new_purchase_path, class: "btn-light w-full" %>
@@ -32,12 +44,13 @@
         <nav class="mt-5 px-3 flex flex-col gap-0.5 text-sm overflow-y-auto">
           <%= side_link "Home", root_path %>
           <%= side_link "Stock", items_path %>
+          <% if show_whereabouts?(store) %><%= side_link "Where the stock is", stock_where_path %><% end %>
           <%= side_link "Sales", sales_path %>
           <%= side_link "Customers", customers_path %>
           <div class="mt-4 mb-1 px-3 text-xs font-medium side-muted">Shop floor</div>
-          <%= side_link "Daily count", count_sheets_path %>
+          <% if store.uses_shelf_map %><%= side_link "Daily count", count_sheets_path %><% end %>
           <%= side_link "Movement log", movements_path %>
-          <%= side_link "Tray cards", tray_cards_path %>
+          <% if store.uses_shelf_map %><%= side_link "Tray cards", tray_cards_path %><% end %>
           <%= side_link "Supplier cards", suppliers_path %>
           <%= side_link "Stock in", purchases_path %>
           <div class="mt-4 mb-1 px-3 text-xs font-medium side-muted">Money</div>
@@ -47,7 +60,8 @@
           <% if current_user.owner? %>
             <div class="mt-4 mb-1 px-3 text-xs font-medium side-muted">Owner</div>
             <%= side_link "Users", users_path %>
-            <%= side_link "Settings", edit_settings_path %>
+            <%= side_link "Stores", stores_path %>
+            <%= side_link "Store settings", edit_store_path(store) %>
           <% end %>
         </nav>
         <div class="mt-auto px-5 py-4 text-sm flex items-center justify-between">
@@ -58,18 +72,22 @@
 
       <header class="lg:hidden border-b border-zinc-200 bg-white/95 backdrop-blur sticky top-0 z-30 no-print">
         <div class="px-3 flex items-center gap-2 h-12">
-          <%= link_to setting.shop_name, root_path, class: "font-serif text-xl mr-auto" %>
+          <%= link_to store.name, root_path, class: "font-serif text-xl mr-auto" %>
           <%= link_to "Sell", new_sale_path, class: "btn-primary !min-h-9 !py-1.5" %>
           <details class="relative">
             <summary class="list-none cursor-pointer text-sm text-zinc-600 px-2 py-1.5">More</summary>
             <div class="absolute right-0 mt-2 w-48 card py-1 shadow-lg text-sm">
-              <% [["Add stock", new_purchase_path], ["Daily count", count_sheets_path], ["Movement log", movements_path], ["Tray cards", tray_cards_path],
-                  ["Supplier cards", suppliers_path], ["Stock in", purchases_path], ["Sales report", sales_report_path], ["Returns", sale_returns_path], ["Expenses", expenses_path]].each do |label, path| %>
+              <% [["Add stock", new_purchase_path], (["Daily count", count_sheets_path] if store.uses_shelf_map), ["Movement log", movements_path], (["Tray cards", tray_cards_path] if store.uses_shelf_map),
+                  ["Supplier cards", suppliers_path], ["Stock in", purchases_path], ["Sales report", sales_report_path], ["Returns", sale_returns_path], ["Expenses", expenses_path]].compact.each do |label, path| %>
                 <%= link_to label, path, class: "block px-4 py-2.5 hover:bg-zinc-50" %>
               <% end %>
               <% if current_user.owner? %>
                 <%= link_to "Users", users_path, class: "block px-4 py-2.5 hover:bg-zinc-50" %>
-                <%= link_to "Settings", edit_settings_path, class: "block px-4 py-2.5 hover:bg-zinc-50" %>
+                <%= link_to "Stores", stores_path, class: "block px-4 py-2.5 hover:bg-zinc-50" %>
+                <%= link_to "Store settings", edit_store_path(store), class: "block px-4 py-2.5 hover:bg-zinc-50" %>
+              <% end %>
+              <% current_user.stores.where.not(id: store.id).each do |s| %>
+                <%= button_to "Switch to #{s.name}", switch_store_path(s), class: "w-full text-left px-4 py-2.5 hover:bg-zinc-50" %>
               <% end %>
               <%= button_to "Log out", session_path, method: :delete, class: "w-full text-left px-4 py-2.5 hover:bg-zinc-50" %>
             </div>

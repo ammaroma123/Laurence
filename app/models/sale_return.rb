@@ -1,6 +1,7 @@
 # A customer brings back one or more items from a sale. Items go back to a shop location,
 # the movement log records it, and the refund is written down. Nothing is deleted.
 class SaleReturn < ApplicationRecord
+  include StoreScoped
   REFUND_METHODS = Purchase::PAYMENT_METHODS
 
   belongs_to :sale
@@ -20,13 +21,13 @@ class SaleReturn < ApplicationRecord
 
   def assign_defaults
     self.returned_on ||= Date.current
-    self.number = format("RET-%04d", Counter.next!("return")) if number.blank?
+    self.number = format("RET-%04d", Counter.next!("return:#{store_id}")) if number.blank?
   end
 
   def has_items
     errors.add(:base, "Pick at least one item to return") if return_items.empty?
     return_items.each do |ri|
-      errors.add(:base, "Choose where #{ri.item&.code} goes back to") unless Shop.valid_location?(ri.back_to_location)
+      errors.add(:base, "Choose where #{ri.item&.code} goes back to") unless Shop.location_ok?(store, ri.back_to_location)
     end
   end
 

@@ -1,5 +1,6 @@
 class PurchasesController < ApplicationController
   include PicksCustomer
+  include PicksWhereabouts
 
   def index
     @purchases = Purchase.includes(:supplier, :items).order(created_at: :desc).limit(200)
@@ -16,7 +17,8 @@ class PurchasesController < ApplicationController
 
   def create
     @purchase = Purchase.new(purchase_params.merge(user: current_user))
-    @purchase.supplier = Shop.supplier_for(@purchase.series) || pick_customer(params[:purchase])
+    @purchase.assign_attributes(picked_whereabouts(params.dig(:purchase, :whereabouts)))
+    @purchase.supplier = current_store.code_series.find_by(code: @purchase.series)&.supplier || pick_customer(params[:purchase])
 
     if @purchase.supplier.nil? || @purchase.series.blank?
       @purchase.errors.add(:base, "Pick the code series") if @purchase.series.blank?

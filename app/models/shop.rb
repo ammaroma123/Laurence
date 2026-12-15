@@ -1,19 +1,7 @@
-# Everything that comes from the LAURENCE shop manual: item code series
-# (Ch. 2), shop locations (Ch. 3) and status / movement codes.
+# Shared lists: item kinds, the LAURENCE shelf map (manual Ch. 3, used by
+# stores with "uses shelf map" on), and status / movement codes.
+# Code series live per store in the code_series table.
 module Shop
-  # code => what it is. supplier_code links the series to a supplier.
-  SERIES = {
-    "LJ-J"     => { name: "Shop jewelry",                    category: "jewelry",         ownership: "own" },
-    "LJ-CJ"    => { name: "Consignment jewelry",             category: "jewelry",         ownership: "consignment" },
-    "LJ-CBJ"   => { name: "Consignment branded jewelry",     category: "branded_jewelry", ownership: "consignment" },
-    "LJ-J-SR"  => { name: "Jewelry from Samer Rajeh",        category: "jewelry",         ownership: "supplier", supplier_code: "SR" },
-    "LJ-W-SR"  => { name: "Watches from Samer Rajeh",        category: "watch",           ownership: "supplier", supplier_code: "SR" },
-    "LJ-BJ-SR" => { name: "Branded jewelry from Samer Rajeh", category: "branded_jewelry", ownership: "supplier", supplier_code: "SR" },
-    "LJ-J-DAV" => { name: "Jewelry from Davio",              category: "jewelry",         ownership: "supplier", supplier_code: "DAV" }
-  }.freeze
-
-  SUPPLIERS = { "SR" => "Samer Rajeh", "DAV" => "Davio" }.freeze
-
   CATEGORIES = { "jewelry" => "Jewelry", "watch" => "Watch", "branded_jewelry" => "Branded jewelry" }.freeze
 
   SHOWCASE_LOCATIONS = ((1..8).map { |s| "#{s}B" } + (1..8).map { |s| "#{s}C" } + %w[M1-A M2-A O1 O2]).freeze
@@ -35,13 +23,13 @@ module Shop
     LOCATIONS.include?(address) || LOCATIONS.any? { |l| address.match?(/\A#{Regexp.escape(l)}-\d+\z/) }
   end
 
-  def self.showcase?(address)
-    SHOWCASE_LOCATIONS.any? { |l| address == l || address.to_s.start_with?("#{l}-") }
+  # Stores on the shelf map need a map address; others take any place name.
+  def self.location_ok?(store, address)
+    return false if address.blank?
+    store&.uses_shelf_map ? valid_location?(address) : true
   end
 
-  def self.supplier_for(series)
-    code = SERIES.dig(series, :supplier_code)
-    return unless code
-    Customer.find_or_create_by!(supplier_code: code) { |c| c.name = SUPPLIERS.fetch(code) }
+  def self.showcase?(address)
+    SHOWCASE_LOCATIONS.any? { |l| address == l || address.to_s.start_with?("#{l}-") }
   end
 end

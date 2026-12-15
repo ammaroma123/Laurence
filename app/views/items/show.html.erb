@@ -28,7 +28,8 @@
     <% end %>
 
     <dl class="detail-list">
-      <div><dt>Location</dt><dd class="tabular-nums"><%= @item.location || "Not in the shop" %></dd></div>
+      <% if show_whereabouts?(current_store) %><div><dt>Where</dt><dd><%= @item.holder ? link_to(@item.holder.chain, @item.holder, class: "text-brand-600") : @item.branch.name %></dd></div><% end %>
+      <div><dt><%= current_store.uses_shelf_map ? "Location" : "Shelf" %></dt><dd class="tabular-nums"><%= @item.location || (current_store.uses_shelf_map ? "Not in the shop" : "—") %></dd></div>
       <% if @item.jewelry? %>
         <div><dt>Type</dt><dd><%= @item.jewelry_type %></dd></div>
         <div><dt>Karat</dt><dd><%= @item.karat.presence || "—" %></dd></div>

@@ -1,0 +1,93 @@
+require "test_helper"
+
+class StoresTest < ActionDispatch::IntegrationTest
+  setup do
+    @owner = sign_in
+    @watch_shop = Store.create!(name: "Chrono", invoice_prefix: "W")
+    @doha = @watch_shop.default_branch
+    @dubai = @watch_shop.branches.create!(name: "Dubai", currency: "AED", rate_to_qar: "0.99")
+    @watch_shop.code_series.create!(code: "CW", name: "Our watches", category: "watch", ownership: "own")
+  end
+
+  def add_watches(store, where:, models:)
+    post switch_store_path(store)
+    post purchases_path, params: { purchase: { series: store.code_series.first.code, payment_method: "cash", new_customer_name: "Seller", whereabouts: where,
+                                               items_attributes: models.each_with_index.to_h { |(m, price), n| [ n.to_s, { brand: "Rolex", model: m, cost_price: price, asking_price: price } ] } } }
+  end
+
+  test "stores keep their stock and invoices apart" do
+    add_watches(@watch_shop, where: "#{@doha.id}:", models: [ [ "GMT", "50000" ] ])
+    assert_equal "CW-0001", Item.all_stores.last.code
+    get items_path
+    assert_match "GMT", response.body
+
+    post switch_store_path(@store)
+    get items_path
+    assert_no_match "GMT", response.body
+    get items_path(stores: "all")
+    assert_match "GMT", response.body
+    assert_match "Chrono", response.body
+
+    post switch_store_path(@watch_shop)
+    post sales_path, params: { sale: { item_id: Item.all_stores.last.id, new_customer_name: "Buyer", price: "50000", payment_method: "cash" } }
+    assert_equal "W-0001", Sale.all_stores.last.number
+  end
+
+  test "holders tree: Dubai, Naji and the people Naji passed watches to, each with its worth" do
+    post switch_store_path(@watch_shop)
+    post branch_holders_path(@dubai), params: { holder: { name: "Naji" } }
+    naji = Holder.find_by!(name: "Naji")
+    post branch_holders_path(@dubai), params: { holder: { name: "Ali", parent_id: naji.id } }
+    ali = Holder.find_by!(name: "Ali")
+
+    add_watches(@watch_shop, where: "#{@dubai.id}:#{naji.id}", models: [ [ "Daytona", "100000" ] ])
+    add_watches(@watch_shop, where: "#{@dubai.id}:#{ali.id}", models: [ [ "Sub", "40000" ], [ "Explorer", "30000" ] ])
+
+    assert_equal 3, naji.all_items.count
+    assert_equal 2, ali.all_items.count
+    assert_equal "Dubai · Naji · Ali", Item.find_by(model: "Sub").whereabouts
+
+    get stock_where_path
+    assert_match "170,000.00 AED", response.body
+    get branch_path(@dubai)
+    assert_match "170,000.00 AED", response.body
+    assert_match "70,000.00 AED", response.body
+    get holder_path(ali)
+    assert_match "Explorer", response.body
+    assert_no_match "Daytona", response.body
+
+    get items_path(q: "Explorer")
+    assert_match "Dubai · Naji · Ali", response.body
+  end
+
+  test "moving a watch to another person logs it" do
+    post switch_store_path(@watch_shop)
+    add_watches(@watch_shop, where: "#{@doha.id}:", models: [ [ "Day-Date", "90000" ] ])
+    item = Item.last
+    post branch_holders_path(@dubai), params: { holder: { name: "Naji" } }
+    patch item_path(item), params: { item: { brand: "Rolex", whereabouts: "#{@dubai.id}:#{Holder.last.id}" } }
+    assert_equal @dubai, item.reload.branch
+    assert_equal "Now in Dubai · Naji", item.movements.last.details
+  end
+
+  test "staff only see their own store" do
+    staff = User.create!(email_address: "s@test.qa", password: "secret123", role: "staff", store: @store)
+    delete session_path
+    sign_in staff
+    post switch_store_path(@watch_shop)
+    assert_response :not_found
+    get stores_path
+    assert_redirected_to root_path
+  end
+
+  test "owner adds a store with a code series" do
+    post stores_path, params: { store: { name: "Third", invoice_prefix: "t3" } }
+    store = Store.last
+    assert_equal "T3", store.invoice_prefix
+    assert_equal 1, store.branches.count
+    post store_code_series_index_path(store), params: { code_series: { code: "t3-w", name: "Watches", category: "watch", ownership: "own" } }
+    assert_equal "T3-W", store.code_series.last.code
+    patch store_path(store), params: { store: { branches_attributes: { "1" => { name: "Hong Kong", currency: "HKD", rate_to_qar: "0.47" } } } }
+    assert_equal %w[Third Hong\ Kong], store.branches.reload.map(&:name)
+  end
+end

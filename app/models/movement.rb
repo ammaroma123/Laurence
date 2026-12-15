@@ -1,5 +1,7 @@
 # One line of the Movement Log (manual Ch. 3).
 class Movement < ApplicationRecord
+  include StoreScoped
+  before_validation { self.store_id ||= item&.store_id }
   belongs_to :item
   belongs_to :sale, optional: true
   belongs_to :taken_by, class_name: "User", optional: true

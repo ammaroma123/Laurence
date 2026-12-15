@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_220200) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -42,6 +42,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_210000) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "branches", force: :cascade do |t|
+    t.bigint "store_id", null: false
+    t.string "name", null: false
+    t.string "currency", default: "QAR", null: false
+    t.decimal "rate_to_qar", precision: 14, scale: 6, default: "1.0", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["store_id"], name: "index_branches_on_store_id"
+  end
+
+  create_table "code_series", force: :cascade do |t|
+    t.bigint "store_id", null: false
+    t.string "code", null: false
+    t.string "name", null: false
+    t.string "category", null: false
+    t.string "ownership", default: "own", null: false
+    t.bigint "supplier_id"
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["code"], name: "index_code_series_on_code", unique: true
+    t.index ["store_id"], name: "index_code_series_on_store_id"
+    t.index ["supplier_id"], name: "index_code_series_on_supplier_id"
+  end
+
   create_table "count_sheets", force: :cascade do |t|
     t.date "counted_on", null: false
     t.datetime "closed_at"
@@ -50,9 +76,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_210000) do
     t.bigint "owner_checked_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "store_id", null: false
     t.index ["closed_by_id"], name: "index_count_sheets_on_closed_by_id"
-    t.index ["counted_on"], name: "index_count_sheets_on_counted_on", unique: true
     t.index ["owner_checked_by_id"], name: "index_count_sheets_on_owner_checked_by_id"
+    t.index ["store_id", "counted_on"], name: "index_count_sheets_on_store_id_and_counted_on", unique: true
+    t.index ["store_id"], name: "index_count_sheets_on_store_id"
   end
 
   create_table "counters", force: :cascade do |t|
@@ -89,8 +117,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_210000) do
     t.bigint "user_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "store_id", null: false
     t.index ["spent_on"], name: "index_expenses_on_spent_on"
+    t.index ["store_id"], name: "index_expenses_on_store_id"
     t.index ["user_id"], name: "index_expenses_on_user_id"
+  end
+
+  create_table "holders", force: :cascade do |t|
+    t.bigint "branch_id", null: false
+    t.bigint "parent_id"
+    t.string "name", null: false
+    t.string "phone"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["branch_id"], name: "index_holders_on_branch_id"
+    t.index ["parent_id"], name: "index_holders_on_parent_id"
   end
 
   create_table "items", force: :cascade do |t|
@@ -121,13 +163,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_210000) do
     t.decimal "weight_grams", precision: 10, scale: 3
     t.string "stones"
     t.string "location"
+    t.bigint "store_id", null: false
+    t.bigint "branch_id", null: false
+    t.bigint "holder_id"
+    t.index ["branch_id"], name: "index_items_on_branch_id"
     t.index ["brand"], name: "index_items_on_brand"
     t.index ["code"], name: "index_items_on_code", unique: true
+    t.index ["holder_id"], name: "index_items_on_holder_id"
     t.index ["location"], name: "index_items_on_location"
     t.index ["purchase_id"], name: "index_items_on_purchase_id"
     t.index ["serial_number"], name: "index_items_on_serial_number", unique: true, where: "((serial_number IS NOT NULL) AND ((serial_number)::text <> ''::text))"
     t.index ["series", "series_number"], name: "index_items_on_series_and_series_number", unique: true
     t.index ["status"], name: "index_items_on_status"
+    t.index ["store_id"], name: "index_items_on_store_id"
     t.index ["supplier_id"], name: "index_items_on_supplier_id"
   end
 
@@ -162,10 +210,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_210000) do
     t.bigint "checked_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "store_id", null: false
     t.index ["checked_by_id"], name: "index_movements_on_checked_by_id"
     t.index ["closed_on"], name: "index_movements_on_closed_on"
     t.index ["item_id"], name: "index_movements_on_item_id"
     t.index ["sale_id"], name: "index_movements_on_sale_id"
+    t.index ["store_id"], name: "index_movements_on_store_id"
     t.index ["taken_by_id"], name: "index_movements_on_taken_by_id"
   end
 
@@ -189,7 +239,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_210000) do
     t.bigint "user_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["number"], name: "index_purchases_on_number", unique: true
+    t.bigint "store_id", null: false
+    t.index ["store_id", "number"], name: "index_purchases_on_store_id_and_number", unique: true
+    t.index ["store_id"], name: "index_purchases_on_store_id"
     t.index ["supplier_id"], name: "index_purchases_on_supplier_id"
     t.index ["user_id"], name: "index_purchases_on_user_id"
   end
@@ -225,8 +277,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_210000) do
     t.bigint "user_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["number"], name: "index_sale_returns_on_number", unique: true
+    t.bigint "store_id", null: false
     t.index ["sale_id"], name: "index_sale_returns_on_sale_id"
+    t.index ["store_id", "number"], name: "index_sale_returns_on_store_id_and_number", unique: true
+    t.index ["store_id"], name: "index_sale_returns_on_store_id"
     t.index ["user_id"], name: "index_sale_returns_on_user_id"
   end
 
@@ -242,8 +296,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_210000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.decimal "discount", precision: 12, scale: 2, default: "0.0", null: false
+    t.bigint "store_id", null: false
     t.index ["customer_id"], name: "index_sales_on_customer_id"
-    t.index ["number"], name: "index_sales_on_number", unique: true
+    t.index ["store_id", "number"], name: "index_sales_on_store_id_and_number", unique: true
+    t.index ["store_id"], name: "index_sales_on_store_id"
     t.index ["user_id"], name: "index_sales_on_user_id"
   end
 
@@ -256,17 +312,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_210000) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
-  create_table "settings", force: :cascade do |t|
-    t.string "shop_name", default: "Laurence", null: false
+  create_table "stores", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "name_ar"
     t.string "accent", default: "blue", null: false
     t.string "address"
-    t.string "phone"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.string "shop_name_ar"
     t.string "address_ar"
+    t.string "phone"
     t.text "invoice_terms"
     t.text "invoice_terms_ar"
+    t.string "invoice_prefix", default: "INV", null: false
+    t.boolean "uses_shelf_map", default: false, null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "users", force: :cascade do |t|
@@ -276,33 +335,50 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_210000) do
     t.datetime "updated_at", null: false
     t.string "name"
     t.string "role", default: "staff", null: false
+    t.bigint "store_id"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
+    t.index ["store_id"], name: "index_users_on_store_id"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "branches", "stores"
+  add_foreign_key "code_series", "customers", column: "supplier_id"
+  add_foreign_key "code_series", "stores"
+  add_foreign_key "count_sheets", "stores"
   add_foreign_key "count_sheets", "users", column: "closed_by_id"
   add_foreign_key "count_sheets", "users", column: "owner_checked_by_id"
+  add_foreign_key "expenses", "stores"
   add_foreign_key "expenses", "users"
+  add_foreign_key "holders", "branches"
+  add_foreign_key "holders", "holders", column: "parent_id"
+  add_foreign_key "items", "branches"
   add_foreign_key "items", "customers", column: "supplier_id"
+  add_foreign_key "items", "holders"
   add_foreign_key "items", "purchases"
+  add_foreign_key "items", "stores"
   add_foreign_key "location_counts", "count_sheets"
   add_foreign_key "location_counts", "users", column: "evening_by_id"
   add_foreign_key "location_counts", "users", column: "morning_by_id"
   add_foreign_key "movements", "items"
   add_foreign_key "movements", "sales"
+  add_foreign_key "movements", "stores"
   add_foreign_key "movements", "users", column: "checked_by_id"
   add_foreign_key "movements", "users", column: "taken_by_id"
   add_foreign_key "payments", "sales"
   add_foreign_key "purchases", "customers", column: "supplier_id"
+  add_foreign_key "purchases", "stores"
   add_foreign_key "purchases", "users"
   add_foreign_key "return_items", "items"
   add_foreign_key "return_items", "sale_returns"
   add_foreign_key "sale_items", "items"
   add_foreign_key "sale_items", "sales"
   add_foreign_key "sale_returns", "sales"
+  add_foreign_key "sale_returns", "stores"
   add_foreign_key "sale_returns", "users"
   add_foreign_key "sales", "customers"
+  add_foreign_key "sales", "stores"
   add_foreign_key "sales", "users"
   add_foreign_key "sessions", "users"
+  add_foreign_key "users", "stores"
 end

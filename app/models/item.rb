@@ -1,10 +1,13 @@
 class Item < ApplicationRecord
+  include StoreScoped
   STATUSES = %w[in_stock reserved out_for_repair returned_to_supplier sold].freeze
   AVAILABLE = %w[in_stock reserved].freeze
   CONDITIONS = [ "New", "Unworn", "Excellent", "Very good", "Good", "Fair" ].freeze
 
   belongs_to :supplier, class_name: "Customer", optional: true
   belongs_to :purchase, optional: true
+  belongs_to :branch
+  belongs_to :holder, optional: true
   has_many :sale_items, dependent: :restrict_with_error
   has_many :sales, through: :sale_items
   has_many :movements, dependent: :restrict_with_error
@@ -15,7 +18,8 @@ class Item < ApplicationRecord
   normalizes :serial_number, :reference_number, :receipt_number, with: ->(v) { v.to_s.strip.presence }
   normalizes :location, with: ->(v) { v.to_s.strip.upcase.presence }
 
-  validates :series, inclusion: { in: Shop::SERIES.keys, message: "must be one of your code series" }, on: :create
+  validate :series_belongs_to_store, on: :create
+  validate :holder_in_branch
   validates :code, presence: true, on: :update
   validates :code, uniqueness: { case_sensitive: false }, allow_nil: true
   validates :category, inclusion: { in: Shop::CATEGORIES.keys }
@@ -43,7 +47,8 @@ class Item < ApplicationRecord
   def consignment? = ownership == "consignment"
   def status_code = Shop::STATUS_CODES[status]
   def category_name = Shop::CATEGORIES[category]
-  def series_name = Shop::SERIES.dig(series, :name)
+  def code_series = CodeSeries.find_by(code: series)
+  def series_name = code_series&.name
   def open_movement = movements.where(closed_on: nil).order(:created_at).last
 
   def title
@@ -53,6 +58,12 @@ class Item < ApplicationRecord
       [ brand, model ].compact_blank.join(" ")
     end
   end
+
+  # Where the piece is: city, who holds it, and the shelf spot if any.
+  def whereabouts = [ (holder ? holder.chain : branch&.name), location ].compact_blank.join(" · ")
+
+  def value_in_qar = branch.to_qar(asking_price || 0)
+  def cost_in_qar = branch.to_qar(cost_price || 0)
 
   def current_sale
     sales.where.not(status: "cancelled").order(created_at: :desc).first
@@ -71,11 +82,20 @@ class Item < ApplicationRecord
   private
 
   def apply_series
-    info = Shop::SERIES[series]
+    self.branch ||= store&.default_branch
+    info = store&.code_series&.find_by(code: series)
     return unless info
-    self.category = info[:category]
-    self.ownership = info[:ownership]
-    self.supplier = Shop.supplier_for(series) if info[:supplier_code]
+    self.category = info.category
+    self.ownership = info.ownership
+    self.supplier = info.supplier if info.supplier
+  end
+
+  def holder_in_branch
+    errors.add(:holder, "must be someone in #{branch&.name}") if holder && holder.branch_id != branch_id
+  end
+
+  def series_belongs_to_store
+    errors.add(:series, "must be one of this store's code series") unless store&.code_series&.exists?(code: series)
   end
 
   # Runs inside the save transaction, so a failed save never uses up a code.
@@ -86,7 +106,7 @@ class Item < ApplicationRecord
   end
 
   def location_on_shop_map
-    return if location.blank? || Shop.valid_location?(location)
+    return if location.blank? || Shop.location_ok?(store, location)
     errors.add(:location, "#{location} is not on the shop map (e.g. 3B, M1-A, O1, or 3B-2 for a tray)")
   end
 end

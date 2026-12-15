@@ -1,5 +1,6 @@
 # Tray Card (manual form 1), printable from the system so the paper always matches.
 class TrayCardsController < ApplicationController
+  before_action { redirect_to(root_path, alert: "This store doesn't use the shelf map.") unless current_store.uses_shelf_map }
   def index
     counts = Item.available.where.not(location: nil).group(:location).count
     @locations = (Shop::LOCATIONS + counts.keys).uniq.map { |l| [ l, counts[l].to_i ] }

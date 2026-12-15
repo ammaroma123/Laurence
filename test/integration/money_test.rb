@@ -70,7 +70,7 @@ class MoneyTest < ActionDispatch::IntegrationTest
     get expenses_path
     assert_match "3,000.00 QAR", response.body
 
-    staff = User.create!(email_address: "staff@test.qa", password: "secret123", role: "staff", name: "Ali")
+    staff = User.create!(email_address: "staff@test.qa", password: "secret123", role: "staff", name: "Ali", store: @store)
     delete session_path
     sign_in staff
     delete expense_path(Expense.last)
@@ -92,13 +92,13 @@ class MoneyTest < ActionDispatch::IntegrationTest
     assert response.body.start_with?("PK")
 
     delete session_path
-    sign_in User.create!(email_address: "staff2@test.qa", password: "secret123", role: "staff", name: "Ali")
+    sign_in User.create!(email_address: "staff2@test.qa", password: "secret123", role: "staff", name: "Ali", store: @store)
     get sales_report_path
     assert_no_match "Gross profit", response.body
   end
 
   test "settings keep the Arabic shop name for the invoice" do
-    patch settings_path, params: { setting: { shop_name_ar: "لورانس", invoice_terms: "No refunds after 7 days" } }
-    assert_equal "لورانس", Setting.current.shop_name_ar
+    patch store_path(@store), params: { store: { name_ar: "لورانس", invoice_terms: "No refunds after 7 days" } }
+    assert_equal "لورانس", @store.reload.name_ar
   end
 end

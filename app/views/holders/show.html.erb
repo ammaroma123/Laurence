@@ -1,0 +1,30 @@
+<% content_for :title, @holder.name %>
+<% value = @items.sum { |i| i.asking_price.to_d } %>
+<% cur = @holder.branch.currency %>
+<div class="text-sm mb-1"><%= link_to "Where the stock is", stock_where_path, class: "text-brand-600" %> · <%= link_to @holder.branch.name, branch_path(@holder.branch), class: "text-brand-600" %>
+  <% @holder.path[0...-1].each do |p| %> · <%= link_to p.name, holder_path(p), class: "text-brand-600" %><% end %></div>
+<div class="flex flex-wrap items-end justify-between gap-3 mb-5">
+  <div><h1 class="page-title"><%= @holder.name %></h1><div class="text-sm text-zinc-500"><%= [@holder.phone, @holder.notes].compact_blank.join(" · ") %></div></div>
+  <div class="text-right"><div class="text-sm text-zinc-500"><%= pluralize(@items.size, "piece") %><%= ", #{@direct.size} with #{@holder.name} directly" if @holder.children.any? %></div>
+    <div class="text-3xl font-semibold tabular-nums"><%= money value, cur %></div>
+    <% if cur != "QAR" %><div class="text-sm text-zinc-500">≈ <%= qar @holder.branch.to_qar(value) %></div><% end %>
+    <% if show_cost? %><div class="text-sm text-zinc-500">Cost <%= money @items.sum { |i| i.cost_price.to_d }, cur %></div><% end %></div>
+</div>
+<% if current_user.owner? %><div class="mb-4"><%= link_to "Edit", edit_holder_path(@holder), class: "btn-light" %></div><% end %>
+<div class="card overflow-x-auto">
+  <table class="min-w-full">
+    <thead><tr class="border-b border-zinc-200"><th class="table-th">Code</th><th class="table-th">Item</th><th class="table-th">Held by</th><th class="table-th">Status</th><th class="table-th text-right">Price</th></tr></thead>
+    <tbody class="divide-y divide-zinc-100">
+      <% @items.each do |i| %>
+        <tr class="hover:bg-zinc-900/[.03]">
+          <td class="table-td font-semibold"><%= link_to i.code, i %></td>
+          <td class="table-td"><div class="flex items-center gap-3"><%= item_thumb i, size: 36 %><%= i.title %></div></td>
+          <td class="table-td"><%= i.holder.name %></td>
+          <td class="table-td"><%= status_badge i.status %></td>
+          <td class="table-td text-right tabular-nums"><%= money i.asking_price, cur %></td>
+        </tr>
+      <% end %>
+      <% if @items.empty? %><tr><td colspan="5" class="table-td text-zinc-500">No pieces with <%= @holder.name %> right now.</td></tr><% end %>
+    </tbody>
+  </table>
+</div>

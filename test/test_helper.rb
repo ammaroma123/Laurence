@@ -7,6 +7,8 @@ class ActiveSupport::TestCase
 end
 
 class ActionDispatch::IntegrationTest
+  setup { @store = Store.seed_laurence! }
+
   def sign_in(user = nil)
     user ||= User.create!(email_address: "owner@test.qa", password: "secret123", role: "owner", name: "Ammar")
     post session_path, params: { email_address: user.email_address, password: "secret123" }

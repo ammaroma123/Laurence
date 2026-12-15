@@ -1,4 +1,25 @@
 module ApplicationHelper
+  def money(amount, currency = "QAR")
+    return "—" if amount.nil?
+    "#{number_with_delimiter(format('%.2f', amount))} #{currency}"
+  end
+
+  # Pieces, selling value and cost of a holder and everyone under them.
+  def rolled_worth(holder, worth)
+    holder.descendant_ids.map { |id| worth[id] || [ 0, 0, 0 ] }.transpose.map(&:sum)
+  end
+
+  # One picker for city + person: "Dubai", "Dubai · Naji", "Dubai · Naji → Ali".
+  def whereabouts_options(store, selected = nil)
+    groups = store.branches.includes(holders: :parent).map do |b|
+      [ b.name, [ [ "#{b.name}, not with anyone", "#{b.id}:" ] ] +
+                b.holders.sort_by { |h| h.path.map(&:name) }.map { |h| [ "#{b.name} · #{h.path.map(&:name).join(' → ')}", "#{b.id}:#{h.id}" ] } ]
+    end
+    grouped_options_for_select(groups, selected)
+  end
+
+  def show_whereabouts?(store) = store.branches.size > 1 || Holder.joins(:branch).where(branches: { store_id: store.id }).exists?
+
   def qar(amount)
     return "—" if amount.nil?
     "#{number_with_delimiter(format('%.2f', amount))} QAR"
@@ -14,12 +35,15 @@ module ApplicationHelper
   # Cost is confidential (manual): only the owner sees it.
   def show_cost? = current_user&.owner?
 
-  def location_options = Shop::LOCATIONS
+  # Shelf-map stores pick from the map; others get the places already in use.
+  def location_options
+    return Shop::LOCATIONS if current_store&.uses_shelf_map
+    Item.where.not(location: nil).distinct.order(:location).pluck(:location)
+  end
 
   def series_options
-    Shop::SERIES.map do |code, info|
-      [ "#{code} · #{info[:name]}", code, { data: { category: info[:category], ownership: info[:ownership],
-                                                     supplier: Shop::SUPPLIERS[info[:supplier_code]] } } ]
+    current_store.code_series.includes(:supplier).map do |cs|
+      [ cs.label, cs.code, { data: { category: cs.category, ownership: cs.ownership, supplier: cs.supplier&.name } } ]
     end
   end
 

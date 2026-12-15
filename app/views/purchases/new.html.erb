@@ -24,6 +24,10 @@
         <%= f.label :receipt_number, "Consignment receipt no.", class: "label" %><%= f.text_field :receipt_number, class: "input" %>
       </div>
 
+      <% if show_whereabouts?(current_store) %>
+        <div><label class="label" for="purchase_whereabouts">Where it goes (city and who holds it)</label>
+          <select name="purchase[whereabouts]" id="purchase_whereabouts" class="input"><%= whereabouts_options(current_store, params.dig(:purchase, :whereabouts)) %></select></div>
+      <% end %>
       <div class="grid sm:grid-cols-2 gap-3">
         <div><%= f.label :purchased_on, "Date in", class: "label" %><%= f.date_field :purchased_on, class: "input" %></div>
         <div><%= f.label :payment_method, "Paid by", class: "label" %><%= f.select :payment_method, payment_options, {}, class: "input" %></div>

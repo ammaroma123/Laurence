@@ -1,17 +1,20 @@
 class ItemsController < ApplicationController
+  include PicksWhereabouts
   before_action :set_item, only: %i[show edit update destroy move send_out bring_back]
 
   def index
     @status = params[:status].presence_in(Item::STATUSES)
     @category = params[:category].presence_in(Shop::CATEGORIES.keys)
     @show_all = params[:view] == "all"
-    @items = Item.search(params[:q]).includes(:supplier).with_attached_photos.order(created_at: :desc)
+    @every_store = params[:stores] == "all" && current_user.owner?
+    base = @every_store ? Item.all_stores : Item.all
+    @items = base.search(params[:q]).includes(:supplier, :store, :branch, holder: { parent: :parent }).with_attached_photos.order(created_at: :desc)
     @items = @items.available unless @show_all || @status
     @items = @items.where(status: @status) if @status
     @items = @items.where(category: @category) if @category
     @items = @items.where(series: params[:series]) if params[:series].present?
-    @available_count = Item.available.count
-    @all_count = Item.count
+    @available_count = base.available.count
+    @all_count = base.count
     @items = @items.limit(300)
   end
 
@@ -34,8 +37,15 @@ class ItemsController < ApplicationController
   def update
     @item.photos.attach(params[:item][:new_photos]) if params.dig(:item, :new_photos).present?
     (params.dig(:item, :remove_photo_ids) || []).each { |id| @item.photos.find_by(id: id)&.purge_later }
-    if @item.update(item_params)
-      redirect_to @item, notice: "Item updated."
+    @item.assign_attributes(item_params)
+    @item.assign_attributes(picked_whereabouts(params.dig(:item, :whereabouts))) if current_user.owner? && params.dig(:item, :whereabouts)
+    moved = @item.branch_id_changed? || @item.holder_id_changed?
+    saved = Item.transaction do
+      @item.save && (!moved || @item.movements.create!(reason: "M", taken_by: current_user, taken_on: Date.current, closed_on: Date.current,
+                                                        checked_by: current_user, details: "Now in #{@item.whereabouts}"))
+    end
+    if saved
+      redirect_to @item, notice: moved ? "Updated. It's now in #{@item.whereabouts}." : "Item updated."
     else
       render :edit, status: :unprocessable_entity
     end
@@ -52,7 +62,7 @@ class ItemsController < ApplicationController
   # M = moved to another spot in the shop.
   def move
     to = params[:location].to_s.strip.upcase
-    return redirect_to(@item, alert: "#{to.presence || 'That'} is not on the shop map.") unless Shop.valid_location?(to)
+    return redirect_to(@item, alert: "#{to.presence || 'That'} is not on the shop map.") unless Shop.location_ok?(current_store, to)
     @item.move_to!(to, user: current_user)
     redirect_to @item, notice: "Moved to #{to}. Update the tray cards for #{@item.location_previously_was || 'the old spot'} and #{to}."
   end
@@ -74,7 +84,7 @@ class ItemsController < ApplicationController
   # Closes an open repair line and puts the item back on the map.
   def bring_back
     to = params[:location].to_s.strip.upcase
-    return redirect_to(@item, alert: "#{to.presence || 'That'} is not on the shop map.") unless Shop.valid_location?(to)
+    return redirect_to(@item, alert: "#{to.presence || 'That'} is not on the shop map.") unless Shop.location_ok?(current_store, to)
     line = @item.movements.open.where(reason: "R").last
     return redirect_to(@item, alert: "No open repair line for this item.") unless line
     Item.transaction do
@@ -86,7 +96,17 @@ class ItemsController < ApplicationController
 
   private
 
-  def set_item = @item = Item.find(params[:id])
+  # The owner can open a piece from another store (from the every-store search);
+  # the app switches to that store so everything on the page matches.
+  def set_item
+    @item = Item.find_by(id: params[:id])
+    return if @item
+    other = Item.all_stores.find(params[:id])
+    raise ActiveRecord::RecordNotFound unless current_user.owner?
+    session[:store_id] = Current.store = other.store
+    flash.now[:notice] = "Switched to #{other.store.name}."
+    @item = other
+  end
 
   # Location and status (other than reserving) change only through the
   # movement log; cost is owner-only.
@@ -102,7 +122,7 @@ class ItemsController < ApplicationController
   def item_json(i)
     {
       id: i.id, code: i.code, title: i.title, reference_number: i.reference_number, serial_number: i.serial_number,
-      location: i.location, asking_price: i.asking_price&.to_s, status: i.status,
+      location: i.location, whereabouts: i.whereabouts, store: i.store.name, asking_price: i.asking_price&.to_s, status: i.status,
       photo: i.photos.first && url_for(i.photos.first.variant(resize_to_fill: [ 160, 160 ]))
     }
   end

@@ -134,7 +134,7 @@ class BuyAndSellTest < ActionDispatch::IntegrationTest
 
   test "staff don't see cost" do
     add_stock(series: "LJ-W-SR", items: [ { brand: "Omega", cost_price: "12345", location: "1C" } ])
-    staff = User.create!(email_address: "staff@test.qa", password: "secret123", role: "staff")
+    staff = User.create!(email_address: "staff@test.qa", password: "secret123", role: "staff", store: @store)
     delete session_path
     sign_in(staff)
     get item_path(Item.last)
@@ -165,7 +165,7 @@ class BuyAndSellTest < ActionDispatch::IntegrationTest
 
   test "pages load" do
     [ items_path, customers_path, sales_path, purchases_path, new_purchase_path, new_sale_path, new_customer_path,
-      users_path, count_sheets_path, movements_path, tray_cards_path, suppliers_path, edit_settings_path ].each do |path|
+      users_path, count_sheets_path, movements_path, tray_cards_path, suppliers_path, stores_path, edit_store_path(@store), new_store_path ].each do |path|
       get path
       assert_response :success, path
     end

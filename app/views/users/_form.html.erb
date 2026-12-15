@@ -4,5 +4,7 @@
   <div><%= f.label :email_address, "Email", class: "label" %><%= f.email_field :email_address, class: "input", required: true %></div>
   <div><%= f.label :password, user.persisted? ? "New password (leave empty to keep)" : "Password", class: "label" %><%= f.password_field :password, class: "input" %></div>
   <div><%= f.label :role, class: "label" %><%= f.select :role, [ [ "Owner (everything)", "owner" ], [ "Staff", "staff" ] ], {}, class: "input" %></div>
+  <div><%= f.label :store_id, "Store (for staff)", class: "label" %><%= f.select :store_id, Store.ordered.map { |s| [ s.name, s.id ] }, { selected: user.store_id || current_store&.id }, class: "input" %>
+    <p class="text-xs text-zinc-500 mt-1">Staff only see this store. The owner sees all stores.</p></div>
   <%= f.submit "Save", class: "btn-primary w-full" %>
 <% end %>

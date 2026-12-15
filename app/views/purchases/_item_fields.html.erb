@@ -35,7 +35,11 @@
   <div class="grid sm:grid-cols-3 gap-3">
     <div><label class="label">Cost (QAR) *</label><input name="<%= p %>[cost_price]" value="<%= item.cost_price unless item.cost_price.to_d.zero? %>" class="input font-semibold" inputmode="decimal" required></div>
     <div><label class="label">Selling price (QAR)</label><input name="<%= p %>[asking_price]" value="<%= item.asking_price %>" class="input" inputmode="decimal"></div>
-    <div><label class="label">Location *</label><input name="<%= p %>[location]" value="<%= item.location %>" class="input uppercase" list="locations" placeholder="3B, M1-A, O1" required></div>
+    <% if current_store.uses_shelf_map %>
+      <div><label class="label">Location *</label><input name="<%= p %>[location]" value="<%= item.location %>" class="input uppercase" list="locations" placeholder="3B, M1-A, O1" required></div>
+    <% else %>
+      <div><label class="label">Shelf or drawer</label><input name="<%= p %>[location]" value="<%= item.location %>" class="input uppercase" list="locations" placeholder="Optional"></div>
+    <% end %>
   </div>
 
   <div data-controller="photo-preview">

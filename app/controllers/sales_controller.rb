@@ -15,7 +15,6 @@ class SalesController < ApplicationController
   # Printable bilingual (English / Arabic) invoice. Print it or save it as PDF from the browser.
   def invoice
     @sale = Sale.includes(:customer, :payments, :sale_returns, sale_items: :item).find(params[:id])
-    @setting = Setting.current
     render layout: "print"
   end
 

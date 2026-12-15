@@ -2,7 +2,7 @@
 class SuppliersController < ApplicationController
   def index
     ids = Item.where.not(supplier_id: nil).distinct.pluck(:supplier_id)
-    @suppliers = Customer.where(id: ids).or(Customer.where.not(supplier_code: nil)).order(:name)
+    @suppliers = Customer.where(id: ids).or(Customer.where(id: current_store.suppliers.select(:id))).order(:name)
     @stats = Item.where(supplier_id: @suppliers.select(:id)).group(:supplier_id, :status).count
   end
 

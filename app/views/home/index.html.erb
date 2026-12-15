@@ -36,7 +36,8 @@
   <%# 3. The other jobs, big and clear. %>
   <% [ ["Add stock", "New codes, with photos", new_purchase_path, "bg-emerald-500"],
        ["Add customer", "Name and phone", new_customer_path, "bg-violet-500"],
-       ["Daily count", (@today_sheet ? (@today_sheet.closed? ? "Closed for today" : "Open, close tonight") : "Not started today"), (@today_sheet || count_sheets_path), (@today_sheet&.closed? ? "bg-emerald-500" : "bg-amber-500")],
+       (current_store.uses_shelf_map ? ["Daily count", (@today_sheet ? (@today_sheet.closed? ? "Closed for today" : "Open, close tonight") : "Not started today"), (@today_sheet || count_sheets_path), (@today_sheet&.closed? ? "bg-emerald-500" : "bg-amber-500")]
+                                     : ["Sales report", "Sales, profit and Excel", sales_report_path, "bg-amber-500"]),
        ["Find an item", "#{@in_stock_count} pieces available", items_path, "bg-sky-500"] ].each do |title, sub, path, dot| %>
     <%= link_to path, class: "tile xl:col-span-3 !p-5 min-h-28 flex flex-col justify-between" do %>
       <span class="block h-1.5 w-8 rounded-full <%= dot %>"></span>

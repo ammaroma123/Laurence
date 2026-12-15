@@ -1,10 +1,11 @@
 # Daily Count Sheet (manual form 2): morning and evening count per location.
 class CountSheet < ApplicationRecord
+  include StoreScoped
   has_many :location_counts, -> { order(:id) }, dependent: :destroy
   belongs_to :closed_by, class_name: "User", optional: true
   belongs_to :owner_checked_by, class_name: "User", optional: true
 
-  validates :counted_on, presence: true, uniqueness: true
+  validates :counted_on, presence: true, uniqueness: { scope: :store_id }
 
   def self.start!(date = Date.current)
     find_or_create_by!(counted_on: date) do |sheet|

@@ -12,6 +12,11 @@
         <div><%= f.label :stones, "Stones (type / ct)", class: "label" %><%= f.text_field :stones, class: "input" %></div>
       </div>
     <% end %>
+    <% if current_user.owner? && show_whereabouts?(current_store) %>
+      <div><label class="label" for="item_whereabouts">Where it is (city and who holds it)</label>
+        <select name="item[whereabouts]" id="item_whereabouts" class="input"><%= whereabouts_options(current_store, "#{@item.branch_id}:#{@item.holder_id}") %></select>
+        <p class="text-xs text-zinc-500 mt-1">Changing this writes a line in the movement log.</p></div>
+    <% end %>
     <div class="grid sm:grid-cols-3 gap-3">
       <div><%= f.label :brand, class: "label" %><%= f.text_field :brand, class: "input" %></div>
       <div><%= f.label :model, class: "label" %><%= f.text_field :model, class: "input" %></div>

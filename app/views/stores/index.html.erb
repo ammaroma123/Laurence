@@ -1,0 +1,23 @@
+<% content_for :title, "Stores" %>
+<div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+  <div><h1 class="page-title">Stores</h1><p class="text-sm text-zinc-500">Each store keeps its own stock, sales, codes and settings.</p></div>
+  <%= link_to "Add a store", new_store_path, class: "btn-primary" %>
+</div>
+<div class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
+  <% @stores.each do |s| %>
+    <div class="card p-5 flex flex-col gap-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2"><span class="size-3 rounded-full" style="background: <%= s.accent_hex %>"></span><span class="text-xl font-semibold"><%= s.name %></span></div>
+          <div class="text-sm text-zinc-500 mt-1"><%= pluralize(@counts[s.id].to_i, "piece") %> available · <%= s.branches.map(&:name).join(", ") %></div>
+        </div>
+        <% if s == current_store %><span class="badge bg-brand-50 text-brand-700">Working here</span><% end %>
+      </div>
+      <div class="text-sm text-zinc-600"><%= s.code_series.map(&:code).join(" · ").presence || "No code series yet" %></div>
+      <div class="flex gap-2 mt-auto">
+        <% unless s == current_store %><%= button_to "Work in #{s.name}", switch_store_path(s), class: "btn-primary" %><% end %>
+        <%= link_to "Settings", edit_store_path(s), class: "btn-light" %>
+      </div>
+    </div>
+  <% end %>
+</div>

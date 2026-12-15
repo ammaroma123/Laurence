@@ -1,0 +1,11 @@
+<% content_for :title, "Add a store" %>
+<div class="max-w-xl">
+  <h1 class="page-title mb-1">Add a store</h1>
+  <p class="text-sm text-zinc-500 mb-4">You can add its cities and code series on the next screen.</p>
+  <%= render "shared/errors", record: @store %>
+  <%= form_with model: @store, class: "card p-5 space-y-4" do |f| %>
+    <div><%= f.label :name, "Store name", class: "label" %><%= f.text_field :name, class: "input", autofocus: true %></div>
+    <div><%= f.label :invoice_prefix, "Invoice number starts with", class: "label" %><%= f.text_field :invoice_prefix, class: "input uppercase", placeholder: "For example W (invoices W-0001, W-0002…)" %></div>
+    <%= f.submit "Add store", class: "btn-primary w-full" %>
+  <% end %>
+</div>

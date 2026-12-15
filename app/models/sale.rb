@@ -1,4 +1,5 @@
 class Sale < ApplicationRecord
+  include StoreScoped
   PAYMENT_METHODS = Purchase::PAYMENT_METHODS
   STATUSES = %w[unpaid partial paid cancelled].freeze
 
@@ -52,7 +53,7 @@ class Sale < ApplicationRecord
 
   def assign_defaults
     self.sold_on ||= Date.current
-    self.number = format("INV-%04d", Counter.next!("sale")) if number.blank?
+    self.number = format("%s-%04d", store.invoice_prefix, Counter.next!("sale:#{store_id}")) if number.blank? && store
   end
 
   def has_items

@@ -31,6 +31,6 @@ class UsersController < ApplicationController
   private
 
   def set_user = @user = User.find(params[:id])
-  def user_params = params.require(:user).permit(:name, :email_address, :password)
+  def user_params = params.require(:user).permit(:name, :email_address, :password, :store_id)
   def chosen_role = params.dig(:user, :role).presence_in(User.roles.keys)
 end

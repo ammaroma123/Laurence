@@ -1,0 +1,10 @@
+<% n, value, cost = rolled_worth(holder, worth) %>
+<div style="padding-left: <%= depth * 1.5 %>rem">
+  <%= link_to holder_path(holder), class: "flex items-center gap-3 py-3 px-3 rounded-xl hover:bg-zinc-900/[.03]" do %>
+    <span class="flex-1 min-w-0"><span class="font-medium"><%= holder.name %></span>
+      <% if holder.children.any? %><span class="text-xs text-zinc-500"> · with <%= holder.children.map(&:name).join(", ") %></span><% end %></span>
+    <span class="text-sm text-zinc-500 w-20 text-right"><%= pluralize(n, "piece") %></span>
+    <span class="font-semibold tabular-nums w-40 text-right"><%= money value, branch.currency %></span>
+  <% end %>
+</div>
+<% holder.children.each do |child| %><%= render "branches/holder_row", holder: child, worth: worth, branch: branch, depth: depth + 1 %><% end %>

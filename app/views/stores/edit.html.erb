@@ -1,0 +1,80 @@
+<% content_for :title, "#{@store.name} settings" %>
+<div class="max-w-4xl">
+  <h1 class="page-title mb-5"><%= @store.name %> settings</h1>
+  <%= render "shared/errors", record: @store %>
+  <%= form_with model: @store, class: "space-y-4", data: { controller: "nested-rows" } do |f| %>
+    <section class="card p-5 space-y-4">
+      <h2 class="font-semibold">Shop details</h2>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div><%= f.label :name, "Name", class: "label" %><%= f.text_field :name, class: "input" %></div>
+        <div><%= f.label :name_ar, "Name in Arabic", class: "label" %><%= f.text_field :name_ar, class: "input", dir: "rtl" %></div>
+        <div><%= f.label :address, class: "label" %><%= f.text_field :address, class: "input" %></div>
+        <div><%= f.label :address_ar, "Address in Arabic", class: "label" %><%= f.text_field :address_ar, class: "input", dir: "rtl" %></div>
+        <div><%= f.label :phone, class: "label" %><%= f.text_field :phone, class: "input" %></div>
+        <div><%= f.label :invoice_prefix, "Invoice number starts with", class: "label" %><%= f.text_field :invoice_prefix, class: "input uppercase" %></div>
+        <div><%= f.label :invoice_terms, "Invoice terms (English)", class: "label" %><%= f.text_area :invoice_terms, rows: 3, class: "input" %></div>
+        <div><%= f.label :invoice_terms_ar, "Invoice terms (Arabic)", class: "label" %><%= f.text_area :invoice_terms_ar, rows: 3, class: "input", dir: "rtl" %></div>
+      </div>
+      <label class="flex items-center gap-3 text-sm"><%= f.check_box :uses_shelf_map, class: "size-5 rounded" %>
+        <span>Uses the shelf map (sections 1–8, M1/M2, O1/O2), with daily count and tray cards</span></label>
+      <div>
+        <span class="label">Colour</span>
+        <div class="grid grid-cols-5 gap-2 max-w-md">
+          <% Store::ACCENTS.each do |name, hex| %>
+            <label class="cursor-pointer">
+              <%= f.radio_button :accent, name, class: "peer sr-only" %>
+              <span class="block rounded-xl ring-1 ring-zinc-200 peer-checked:ring-2 peer-checked:ring-ink p-2 text-center bg-white">
+                <span class="block h-7 rounded-lg mb-1" style="background: <%= hex %>"></span><span class="text-xs"><%= name.capitalize %></span>
+              </span>
+            </label>
+          <% end %>
+        </div>
+      </div>
+    </section>
+
+    <section class="card p-5 space-y-3">
+      <div><h2 class="font-semibold">Cities</h2><p class="text-sm text-zinc-500">Where this store's stock sits. Values in another currency are turned into QAR with the rate you set.</p></div>
+      <div class="hidden sm:grid grid-cols-[1fr_8rem_10rem_5rem] gap-2 text-xs text-zinc-500"><span>Name</span><span>Currency</span><span>1 unit = ? QAR</span><span></span></div>
+      <%= f.fields_for :branches do |b| %>
+        <div class="grid sm:grid-cols-[1fr_8rem_10rem_5rem] gap-2 items-center">
+          <%= b.text_field :name, class: "input", placeholder: "Doha" %>
+          <%= b.select :currency, Branch::CURRENCIES, {}, class: "input" %>
+          <%= b.text_field :rate_to_qar, class: "input", inputmode: "decimal" %>
+          <label class="text-xs text-rose-700 flex items-center gap-1"><%= b.check_box :_destroy %> Remove</label>
+        </div>
+      <% end %>
+      <div data-nested-rows-target="container"></div>
+      <template data-nested-rows-target="template">
+        <div class="grid sm:grid-cols-[1fr_8rem_10rem_5rem] gap-2 items-center" data-nested-row>
+          <input name="store[branches_attributes][NEW_RECORD][name]" class="input" placeholder="Dubai">
+          <select name="store[branches_attributes][NEW_RECORD][currency]" class="input"><% Branch::CURRENCIES.each do |c| %><option><%= c %></option><% end %></select>
+          <input name="store[branches_attributes][NEW_RECORD][rate_to_qar]" class="input" value="1" inputmode="decimal">
+          <button type="button" class="text-xs text-rose-700" data-action="nested-rows#remove">Remove</button>
+        </div>
+      </template>
+      <button type="button" class="btn-light" data-action="nested-rows#add">Add a city</button>
+    </section>
+
+    <%= f.submit "Save", class: "btn-primary w-full !py-3" %>
+  <% end %>
+
+  <section class="card p-5 mt-4 space-y-3">
+    <div><h2 class="font-semibold">Code series</h2><p class="text-sm text-zinc-500">Codes run in order and are never reused. A series that already has pieces can't be removed.</p></div>
+    <div class="divide-y divide-zinc-100">
+      <% @store.code_series.each do |cs| %>
+        <div class="py-2.5 flex flex-wrap items-center gap-3 text-sm">
+          <span class="font-semibold w-28"><%= cs.code %></span><span class="flex-1"><%= cs.name %></span>
+          <span class="text-zinc-500"><%= Shop::CATEGORIES[cs.category] %> · <%= CodeSeries::OWNERSHIPS[cs.ownership] %><%= " · #{cs.supplier.name}" if cs.supplier %></span>
+        </div>
+      <% end %>
+    </div>
+    <%= form_with model: [@store, CodeSeries.new], url: store_code_series_index_path(@store), class: "grid sm:grid-cols-6 gap-2 items-end pt-2" do |f| %>
+      <div><label class="label">Code</label><%= f.text_field :code, class: "input uppercase", placeholder: "W-SR" %></div>
+      <div class="sm:col-span-2"><label class="label">Name</label><%= f.text_field :name, class: "input", placeholder: "Watches from Samer Rajeh" %></div>
+      <div><label class="label">Kind</label><%= f.select :category, Shop::CATEGORIES.invert, {}, class: "input" %></div>
+      <div><label class="label">Whose</label><%= f.select :ownership, CodeSeries::OWNERSHIPS.invert, {}, class: "input" %></div>
+      <div><label class="label">Supplier</label><%= f.select :supplier_id, Customer.order(:name).map { |c| [ c.name, c.id ] }, { include_blank: "None" }, class: "input" %></div>
+      <div class="sm:col-span-6"><%= f.submit "Add code series", class: "btn-light" %></div>
+    <% end %>
+  </section>
+</div>

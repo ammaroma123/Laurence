@@ -2,23 +2,32 @@
 <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
   <h1 class="page-title">Stock</h1>
   <div class="flex gap-2">
-    <%= link_to "Tray cards", tray_cards_path, class: "btn-light" %>
+    <% if current_store.uses_shelf_map %><%= link_to "Tray cards", tray_cards_path, class: "btn-light" %><% end %>
     <%= link_to "Add stock", new_purchase_path, class: "btn-primary" %>
   </div>
 </div>
 
-<div class="inline-flex rounded-lg bg-zinc-100 p-1 mb-4">
-  <%= link_to "Available #{@available_count}", items_path(q: params[:q], category: @category), class: "seg #{'seg-on' if !@show_all && !@status}" %>
-  <%= link_to "All stock #{@all_count}", items_path(view: "all", q: params[:q], category: @category), class: "seg #{'seg-on' if @show_all || @status}" %>
+<div class="flex flex-wrap gap-3 mb-4">
+  <div class="inline-flex rounded-full bg-zinc-900/5 p-1">
+    <%= link_to "Available #{@available_count}", items_path(q: params[:q], category: @category, stores: params[:stores]), class: "seg rounded-full #{'seg-on' if !@show_all && !@status}" %>
+    <%= link_to "All stock #{@all_count}", items_path(view: "all", q: params[:q], category: @category, stores: params[:stores]), class: "seg rounded-full #{'seg-on' if @show_all || @status}" %>
+  </div>
+  <% if current_user.owner? && Store.many? %>
+    <div class="inline-flex rounded-full bg-zinc-900/5 p-1">
+      <%= link_to current_store.name, items_path(q: params[:q], view: params[:view]), class: "seg rounded-full #{'seg-on' unless @every_store}" %>
+      <%= link_to "Every store", items_path(q: params[:q], view: params[:view], stores: "all"), class: "seg rounded-full #{'seg-on' if @every_store}" %>
+    </div>
+  <% end %>
 </div>
 
 <%= form_with url: items_path, method: :get, class: "flex flex-wrap gap-2 mb-5" do %>
   <% if @show_all %><input type="hidden" name="view" value="all"><% end %>
+  <% if @every_store %><input type="hidden" name="stores" value="all"><% end %>
   <input type="search" name="q" value="<%= params[:q] %>" placeholder="Code, brand, reference, serial, type or location" class="input max-w-sm" autofocus>
   <select name="category" class="input max-w-[11rem]" onchange="this.form.requestSubmit()"><option value="">All kinds</option>
     <% Shop::CATEGORIES.each do |k, v| %><option value="<%= k %>" <%= "selected" if @category == k %>><%= v %></option><% end %></select>
   <select name="series" class="input max-w-[11rem]" onchange="this.form.requestSubmit()"><option value="">All series</option>
-    <% Shop::SERIES.each_key do |s| %><option <%= "selected" if params[:series] == s %>><%= s %></option><% end %></select>
+    <% current_store.code_series.map(&:code).each do |s| %><option <%= "selected" if params[:series] == s %>><%= s %></option><% end %></select>
   <select name="status" class="input max-w-[10rem]" onchange="this.form.requestSubmit()"><option value="">Any status</option>
     <% Item::STATUSES.each do |s| %><option value="<%= s %>" <%= "selected" if @status == s %>><%= s.humanize %></option><% end %></select>
   <button class="btn-light">Search</button>
@@ -26,16 +35,17 @@
 
 <div class="card overflow-x-auto">
   <table class="min-w-full">
-    <thead><tr class="border-b border-zinc-200"><th class="table-th">Code</th><th class="table-th">Item</th><th class="table-th">Location</th><th class="table-th">Status</th><th class="table-th text-right">Price</th></tr></thead>
+    <thead><tr class="border-b border-zinc-200"><th class="table-th">Code</th><th class="table-th">Item</th><% if @every_store %><th class="table-th">Store</th><% end %><th class="table-th">Where</th><th class="table-th">Status</th><th class="table-th text-right">Price</th></tr></thead>
     <tbody class="divide-y divide-zinc-100">
       <% @items.each do |i| %>
         <tr class="hover:bg-zinc-50 cursor-pointer" onclick="Turbo.visit('<%= item_path(i) %>')">
           <td class="table-td font-semibold tabular-nums whitespace-nowrap"><%= i.code %></td>
           <td class="table-td"><div class="flex items-center gap-3"><%= item_thumb i, size: 36, klass: "hidden sm:flex" %>
             <div><div class="font-medium"><%= i.title %></div><div class="text-xs text-zinc-500"><%= [i.category_name, i.reference_number, (i.weight_grams && "#{i.weight_grams.to_s('F')} g")].compact_blank.join(" · ") %></div></div></div></td>
-          <td class="table-td tabular-nums"><%= i.location || "—" %></td>
+          <% if @every_store %><td class="table-td"><%= i.store.name %></td><% end %>
+          <td class="table-td tabular-nums"><%= (i.store.branches.size > 1 || i.holder) ? i.whereabouts : (i.location || "—") %></td>
           <td class="table-td"><%= status_badge i.status %></td>
-          <td class="table-td text-right tabular-nums whitespace-nowrap"><%= qar i.asking_price %></td>
+          <td class="table-td text-right tabular-nums whitespace-nowrap"><%= money i.asking_price, i.branch.currency %></td>
         </tr>
       <% end %>
     </tbody>

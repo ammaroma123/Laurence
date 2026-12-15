@@ -1,0 +1,46 @@
+<% content_for :title, @branch.name %>
+<% scope_items = Item.available.where(branch: @branch) %>
+<% value = scope_items.sum(:asking_price) %>
+<div class="text-sm mb-1"><%= link_to "Where the stock is", stock_where_path, class: "text-brand-600" %></div>
+<div class="flex flex-wrap items-end justify-between gap-3 mb-5">
+  <h1 class="page-title"><%= @branch.name %></h1>
+  <div class="text-right"><div class="text-sm text-zinc-500"><%= pluralize(scope_items.count, "piece") %> available</div>
+    <div class="text-3xl font-semibold tabular-nums"><%= money value, @branch.currency %></div>
+    <% if @branch.currency != "QAR" %><div class="text-sm text-zinc-500">≈ <%= qar @branch.to_qar(value) %></div><% end %></div>
+</div>
+
+<div class="grid lg:grid-cols-[1fr_22rem] gap-4">
+  <section class="card p-4">
+    <h2 class="font-semibold px-3 mb-1">Who holds the stock</h2>
+    <% top = @holders.select { |h| h.parent_id.nil? } %>
+    <% if top.any? %>
+      <div class="divide-y divide-zinc-100"><% top.each do |h| %><%= render "branches/holder_row", holder: h, worth: @worth_by_holder, branch: @branch, depth: 0 %><% end %></div>
+    <% else %>
+      <p class="px-3 py-4 text-sm text-zinc-500">No one yet. Add the person who holds your stock in <%= @branch.name %>.</p>
+    <% end %>
+    <% if @unassigned.any? %>
+      <h3 class="font-semibold px-3 mt-5 mb-1">Not with anyone (<%= @unassigned.size %>)</h3>
+      <div class="divide-y divide-zinc-100">
+        <% @unassigned.each do |i| %>
+          <%= link_to i, class: "flex items-center gap-3 py-2.5 px-3 rounded-xl hover:bg-zinc-900/[.03]" do %>
+            <%= item_thumb i, size: 36 %><span class="flex-1 min-w-0 truncate"><span class="font-medium"><%= i.title %></span> <span class="text-xs text-zinc-500"><%= i.code %></span></span>
+            <span class="tabular-nums text-sm"><%= money i.asking_price, @branch.currency %></span>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+
+  <% if current_user.owner? %>
+    <section class="card p-5 h-fit">
+      <h2 class="font-semibold mb-3">Add a person</h2>
+      <%= form_with model: Holder.new, url: branch_holders_path(@branch), class: "space-y-3" do |f| %>
+        <div><%= f.label :name, class: "label" %><%= f.text_field :name, class: "input", placeholder: "Naji" %></div>
+        <div><%= f.label :parent_id, "Gets the pieces from", class: "label" %>
+          <%= f.select :parent_id, @holders.map { |h| [ h.path.map(&:name).join(" → "), h.id ] }, { include_blank: "Me directly" }, class: "input" %></div>
+        <div><%= f.label :phone, class: "label" %><%= f.telephone_field :phone, class: "input" %></div>
+        <%= f.submit "Add", class: "btn-primary w-full" %>
+      <% end %>
+    </section>
+  <% end %>
+</div>
