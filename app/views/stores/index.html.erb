@@ -1,7 +1,7 @@
-<% content_for :title, "Stores" %>
+<% content_for :title, "Shops" %>
 <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-  <div><h1 class="page-title">Stores</h1><p class="text-sm text-zinc-500">Each store keeps its own stock, sales, codes and settings.</p></div>
-  <%= link_to "Add a store", new_store_path, class: "btn-primary" %>
+  <div><h1 class="page-title">Shops</h1><p class="text-sm text-zinc-500">Each shop keeps its own stock, sales, codes and settings.</p></div>
+  <%= link_to "Add a shop", new_store_path, class: "btn-primary" %>
 </div>
 <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
   <% @stores.each do |s| %>

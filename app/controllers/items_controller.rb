@@ -20,7 +20,12 @@ class ItemsController < ApplicationController
 
   # JSON search used by the Sell screen. Only items that can still be sold.
   def lookup
-    items = Item.search(params[:q]).available.includes(:supplier).with_attached_photos.order(created_at: :desc).limit(12)
+    items = Item.search(params[:q]).available.includes(:supplier, :branch, holder: :parent).with_attached_photos.order(created_at: :desc).limit(12).to_a
+    # The owner also sees matches in their other shops, marked with the shop name.
+    if current_user.owner? && params[:q].present?
+      items += Item.all_stores.where.not(store_id: current_store.id).search(params[:q]).available
+                   .includes(:store, :branch, holder: :parent).with_attached_photos.order(created_at: :desc).limit(8)
+    end
     render json: items.map { |i| item_json(i) }
   end
 
@@ -122,7 +127,7 @@ class ItemsController < ApplicationController
   def item_json(i)
     {
       id: i.id, code: i.code, title: i.title, reference_number: i.reference_number, serial_number: i.serial_number,
-      location: i.location, whereabouts: i.whereabouts, store: i.store.name, asking_price: i.asking_price&.to_s, status: i.status,
+      location: i.location, whereabouts: i.whereabouts, store: i.store.name, asking_price: i.asking_price&.to_s, currency: i.branch.currency, other_store: i.store_id != current_store.id, status: i.status,
       photo: i.photos.first && url_for(i.photos.first.variant(resize_to_fill: [ 160, 160 ]))
     }
   end

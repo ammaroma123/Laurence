@@ -15,7 +15,7 @@ class StoresController < ApplicationController
     @store = Store.new(store_params)
     if @store.save
       session[:store_id] = @store.id
-      redirect_to edit_store_path(@store), notice: "#{@store.name} added. Now add its branches and code series."
+      redirect_to edit_store_path(@store), notice: "#{@store.name} added. Now add its cities and code series."
     else
       render :new, status: :unprocessable_entity
     end

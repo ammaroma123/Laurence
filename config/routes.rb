@@ -39,7 +39,7 @@ Rails.application.routes.draw do
   get "reports/sales", to: "reports#sales", as: :sales_report
   resources :users, only: %i[index new create edit update]
   resource :settings, only: :edit
-  resources :stores, only: %i[index new create edit update] do
+  resources :stores, path: "shops", only: %i[index new create edit update] do
     post :switch, on: :member
     resources :code_series, only: :create
   end
@@ -47,7 +47,7 @@ Rails.application.routes.draw do
     resources :holders, only: %i[create]
   end
   resources :holders, only: %i[show edit update]
-  get "stock/where", to: "branches#index", as: :stock_where
+  get "stores", to: "branches#index", as: :stock_where
 
   get "up" => "rails/health#show", as: :rails_health_check
 end

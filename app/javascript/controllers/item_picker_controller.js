@@ -35,13 +35,15 @@ export default class extends Controller {
       <button type="button" data-action="item-picker#pick" data-index="${i}" class="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-zinc-50">
         ${w.photo ? `<img src="${w.photo}" class="w-12 h-12 rounded-lg object-cover">` : `<div class="w-12 h-12 rounded-lg bg-zinc-100 flex items-center justify-center text-xs font-semibold tracking-wider text-zinc-400">${esc((w.title || "").slice(0, 2).toUpperCase())}</div>`}
         <div class="flex-1 min-w-0"><div class="font-medium truncate">${esc(w.title)}</div>
-        <div class="text-xs text-zinc-500">${esc(w.code)}${w.reference_number ? " · Ref " + esc(w.reference_number) : ""}${w.serial_number ? " · S/N " + esc(w.serial_number) : ""}</div></div>
-        <div class="text-sm font-semibold">${w.asking_price ? Number(w.asking_price).toLocaleString() + " QAR" : ""}</div>
+        <div class="text-xs text-zinc-500">${esc(w.code)}${w.reference_number ? " · Ref " + esc(w.reference_number) : ""}${w.serial_number ? " · S/N " + esc(w.serial_number) : ""}</div>
+        ${(w.whereabouts || w.other_store) ? `<div class="text-xs font-medium text-brand-700 mt-0.5">${w.other_store ? esc(w.store) + " · " : ""}${esc(w.whereabouts || "")}</div>` : ""}</div>
+        <div class="text-sm font-semibold">${w.asking_price ? Number(w.asking_price).toLocaleString() + " " + (w.currency || "QAR") : ""}</div>
       </button>`).join("")
   }
 
   pick(e) {
     const w = this.rows[Number(e.currentTarget.dataset.index)]
+    if (w.other_store) { window.location.href = `/items/${w.id}`; return } // opens it and switches shop
     if (this.sellUrlValue) { window.location.href = `${this.sellUrlValue}?item_id=${w.id}`; return }
     const params = new URLSearchParams(window.location.search)
     params.set("item_id", w.id)

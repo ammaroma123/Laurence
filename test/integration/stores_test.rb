@@ -60,6 +60,16 @@ class StoresTest < ActionDispatch::IntegrationTest
     assert_match "Dubai · Naji · Ali", response.body
   end
 
+  test "the sell search also finds the owner's pieces in other shops" do
+    add_watches(@watch_shop, where: "#{@dubai.id}:", models: [ [ "Yacht-Master", "60000" ] ])
+    post switch_store_path(@store)
+    get lookup_items_path(q: "yacht"), as: :json
+    row = response.parsed_body.first
+    assert row["other_store"]
+    assert_equal "Chrono", row["store"]
+    assert_equal "Dubai", row["whereabouts"]
+  end
+
   test "moving a watch to another person logs it" do
     post switch_store_path(@watch_shop)
     add_watches(@watch_shop, where: "#{@doha.id}:", models: [ [ "Day-Date", "90000" ] ])

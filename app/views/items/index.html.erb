@@ -15,7 +15,7 @@
   <% if current_user.owner? && Store.many? %>
     <div class="inline-flex rounded-full bg-zinc-900/5 p-1">
       <%= link_to current_store.name, items_path(q: params[:q], view: params[:view]), class: "seg rounded-full #{'seg-on' unless @every_store}" %>
-      <%= link_to "Every store", items_path(q: params[:q], view: params[:view], stores: "all"), class: "seg rounded-full #{'seg-on' if @every_store}" %>
+      <%= link_to "Every shop", items_path(q: params[:q], view: params[:view], stores: "all"), class: "seg rounded-full #{'seg-on' if @every_store}" %>
     </div>
   <% end %>
 </div>

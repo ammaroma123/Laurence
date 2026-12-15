@@ -1,4 +1,4 @@
-# Where the stock is: each city of the store, who holds pieces there, and what
+# Stores: each city of the store, who holds pieces there, and what
 # it is all worth (in the city's currency and in QAR).
 class BranchesController < ApplicationController
   def index

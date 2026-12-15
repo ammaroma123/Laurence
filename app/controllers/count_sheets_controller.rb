@@ -1,5 +1,5 @@
 class CountSheetsController < ApplicationController
-  before_action { redirect_to(root_path, alert: "This store doesn't use the shelf map.") unless current_store.uses_shelf_map }
+  before_action { redirect_to(root_path, alert: "This shop doesn't use the shelf map.") unless current_store.uses_shelf_map }
   before_action :set_sheet, only: %i[show update close owner_check]
   before_action :require_owner!, only: :owner_check
 

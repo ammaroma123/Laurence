@@ -1,7 +1,7 @@
 <% content_for :title, @branch.name %>
 <% scope_items = Item.available.where(branch: @branch) %>
 <% value = scope_items.sum(:asking_price) %>
-<div class="text-sm mb-1"><%= link_to "Where the stock is", stock_where_path, class: "text-brand-600" %></div>
+<div class="text-sm mb-1"><%= link_to "Stores", stock_where_path, class: "text-brand-600" %></div>
 <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
   <h1 class="page-title"><%= @branch.name %></h1>
   <div class="text-right"><div class="text-sm text-zinc-500"><%= pluralize(scope_items.count, "piece") %> available</div>

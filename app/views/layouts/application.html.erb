@@ -28,7 +28,7 @@
           <%= link_to store.name, root_path, class: "font-serif text-2xl side-strong" %>
           <% if current_user.stores.many? %>
             <details class="relative mt-1">
-              <summary class="list-none cursor-pointer text-xs side-muted hover:opacity-80">Switch store</summary>
+              <summary class="list-none cursor-pointer text-xs side-muted hover:opacity-80">Switch shop</summary>
               <div class="absolute left-0 mt-2 w-52 card py-1 z-40 text-sm">
                 <% current_user.stores.each do |s| %>
                   <%= button_to s.name, switch_store_path(s), class: "w-full text-left px-4 py-2 hover:bg-zinc-50 #{'font-semibold' if s == store}" %>
@@ -43,8 +43,8 @@
         </div>
         <nav class="mt-5 px-3 flex flex-col gap-0.5 text-sm overflow-y-auto">
           <%= side_link "Home", root_path %>
+          <% if show_whereabouts?(store) %><%= side_link "Stores", stock_where_path %><% end %>
           <%= side_link "Stock", items_path %>
-          <% if show_whereabouts?(store) %><%= side_link "Where the stock is", stock_where_path %><% end %>
           <%= side_link "Sales", sales_path %>
           <%= side_link "Customers", customers_path %>
           <div class="mt-4 mb-1 px-3 text-xs font-medium side-muted">Shop floor</div>
@@ -60,8 +60,8 @@
           <% if current_user.owner? %>
             <div class="mt-4 mb-1 px-3 text-xs font-medium side-muted">Owner</div>
             <%= side_link "Users", users_path %>
-            <%= side_link "Stores", stores_path %>
-            <%= side_link "Store settings", edit_store_path(store) %>
+            <%= side_link "Shops", stores_path %>
+            <%= side_link "Shop settings", edit_store_path(store) %>
           <% end %>
         </nav>
         <div class="mt-auto px-5 py-4 text-sm flex items-center justify-between">
@@ -83,8 +83,8 @@
               <% end %>
               <% if current_user.owner? %>
                 <%= link_to "Users", users_path, class: "block px-4 py-2.5 hover:bg-zinc-50" %>
-                <%= link_to "Stores", stores_path, class: "block px-4 py-2.5 hover:bg-zinc-50" %>
-                <%= link_to "Store settings", edit_store_path(store), class: "block px-4 py-2.5 hover:bg-zinc-50" %>
+                <%= link_to "Shops", stores_path, class: "block px-4 py-2.5 hover:bg-zinc-50" %>
+                <%= link_to "Shop settings", edit_store_path(store), class: "block px-4 py-2.5 hover:bg-zinc-50" %>
               <% end %>
               <% current_user.stores.where.not(id: store.id).each do |s| %>
                 <%= button_to "Switch to #{s.name}", switch_store_path(s), class: "w-full text-left px-4 py-2.5 hover:bg-zinc-50" %>

@@ -19,7 +19,27 @@
       <div class="text-sm text-zinc-500 mt-1"><%= @item.series_name %></div>
     </div>
 
-    <div class="text-2xl font-semibold tabular-nums"><%= qar @item.asking_price %></div>
+    <div>
+      <div class="text-2xl font-semibold tabular-nums"><%= money @item.asking_price, @item.branch.currency %></div>
+      <% if @item.branch.currency != "QAR" && @item.asking_price %><div class="text-sm text-zinc-500">≈ <%= qar @item.value_in_qar %></div><% end %>
+    </div>
+
+    <% if show_whereabouts?(current_store) %>
+      <div class="rounded-2xl bg-brand-50 ring-1 ring-brand-100 p-4">
+        <div class="text-xs font-medium text-brand-700 mb-2">Where it is</div>
+        <div class="flex flex-wrap items-center gap-1.5 text-sm">
+          <%= link_to current_store.name, stock_where_path, class: "rounded-full bg-white px-3 py-1 ring-1 ring-zinc-200 hover:ring-brand-500" %>
+          <span class="text-zinc-400">›</span>
+          <%= link_to @item.branch.name, branch_path(@item.branch), class: "rounded-full bg-white px-3 py-1 ring-1 ring-zinc-200 hover:ring-brand-500 font-medium" %>
+          <% if @item.holder %><% @item.holder.path.each do |h| %>
+            <span class="text-zinc-400">›</span>
+            <%= link_to h.name, holder_path(h), class: "rounded-full px-3 py-1 ring-1 #{h == @item.holder ? 'bg-brand-500 text-white ring-brand-500 font-semibold' : 'bg-white ring-zinc-200 hover:ring-brand-500'}" %>
+          <% end %><% end %>
+        </div>
+        <% if @item.holder&.phone %><div class="text-xs text-zinc-600 mt-2"><%= @item.holder.name %>: <%= link_to @item.holder.phone, "tel:#{@item.holder.phone}", class: "text-brand-700" %></div><% end %>
+        <% if current_user.owner? %><div class="mt-2"><%= link_to "Move to another city or person", edit_item_path(@item), class: "text-xs font-medium text-brand-700" %></div><% end %>
+      </div>
+    <% end %>
 
     <% if @item.in_stock? || @item.reserved? %>
       <%= link_to "Sell this item", new_sale_path(item_id: @item.id), class: "btn-primary w-full !py-3 !text-base" %>
@@ -28,7 +48,6 @@
     <% end %>
 
     <dl class="detail-list">
-      <% if show_whereabouts?(current_store) %><div><dt>Where</dt><dd><%= @item.holder ? link_to(@item.holder.chain, @item.holder, class: "text-brand-600") : @item.branch.name %></dd></div><% end %>
       <div><dt><%= current_store.uses_shelf_map ? "Location" : "Shelf" %></dt><dd class="tabular-nums"><%= @item.location || (current_store.uses_shelf_map ? "Not in the shop" : "—") %></dd></div>
       <% if @item.jewelry? %>
         <div><dt>Type</dt><dd><%= @item.jewelry_type %></dd></div>
