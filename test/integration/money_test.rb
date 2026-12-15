@@ -23,6 +23,9 @@ class MoneyTest < ActionDispatch::IntegrationTest
     assert_match "الخصم", response.body
     assert_match "رقم الفاتورة", response.body
     assert_match "18,500.00 QAR", response.body
+    assert_match "Eighteen thousand five hundred Qatari riyals only", response.body
+    assert_match "فقط ثمانية عشر ألفاً وخمسمائة ريال قطري لا غير", response.body
+    assert_match "الهوية / الجواز", response.body
   end
 
   test "discount bigger than the price is refused" do

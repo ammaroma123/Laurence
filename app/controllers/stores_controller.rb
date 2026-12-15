@@ -43,7 +43,7 @@ class StoresController < ApplicationController
 
   def store_params
     params.require(:store).permit(:name, :name_ar, :accent, :address, :address_ar, :phone, :invoice_terms, :invoice_terms_ar,
-                                  :invoice_prefix, :uses_shelf_map,
+                                  :invoice_prefix, :uses_shelf_map, :cr_number, :po_box, :brand_color, :logo, :remove_logo,
                                   branches_attributes: %i[id name currency rate_to_qar position _destroy])
   end
 end

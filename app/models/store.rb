@@ -8,11 +8,16 @@ class Store < ApplicationRecord
   has_many :branches, -> { order(:position, :id) }, dependent: :restrict_with_error, inverse_of: :store
   has_many :code_series, -> { order(:position, :id) }, class_name: "CodeSeries", dependent: :restrict_with_error, inverse_of: :store
   has_many :users, dependent: :nullify
+  has_one_attached :logo
 
   accepts_nested_attributes_for :branches, allow_destroy: true, reject_if: ->(a) { a[:name].blank? }
 
   validates :name, presence: true
   validates :accent, inclusion: { in: ACCENTS.keys }
+  validates :brand_color, format: { with: /\A#\h{6}\z/, message: "use a colour code like #0f3624" }, allow_blank: true
+  validate { errors.add(:logo, "must be a picture (PNG, JPG or SVG)") if logo.attached? && !logo.content_type.to_s.start_with?("image/") }
+  attribute :remove_logo, :boolean
+  after_save { logo.purge_later if remove_logo && logo.attached? }
   normalizes :invoice_prefix, with: ->(p) { p.to_s.strip.upcase }
   validates :invoice_prefix, presence: true, uniqueness: true, format: { with: /\A[A-Z0-9-]+\z/, message: "use capital letters, numbers and dashes" }
 
@@ -41,6 +46,8 @@ class Store < ApplicationRecord
   end
 
   def accent_hex = ACCENTS.fetch(accent)
+  # Colour used on printed invoices: the shop's own brand colour, or its app accent.
+  def invoice_color = brand_color.presence || accent_hex
   def multi_branch? = branches.size > 1
   def default_branch = branches.first
   def suppliers = Customer.where(id: code_series.where.not(supplier_id: nil).select(:supplier_id))
