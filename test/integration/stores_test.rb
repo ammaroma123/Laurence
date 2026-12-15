@@ -70,6 +70,35 @@ class StoresTest < ActionDispatch::IntegrationTest
     assert_equal "Dubai", row["whereabouts"]
   end
 
+  test "extra costs add up, cost can come later, and they count in profit" do
+    add_watches(@watch_shop, where: "#{@doha.id}:", models: [ [ "Explorer", "" ] ])
+    item = Item.last
+    assert_equal 0, item.cost_price
+    patch item_path(item), params: { item: { brand: "Rolex", cost_price: "30000", asking_price: "40000" } }
+    post item_item_costs_path(item), params: { item_cost: { description: "Transport", amount: "500" } }
+    post item_item_costs_path(item), params: { item_cost: { description: "Service", amount: "1500" } }
+    assert_equal 32_000, item.reload.total_cost
+    get item_path(item)
+    assert_match "Transport", response.body
+    assert_match "32,000.00 QAR", response.body
+
+    post sales_path, params: { sale: { item_id: item.id, new_customer_name: "B", price: "40000", amount_paid: "40000", payment_method: "cash" } }
+    get sales_report_path
+    assert_match "8,000.00 QAR", response.body # 40000 - 32000
+  end
+
+  test "watches outside Doha show yellow, sold ones red, with the seller's name" do
+    add_watches(@watch_shop, where: "#{@dubai.id}:", models: [ [ "Milgauss", "20000" ] ])
+    add_watches(@watch_shop, where: "#{@doha.id}:", models: [ [ "Air-King", "20000" ] ])
+    get items_path(view: "all")
+    assert_select "tr[class*=bg-amber-50]", text: /Milgauss/
+    assert_match "from Seller", response.body
+    air = Item.find_by(model: "Air-King")
+    post sales_path, params: { sale: { item_id: air.id, new_customer_name: "B", price: "20000", payment_method: "cash" } }
+    get items_path(view: "all")
+    assert_select "tr[class*=bg-rose-50]", text: /Air-King/
+  end
+
   test "moving a watch to another person logs it" do
     post switch_store_path(@watch_shop)
     add_watches(@watch_shop, where: "#{@doha.id}:", models: [ [ "Day-Date", "90000" ] ])

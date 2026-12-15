@@ -4,7 +4,7 @@ class ReportsController < ApplicationController
     @from = parse_date(params[:from]) || Date.current.beginning_of_month
     @to = parse_date(params[:to]) || Date.current
     @sales = Sale.where(sold_on: @from..@to).where.not(status: "cancelled")
-                 .includes(:customer, :payments, :sale_returns, sale_items: :item, sale_returns: :return_items).order(:sold_on, :id)
+                 .includes(:customer, :payments, :sale_returns, sale_items: { item: :item_costs }, sale_returns: :return_items).order(:sold_on, :id)
     @rows = @sales.map { |s| row_for(s) }
     @expenses = Expense.where(spent_on: @from..@to).sum(:amount)
     @totals = %i[subtotal discount total paid balance refunded cost profit].index_with { |k| @rows.sum { |r| r[k] } }
@@ -24,7 +24,7 @@ class ReportsController < ApplicationController
   def row_for(sale)
     returned = sale.sale_returns.flat_map(&:return_items).map(&:item_id)
     kept = sale.sale_items.reject { |si| returned.include?(si.item_id) }
-    cost = kept.sum { |si| si.item.cost_price.to_d }
+    cost = kept.sum { |si| si.item.total_cost }
     refunded = sale.sale_returns.sum(&:refund_amount)
     paid = sale.payments.sum(&:amount)
     { sale: sale, date: sale.sold_on, number: sale.number, customer: sale.customer.name,

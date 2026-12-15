@@ -80,9 +80,9 @@
     <% if @recent_items.any? %>
       <div class="divide-y divide-zinc-100">
         <% @recent_items.each do |i| %>
-          <%= link_to i, class: "flex items-center gap-3 py-2.5 -mx-2 px-2 rounded-xl hover:bg-zinc-900/[.03]" do %>
+          <%= link_to i, class: "flex items-center gap-3 py-2.5 -mx-2 px-2 rounded-xl #{item_tone(i)}" do %>
             <%= item_thumb i, size: 40 %>
-            <span class="flex-1 min-w-0"><span class="block truncate font-medium"><%= i.title %></span><span class="block text-xs text-zinc-500 tabular-nums"><%= i.code %><%= " · #{i.location}" if i.location %></span></span>
+            <span class="flex-1 min-w-0"><span class="block truncate font-medium"><%= i.title %></span><span class="block text-xs text-zinc-500 tabular-nums"><%= [i.code, i.location, (i.supplier && "from #{i.supplier.name}")].compact_blank.join(" · ") %></span></span>
             <%= status_badge i.status %>
           <% end %>
         <% end %>

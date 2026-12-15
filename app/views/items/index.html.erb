@@ -33,15 +33,20 @@
   <button class="btn-light">Search</button>
 <% end %>
 
+<div class="flex flex-wrap gap-4 text-xs text-zinc-600 mb-2">
+  <span class="inline-flex items-center gap-1.5"><span class="size-3 rounded bg-amber-100 ring-1 ring-amber-300"></span>In stock outside <%= current_store.default_branch&.name %></span>
+  <span class="inline-flex items-center gap-1.5"><span class="size-3 rounded bg-rose-100 ring-1 ring-rose-300"></span>Sold</span>
+</div>
 <div class="card overflow-x-auto">
   <table class="min-w-full">
     <thead><tr class="border-b border-zinc-200"><th class="table-th">Code</th><th class="table-th">Item</th><% if @every_store %><th class="table-th">Store</th><% end %><th class="table-th">Where</th><th class="table-th">Status</th><th class="table-th text-right">Price</th></tr></thead>
     <tbody class="divide-y divide-zinc-100">
       <% @items.each do |i| %>
-        <tr class="hover:bg-zinc-50 cursor-pointer" onclick="Turbo.visit('<%= item_path(i) %>')">
+        <tr class="<%= item_tone(i) %> cursor-pointer" onclick="Turbo.visit('<%= item_path(i) %>')">
           <td class="table-td font-semibold tabular-nums whitespace-nowrap"><%= i.code %></td>
           <td class="table-td"><div class="flex items-center gap-3"><%= item_thumb i, size: 36, klass: "hidden sm:flex" %>
-            <div><div class="font-medium"><%= i.title %></div><div class="text-xs text-zinc-500"><%= [i.category_name, i.reference_number, (i.weight_grams && "#{i.weight_grams.to_s('F')} g")].compact_blank.join(" · ") %></div></div></div></td>
+            <div><div class="font-medium"><%= i.title %></div><div class="text-xs text-zinc-500"><%= [i.category_name, i.reference_number, (i.weight_grams && "#{i.weight_grams.to_s('F')} g"), (i.supplier && "from #{i.supplier.name}")].compact_blank.join(" · ") %></div>
+            <div class="mt-0.5"><%= item_tags(i) %></div></div></div></td>
           <% if @every_store %><td class="table-td"><%= i.store.name %></td><% end %>
           <td class="table-td tabular-nums"><%= (i.store.branches.size > 1 || i.holder) ? i.whereabouts : (i.location || "—") %></td>
           <td class="table-td"><%= status_badge i.status %></td>

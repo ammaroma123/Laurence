@@ -11,6 +11,7 @@ class Item < ApplicationRecord
   has_many :sale_items, dependent: :restrict_with_error
   has_many :sales, through: :sale_items
   has_many :movements, dependent: :restrict_with_error
+  has_many :item_costs, -> { order(:spent_on, :id) }, dependent: :destroy
   has_many_attached :photos
 
   enum :status, STATUSES.index_by(&:itself), default: "in_stock"
@@ -31,6 +32,7 @@ class Item < ApplicationRecord
   validates :weight_grams, numericality: { greater_than: 0 }, allow_nil: true
   validate :location_on_shop_map
 
+  before_validation { self.cost_price = 0 if cost_price.blank? }
   before_validation :apply_series, on: :create
   before_create :assign_code
 
@@ -61,6 +63,12 @@ class Item < ApplicationRecord
 
   # Where the piece is: city, who holds it, and the shelf spot if any.
   def whereabouts = [ (holder ? holder.chain : branch&.name), location ].compact_blank.join(" · ")
+
+  # Purchase cost plus extra costs added later (transport, service...).
+  def extra_costs = item_costs.sum(&:amount)
+  def total_cost = cost_price.to_d + extra_costs
+  def outside_home? = branch_id.present? && store && branch_id != store.default_branch&.id
+  def sold_before? = !sold? && sale_items.any?
 
   def value_in_qar = branch.to_qar(asking_price || 0)
   def cost_in_qar = branch.to_qar(cost_price || 0)

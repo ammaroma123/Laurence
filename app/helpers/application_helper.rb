@@ -20,6 +20,20 @@ module ApplicationHelper
 
   def show_whereabouts?(store) = store.branches.size > 1 || Holder.joins(:branch).where(branches: { store_id: store.id }).exists?
 
+  # Row colours Ammar asked for: sold = red, in stock outside the home city = yellow.
+  def item_tone(item)
+    return "bg-rose-50/80 hover:bg-rose-100/70" if item.sold?
+    return "bg-amber-50/90 hover:bg-amber-100/70" if item.outside_home? && Item::AVAILABLE.include?(item.status)
+    "hover:bg-zinc-900/[.03]"
+  end
+
+  def item_tags(item)
+    tags = []
+    tags << tag.span("Sold before", class: "badge bg-rose-100 text-rose-700") if item.sold_before?
+    tags << tag.span("Outside #{item.store.default_branch&.name}", class: "badge bg-amber-100 text-amber-800") if item.outside_home? && Item::AVAILABLE.include?(item.status)
+    safe_join(tags, " ")
+  end
+
   def qar(amount)
     return "—" if amount.nil?
     "#{number_with_delimiter(format('%.2f', amount))} QAR"

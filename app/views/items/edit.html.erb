@@ -36,8 +36,8 @@
       </div>
     <% end %>
     <div class="grid sm:grid-cols-2 gap-3">
-      <% if show_cost? %><div><%= f.label :cost_price, "Cost (QAR)", class: "label" %><%= f.text_field :cost_price, class: "input", inputmode: "decimal" %></div><% end %>
-      <div><%= f.label :asking_price, "Selling price (QAR)", class: "label" %><%= f.text_field :asking_price, class: "input", inputmode: "decimal" %></div>
+      <% if show_cost? %><div><%= f.label :cost_price, "Bought for (#{@item.branch.currency})", class: "label" %><%= f.text_field :cost_price, class: "input", inputmode: "decimal" %></div><% end %>
+      <div><%= f.label :asking_price, "Selling price (#{@item.branch.currency})", class: "label" %><%= f.text_field :asking_price, class: "input", inputmode: "decimal" %></div>
     </div>
     <% if @item.photos.attached? %>
       <div><span class="label">Current photos (tick to remove)</span>

@@ -64,8 +64,31 @@
       <% if @item.supplier %><div><dt><%= @item.consignment? ? "Consignor" : "From" %></dt><dd><%= link_to @item.supplier.name, (@item.supplier.supplier_code ? supplier_path(@item.supplier) : @item.supplier) %></dd></div><% end %>
       <% if @item.receipt_number %><div><dt>Receipt no.</dt><dd><%= @item.receipt_number %></dd></div><% end %>
       <% if @item.purchase %><div><dt>Date in</dt><dd><%= l @item.purchase.purchased_on %></dd></div><% end %>
-      <% if show_cost? %><div><dt>Cost</dt><dd class="tabular-nums"><%= qar @item.cost_price %></dd></div><% end %>
     </dl>
+
+    <% if show_cost? %>
+      <% cur = @item.branch.currency %>
+      <div id="costs" class="card p-4">
+        <div class="flex items-baseline justify-between mb-2"><h2 class="font-semibold">Cost</h2><%= link_to "Edit purchase cost", edit_item_path(@item), class: "text-xs font-medium text-brand-600" %></div>
+        <dl class="detail-list">
+          <div><dt>Bought for</dt><dd class="tabular-nums"><%= @item.cost_price.positive? ? money(@item.cost_price, cur) : "Not entered yet" %></dd></div>
+          <% @item.item_costs.each do |c| %>
+            <div><dt><%= c.description %> <span class="text-xs text-zinc-400"><%= l c.spent_on %></span></dt>
+              <dd class="tabular-nums flex items-center gap-2 justify-end"><%= money c.amount, cur %>
+                <%= button_to "Remove", item_item_cost_path(@item, c), method: :delete, class: "text-xs text-rose-700", form: { data: { turbo_confirm: "Remove #{c.description}?" } } %></dd></div>
+          <% end %>
+          <div class="font-semibold"><dt class="!text-ink">Total cost</dt><dd class="tabular-nums"><%= money @item.total_cost, cur %></dd></div>
+          <% if @item.asking_price && @item.total_cost.positive? %><div><dt>Margin at asking price</dt><dd class="tabular-nums"><%= money @item.asking_price - @item.total_cost, cur %></dd></div><% end %>
+        </dl>
+        <%= form_with model: [@item, ItemCost.new], url: item_item_costs_path(@item), class: "grid grid-cols-[1fr_7rem] gap-2 mt-3" do |f| %>
+          <%= f.text_field :description, class: "input", placeholder: "Transport, service…", list: "cost-kinds", required: true %>
+          <%= f.text_field :amount, class: "input", placeholder: "Amount", inputmode: "decimal", required: true %>
+          <%= f.date_field :spent_on, value: Date.current, class: "input" %>
+          <%= f.submit "Add cost", class: "btn-light" %>
+        <% end %>
+        <datalist id="cost-kinds"><% ItemCost::SUGGESTIONS.each do |s| %><option value="<%= s %>"><% end %></datalist>
+      </div>
+    <% end %>
     <% if @item.notes.present? %><div class="text-sm text-zinc-600"><%= simple_format @item.notes %></div><% end %>
 
     <div class="space-y-3">

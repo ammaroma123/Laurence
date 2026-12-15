@@ -13,18 +13,19 @@
 <% if current_user.owner? %><div class="mb-4"><%= link_to "Edit", edit_holder_path(@holder), class: "btn-light" %></div><% end %>
 <div class="card overflow-x-auto">
   <table class="min-w-full">
-    <thead><tr class="border-b border-zinc-200"><th class="table-th">Code</th><th class="table-th">Item</th><th class="table-th">Held by</th><th class="table-th">Status</th><th class="table-th text-right">Price</th></tr></thead>
+    <thead><tr class="border-b border-zinc-200"><th class="table-th">Code</th><th class="table-th">Item</th><th class="table-th">From</th><th class="table-th">Held by</th><th class="table-th">Status</th><th class="table-th text-right">Price</th></tr></thead>
     <tbody class="divide-y divide-zinc-100">
       <% @items.each do |i| %>
-        <tr class="hover:bg-zinc-900/[.03]">
+        <tr class="<%= item_tone(i) %>">
           <td class="table-td font-semibold"><%= link_to i.code, i %></td>
           <td class="table-td"><div class="flex items-center gap-3"><%= item_thumb i, size: 36 %><%= i.title %></div></td>
+          <td class="table-td"><%= i.supplier&.name %></td>
           <td class="table-td"><%= i.holder.name %></td>
           <td class="table-td"><%= status_badge i.status %></td>
           <td class="table-td text-right tabular-nums"><%= money i.asking_price, cur %></td>
         </tr>
       <% end %>
-      <% if @items.empty? %><tr><td colspan="5" class="table-td text-zinc-500">No pieces with <%= @holder.name %> right now.</td></tr><% end %>
+      <% if @items.empty? %><tr><td colspan="6" class="table-td text-zinc-500">No pieces with <%= @holder.name %> right now.</td></tr><% end %>
     </tbody>
   </table>
 </div>

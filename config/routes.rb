@@ -6,6 +6,7 @@ Rails.application.routes.draw do
 
   resources :items do
     get :lookup, on: :collection
+    resources :item_costs, only: %i[create destroy], path: "costs"
     member do
       post :move
       post :send_out

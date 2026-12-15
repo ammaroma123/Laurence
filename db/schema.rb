@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_220200) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_230000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -133,6 +133,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_220200) do
     t.datetime "updated_at", null: false
     t.index ["branch_id"], name: "index_holders_on_branch_id"
     t.index ["parent_id"], name: "index_holders_on_parent_id"
+  end
+
+  create_table "item_costs", force: :cascade do |t|
+    t.bigint "item_id", null: false
+    t.string "description", null: false
+    t.decimal "amount", precision: 12, scale: 2, null: false
+    t.date "spent_on", null: false
+    t.bigint "user_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["item_id"], name: "index_item_costs_on_item_id"
+    t.index ["user_id"], name: "index_item_costs_on_user_id"
   end
 
   create_table "items", force: :cascade do |t|
@@ -352,6 +364,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_220200) do
   add_foreign_key "expenses", "users"
   add_foreign_key "holders", "branches"
   add_foreign_key "holders", "holders", column: "parent_id"
+  add_foreign_key "item_costs", "items"
+  add_foreign_key "item_costs", "users"
   add_foreign_key "items", "branches"
   add_foreign_key "items", "customers", column: "supplier_id"
   add_foreign_key "items", "holders"

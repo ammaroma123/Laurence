@@ -8,7 +8,7 @@ class ItemsController < ApplicationController
     @show_all = params[:view] == "all"
     @every_store = params[:stores] == "all" && current_user.owner?
     base = @every_store ? Item.all_stores : Item.all
-    @items = base.search(params[:q]).includes(:supplier, :store, :branch, holder: { parent: :parent }).with_attached_photos.order(created_at: :desc)
+    @items = base.search(params[:q]).includes(:supplier, :sale_items, :branch, store: :branches, holder: { parent: :parent }).with_attached_photos.order(created_at: :desc)
     @items = @items.available unless @show_all || @status
     @items = @items.where(status: @status) if @status
     @items = @items.where(category: @category) if @category
@@ -127,7 +127,7 @@ class ItemsController < ApplicationController
   def item_json(i)
     {
       id: i.id, code: i.code, title: i.title, reference_number: i.reference_number, serial_number: i.serial_number,
-      location: i.location, whereabouts: i.whereabouts, store: i.store.name, asking_price: i.asking_price&.to_s, currency: i.branch.currency, other_store: i.store_id != current_store.id, status: i.status,
+      location: i.location, whereabouts: i.whereabouts, store: i.store.name, asking_price: i.asking_price&.to_s, currency: i.branch.currency, other_store: i.store_id != current_store.id, supplier: i.supplier&.name, outside: i.outside_home?, sold_before: i.sold_before?, status: i.status,
       photo: i.photos.first && url_for(i.photos.first.variant(resize_to_fill: [ 160, 160 ]))
     }
   end

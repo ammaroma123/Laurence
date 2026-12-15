@@ -22,7 +22,7 @@
               <div class="mt-2 rounded-lg bg-mist ring-1 ring-zinc-200 px-3 py-2 text-sm">
                 <%= @item.consignment? ? "Consignment from" : "From" %> <%= link_to @item.supplier.name, @item.supplier, class: "font-semibold", target: "_blank" %>
                 <%= " (#{@item.supplier.phone})" if @item.supplier.phone %>
-                <%= " on #{l @item.purchase.purchased_on}" if @item.purchase %><% if show_cost? %> for <strong><%= qar @item.cost_price %></strong><% end %>
+                <%= " on #{l @item.purchase.purchased_on}" if @item.purchase %><% if show_cost? %> for <strong><%= qar @item.cost_price %></strong><%= " + #{qar @item.extra_costs} extra costs" if @item.extra_costs.positive? %><% end %>
               </div>
             <% end %>
           </div>
@@ -45,7 +45,7 @@
         <div class="grid sm:grid-cols-2 gap-3">
           <div><label class="label">Selling price (QAR)</label>
             <input name="sale[price]" value="<%= params.dig(:sale, :price) || @item.asking_price&.to_s("F")&.delete_suffix(".0") %>" class="input !text-xl font-bold" inputmode="decimal" required>
-            <% if show_cost? && @item.cost_price.positive? %><p class="text-xs text-zinc-500 mt-1">Cost <%= qar @item.cost_price %></p><% end %></div>
+            <% if show_cost? && @item.total_cost.positive? %><p class="text-xs text-zinc-500 mt-1">Total cost <%= qar @item.total_cost %></p><% end %></div>
           <div><label class="label">Discount (QAR)</label>
             <input name="sale[discount]" value="<%= params.dig(:sale, :discount) %>" class="input" inputmode="decimal" placeholder="0">
             <p class="text-xs text-zinc-500 mt-1">Shown on the invoice. Total = price minus discount.</p></div>
