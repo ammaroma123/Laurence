@@ -23,6 +23,7 @@ Rails.application.routes.draw do
   resources :suppliers, only: %i[index show]
   resources :customers do
     get :lookup, on: :collection
+    delete "documents/:document_id", action: :remove_document, on: :member, as: :remove_document
   end
   resources :purchases, only: %i[index new create show]
   resources :sales, only: %i[index new create show] do

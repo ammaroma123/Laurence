@@ -4,10 +4,34 @@
     <div><%= f.label :name, class: "label" %><%= f.text_field :name, class: "input", autofocus: true, required: true %></div>
     <div><%= f.label :phone, class: "label" %><%= f.telephone_field :phone, class: "input" %></div>
     <div><%= f.label :email, class: "label" %><%= f.email_field :email, class: "input" %></div>
-    <div><%= f.label :national_id, "QID / Passport no.", class: "label" %><%= f.text_field :national_id, class: "input" %></div>
   </div>
   <div><%= f.label :address, class: "label" %><%= f.text_field :address, class: "input" %></div>
-  <div><%= f.label :id_photo, "ID photo", class: "label" %><%= f.file_field :id_photo, accept: "image/*", class: "text-sm" %></div>
+
+  <div class="rounded-2xl ring-1 ring-zinc-200 bg-white/60 p-4 space-y-3">
+    <div class="font-semibold">ID / passport copy</div>
+    <div class="grid sm:grid-cols-3 gap-3">
+      <div><%= f.label :id_type, "Document", class: "label" %><%= f.select :id_type, Customer::ID_TYPES, { include_blank: "Choose" }, class: "input" %></div>
+      <div><%= f.label :national_id, "Number", class: "label" %><%= f.text_field :national_id, class: "input" %></div>
+      <div><%= f.label :id_expires_on, "Expiry date", class: "label" %><%= f.date_field :id_expires_on, class: "input" %></div>
+    </div>
+    <% if customer.persisted? && customer.id_documents.attached? %>
+      <div class="flex flex-wrap gap-3">
+        <% customer.id_documents.each do |doc| %>
+          <div class="text-center">
+            <%= link_to url_for(doc), target: "_blank" do %>
+              <% if doc.image? %><%= image_tag doc.variant(resize_to_limit: [ 240, 160 ]), class: "h-24 rounded-lg ring-1 ring-zinc-200" %>
+              <% else %><span class="h-24 w-32 rounded-lg ring-1 ring-zinc-200 bg-zinc-50 flex items-center justify-center text-sm font-medium">PDF</span><% end %>
+            <% end %>
+            <%= link_to "Remove", remove_document_customer_path(customer, doc), data: { turbo_method: :delete, turbo_confirm: "Remove this ID copy?" }, class: "text-xs text-rose-700" %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+    <label class="block rounded-xl border-2 border-dashed border-zinc-300 p-4 text-center cursor-pointer hover:border-brand-500">
+      <span class="text-sm font-medium">Add front and back: take a photo or choose files (photos or PDF)</span>
+      <%= f.file_field :id_documents, multiple: true, accept: "image/*,application/pdf", class: "block mx-auto mt-2 text-sm" %>
+    </label>
+  </div>
   <div><%= f.label :notes, class: "label" %><%= f.text_area :notes, rows: 3, class: "input" %></div>
   <div class="flex gap-3"><%= f.submit "Save customer", class: "btn-primary flex-1" %><%= link_to "Cancel", customer.persisted? ? customer : customers_path, class: "btn-light" %></div>
 <% end %>

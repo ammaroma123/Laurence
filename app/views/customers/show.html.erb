@@ -42,6 +42,20 @@
   <% end %>
 </div>
 
-<% if @customer.id_photo.attached? %>
-  <div class="card p-4 mt-6"><div class="label">ID photo</div><%= image_tag @customer.id_photo.variant(resize_to_limit: [ 600, 400 ]), class: "rounded-lg" %></div>
+<% if @customer.id_documents.attached? || @customer.national_id.present? %>
+  <div class="card p-5 mt-6">
+    <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+      <h2 class="font-semibold">ID / passport copy</h2>
+      <span class="text-sm text-zinc-600"><%= [@customer.id_type, @customer.national_id].compact_blank.join(" · ") %>
+        <% if @customer.id_expires_on %> · <span class="<%= 'text-rose-700 font-semibold' if @customer.id_expired? %>"><%= @customer.id_expired? ? "Expired" : "Expires" %> <%= l @customer.id_expires_on %></span><% end %></span>
+    </div>
+    <div class="flex flex-wrap gap-3">
+      <% @customer.id_documents.each do |doc| %>
+        <%= link_to url_for(doc), target: "_blank" do %>
+          <% if doc.image? %><%= image_tag doc.variant(resize_to_limit: [ 600, 400 ]), class: "max-h-60 rounded-xl ring-1 ring-zinc-200" %>
+          <% else %><span class="h-40 w-56 rounded-xl ring-1 ring-zinc-200 bg-zinc-50 flex items-center justify-center font-medium">Open PDF</span><% end %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
 <% end %>

@@ -57,7 +57,18 @@ class CustomersController < ApplicationController
 
   def set_customer = @customer = Customer.find(params[:id])
 
+  public
+
+  # Remove one ID copy (for a wrong or blurry photo).
+  def remove_document
+    customer = Customer.find(params[:id])
+    customer.id_documents.find(params[:document_id]).purge
+    redirect_to edit_customer_path(customer), notice: "ID copy removed."
+  end
+
+  private
+
   def customer_params
-    params.require(:customer).permit(:name, :phone, :email, :national_id, :address, :notes, :id_photo)
+    params.require(:customer).permit(:name, :phone, :email, :national_id, :address, :notes, :id_type, :id_expires_on, id_documents: [])
   end
 end
