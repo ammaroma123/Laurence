@@ -1,0 +1,44 @@
+<% content_for :title, @watch.title %>
+<div class="grid md:grid-cols-5 gap-6">
+  <div class="md:col-span-3 space-y-3">
+    <% if @watch.photos.attached? %>
+      <%= image_tag @watch.photos.first.variant(resize_to_limit: [ 1200, 1200 ]), class: "w-full rounded-xl object-cover card" %>
+      <div class="flex flex-wrap gap-2">
+        <% @watch.photos.each do |ph| %><%= link_to image_tag(ph.variant(resize_to_fill: [ 160, 160 ]), class: "w-20 h-20 rounded-lg object-cover ring-1 ring-stone-200"), rails_blob_path(ph), target: "_blank" %><% end %>
+      </div>
+    <% else %>
+      <div class="card aspect-square flex items-center justify-center text-7xl text-stone-300">⌚</div>
+    <% end %>
+  </div>
+  <div class="md:col-span-2 space-y-4">
+    <div>
+      <div class="flex items-center gap-2"><span class="text-sm text-stone-500"><%= @watch.code %></span><%= status_badge @watch.status %></div>
+      <h1 class="text-2xl font-bold"><%= @watch.title %></h1>
+    </div>
+    <% unless @watch.sold? %>
+      <%= link_to "Sell this watch", new_sale_path(watch_id: @watch.id), class: "btn-gold w-full !py-3 !text-base" %>
+    <% else %>
+      <% if (sale = @watch.current_sale) %><%= link_to "View invoice #{sale.number} · #{sale.customer.name}", sale, class: "btn-light w-full" %><% end %>
+    <% end %>
+    <div class="card p-4">
+      <dl class="grid grid-cols-2 gap-y-2 text-sm">
+        <dt class="text-stone-500">Asking price</dt><dd class="font-semibold"><%= qar @watch.asking_price %></dd>
+        <dt class="text-stone-500">Cost</dt><dd><%= qar @watch.cost_price %></dd>
+        <dt class="text-stone-500">Reference</dt><dd><%= @watch.reference_number || "—" %></dd>
+        <dt class="text-stone-500">Serial</dt><dd><%= @watch.serial_number || "—" %></dd>
+        <dt class="text-stone-500">Year</dt><dd><%= @watch.year.presence || "—" %></dd>
+        <dt class="text-stone-500">Condition</dt><dd><%= @watch.condition.presence || "—" %></dd>
+        <dt class="text-stone-500">Box / Papers</dt><dd><%= @watch.box ? "Box" : "No box" %> · <%= @watch.papers ? "Papers" : "No papers" %></dd>
+      </dl>
+    </div>
+    <% if @watch.supplier %>
+      <div class="card p-4 text-sm">
+        <div class="text-stone-500 mb-1">Bought from</div>
+        <%= link_to @watch.supplier.name, @watch.supplier, class: "font-semibold text-brand-700" %> <%= @watch.supplier.phone %>
+        <% if @watch.purchase %><div class="text-stone-500 mt-1"><%= link_to @watch.purchase.number, @watch.purchase %> · <%= l @watch.purchase.purchased_on %></div><% end %>
+      </div>
+    <% end %>
+    <% if @watch.notes.present? %><div class="card p-4 text-sm"><%= simple_format @watch.notes %></div><% end %>
+    <div class="flex gap-2"><%= link_to "Edit / add photos", edit_watch_path(@watch), class: "btn-light flex-1" %></div>
+  </div>
+</div>

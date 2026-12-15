@@ -1,0 +1,26 @@
+<%# locals: (scope:, label:, customer: nil, new_name: nil, new_phone: nil) %>
+<div data-controller="customer-picker" data-customer-picker-url-value="<%= lookup_customers_path %>" class="relative">
+  <label class="label"><%= label %></label>
+  <input type="hidden" name="<%= scope %>[customer_id]" value="<%= customer&.id %>" data-customer-picker-target="id">
+
+  <div data-customer-picker-target="search">
+    <input type="search" autocomplete="off" placeholder="Type a name or phone number…" class="input !py-3 !text-base"
+           data-customer-picker-target="query" data-action="input->customer-picker#search">
+  </div>
+  <div data-customer-picker-target="results" hidden class="absolute z-20 mt-1 w-full card divide-y divide-stone-100 max-h-80 overflow-auto"></div>
+
+  <div data-customer-picker-target="chosen" hidden class="flex items-center justify-between rounded-lg bg-brand-50 ring-1 ring-brand-500/40 px-4 py-3">
+    <div class="font-medium">👤 <span data-customer-picker-target="chosenLabel"><%= customer&.label %></span></div>
+    <button type="button" class="text-sm text-brand-700 font-semibold" data-action="customer-picker#clear">Change</button>
+  </div>
+
+  <div data-customer-picker-target="newFields" hidden class="rounded-lg bg-white ring-1 ring-brand-500/40 p-4 space-y-3">
+    <div class="flex justify-between items-center"><span class="text-sm font-semibold text-brand-700">New customer</span>
+      <button type="button" class="text-sm text-stone-500" data-action="customer-picker#clear">Search instead</button></div>
+    <div class="grid sm:grid-cols-2 gap-3">
+      <div><label class="label">Name</label><input type="text" name="<%= scope %>[new_customer_name]" value="<%= new_name %>" class="input" data-customer-picker-target="newName"></div>
+      <div><label class="label">Phone</label><input type="tel" name="<%= scope %>[new_customer_phone]" value="<%= new_phone %>" class="input" data-customer-picker-target="newPhone"></div>
+    </div>
+    <p class="text-xs text-stone-500">You can add ID, email and other details later from the customer's page.</p>
+  </div>
+</div>

@@ -1,0 +1,36 @@
+<%# locals: (index:, watch:) %>
+<% p = "purchase[watches_attributes][#{index}]" %>
+<div data-nested-row class="card p-4 space-y-4">
+  <div class="flex justify-between items-center">
+    <h3 class="font-semibold">Watch</h3>
+    <button type="button" class="text-sm text-red-600" data-action="nested-rows#remove">Remove</button>
+  </div>
+  <div class="grid sm:grid-cols-3 gap-3">
+    <div><label class="label">Brand *</label><input name="<%= p %>[brand]" value="<%= watch.brand %>" class="input" list="brands" required></div>
+    <div><label class="label">Model</label><input name="<%= p %>[model]" value="<%= watch.model %>" class="input" placeholder="Submariner Date"></div>
+    <div><label class="label">Reference</label><input name="<%= p %>[reference_number]" value="<%= watch.reference_number %>" class="input" placeholder="126610LN"></div>
+    <div><label class="label">Serial number</label><input name="<%= p %>[serial_number]" value="<%= watch.serial_number %>" class="input"></div>
+    <div><label class="label">Year</label><input name="<%= p %>[year]" value="<%= watch.year %>" class="input" inputmode="numeric"></div>
+    <div><label class="label">Condition</label>
+      <select name="<%= p %>[condition]" class="input"><option value=""></option>
+        <% Watch::CONDITIONS.each do |c| %><option <%= "selected" if watch.condition == c %>><%= c %></option><% end %>
+      </select></div>
+  </div>
+  <div class="flex gap-6">
+    <label class="flex items-center gap-2 text-sm"><input type="hidden" name="<%= p %>[box]" value="0"><input type="checkbox" name="<%= p %>[box]" value="1" <%= "checked" if watch.box %> class="rounded text-brand-500"> Box</label>
+    <label class="flex items-center gap-2 text-sm"><input type="hidden" name="<%= p %>[papers]" value="0"><input type="checkbox" name="<%= p %>[papers]" value="1" <%= "checked" if watch.papers %> class="rounded text-brand-500"> Papers</label>
+  </div>
+  <div class="grid sm:grid-cols-2 gap-3">
+    <div><label class="label">I paid (QAR) *</label><input name="<%= p %>[cost_price]" value="<%= watch.cost_price unless watch.cost_price.to_d.zero? %>" class="input !text-lg font-semibold" inputmode="decimal" required></div>
+    <div><label class="label">Asking price (QAR)</label><input name="<%= p %>[asking_price]" value="<%= watch.asking_price %>" class="input !text-lg" inputmode="decimal"></div>
+  </div>
+  <div data-controller="photo-preview">
+    <label class="label">Photos</label>
+    <label class="flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-stone-300 bg-stone-50 px-4 py-5 text-sm text-stone-600 cursor-pointer hover:border-brand-500">
+      📷 Take photos or choose files
+      <input type="file" name="<%= p %>[photos][]" multiple accept="image/*" class="sr-only" data-photo-preview-target="input" data-action="photo-preview#show">
+    </label>
+    <div class="flex flex-wrap gap-2 mt-2" data-photo-preview-target="preview"></div>
+  </div>
+  <div><label class="label">Notes</label><textarea name="<%= p %>[notes]" rows="2" class="input"><%= watch.notes %></textarea></div>
+</div>

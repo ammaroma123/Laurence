@@ -1,0 +1,12 @@
+<% content_for :title, "Sign in · Laurence" %>
+<div class="min-h-[80vh] flex items-center justify-center">
+  <div class="w-full max-w-sm">
+    <div class="text-center mb-8"><div class="text-brand-600 font-bold tracking-[0.4em] text-2xl">LAURENCE</div><div class="text-sm text-stone-500 mt-1">Watch shop</div></div>
+    <%= form_with url: session_path, class: "card p-6 space-y-4" do |form| %>
+      <div><label class="label">Email</label><%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", value: params[:email_address], class: "input" %></div>
+      <div><label class="label">Password</label><%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72, class: "input" %></div>
+      <%= form.submit "Sign in", class: "btn-primary w-full !py-3" %>
+      <div class="text-center"><%= link_to "Forgot password?", new_password_path, class: "text-sm text-stone-500" %></div>
+    <% end %>
+  </div>
+</div>

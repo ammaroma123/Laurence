@@ -1,0 +1,26 @@
+<% content_for :title, "Invoices" %>
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+  <h1 class="text-2xl font-bold">Invoices</h1>
+  <%= link_to "+ Sell a watch", new_sale_path, class: "btn-gold" %>
+</div>
+<%= form_with url: sales_path, method: :get, class: "flex flex-wrap gap-2 mb-4" do %>
+  <input type="search" name="q" value="<%= params[:q] %>" placeholder="Invoice no. or customer" class="input max-w-xs">
+  <select name="status" class="input max-w-[10rem]" onchange="this.form.requestSubmit()"><option value="">All</option>
+    <% Sale::STATUSES.each do |s| %><option value="<%= s %>" <%= "selected" if params[:status] == s %>><%= s.humanize %></option><% end %></select>
+  <button class="btn-light">Search</button>
+<% end %>
+<div class="card overflow-x-auto">
+  <table class="min-w-full divide-y divide-stone-200">
+    <thead class="bg-stone-50"><tr><th class="table-th">Invoice</th><th class="table-th">Date</th><th class="table-th">Customer</th><th class="table-th">Watch</th><th class="table-th text-right">Total</th><th class="table-th">Status</th></tr></thead>
+    <tbody class="divide-y divide-stone-100">
+      <% @sales.each do |s| %>
+        <tr class="hover:bg-stone-50 cursor-pointer" onclick="Turbo.visit('<%= sale_path(s) %>')">
+          <td class="table-td font-medium"><%= s.number %></td><td class="table-td"><%= l s.sold_on %></td>
+          <td class="table-td"><%= s.customer.name %></td><td class="table-td"><%= s.watches.map(&:title).join(", ") %></td>
+          <td class="table-td text-right font-semibold"><%= qar s.total %></td><td class="table-td"><%= status_badge s.status %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <% if @sales.empty? %><p class="p-6 text-center text-stone-500 text-sm">No invoices found.</p><% end %>
+</div>

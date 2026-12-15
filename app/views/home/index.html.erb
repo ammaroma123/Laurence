@@ -1,0 +1,79 @@
+<% content_for :title, "Home · Laurence" %>
+<div class="mb-6">
+  <h1 class="text-2xl font-bold">Good <%= Time.current.hour < 12 ? "morning" : (Time.current.hour < 18 ? "afternoon" : "evening") %>, <%= current_user.display_name %></h1>
+  <p class="text-stone-500 text-sm"><%= l Date.current, format: :long %></p>
+</div>
+
+<div class="grid grid-cols-2 md:grid-cols-3 gap-3 mb-8">
+  <%= link_to new_sale_path, class: "card p-5 hover:ring-brand-500 hover:shadow-md transition group bg-ink! text-white" do %>
+    <div class="text-3xl mb-2">💰</div>
+    <div class="text-lg font-bold">Sell a watch</div>
+    <div class="text-sm text-stone-400">Pick the watch, then the buyer</div>
+  <% end %>
+  <%= link_to new_purchase_path, class: "card p-5 hover:ring-brand-500 hover:shadow-md transition" do %>
+    <div class="text-3xl mb-2">🛒</div>
+    <div class="text-lg font-bold">Buy a watch</div>
+    <div class="text-sm text-stone-500">Add to stock with photos</div>
+  <% end %>
+  <%= link_to new_customer_path, class: "card p-5 hover:ring-brand-500 hover:shadow-md transition" do %>
+    <div class="text-3xl mb-2">👤</div>
+    <div class="text-lg font-bold">Add customer</div>
+    <div class="text-sm text-stone-500">Name, phone, ID</div>
+  <% end %>
+  <%= link_to watches_path, class: "card p-5 hover:ring-brand-500 hover:shadow-md transition" do %>
+    <div class="text-3xl mb-2">🔍</div>
+    <div class="text-lg font-bold">Find a watch</div>
+    <div class="text-sm text-stone-500">By code, brand, ref or serial</div>
+  <% end %>
+  <%= link_to sales_path, class: "card p-5 hover:ring-brand-500 hover:shadow-md transition" do %>
+    <div class="text-3xl mb-2">🧾</div>
+    <div class="text-lg font-bold">Invoices</div>
+    <div class="text-sm text-stone-500"><%= @unpaid_count %> waiting for payment</div>
+  <% end %>
+  <%= link_to customers_path, class: "card p-5 hover:ring-brand-500 hover:shadow-md transition" do %>
+    <div class="text-3xl mb-2">📇</div>
+    <div class="text-lg font-bold">Customers</div>
+    <div class="text-sm text-stone-500">Everyone you buy from and sell to</div>
+  <% end %>
+</div>
+
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+  <div class="card p-4"><div class="text-xs text-stone-500 uppercase">Sales today</div><div class="text-xl font-bold"><%= qar @sales_today.sum(:total) %></div><div class="text-xs text-stone-500"><%= pluralize @sales_today.count, "invoice" %></div></div>
+  <div class="card p-4"><div class="text-xs text-stone-500 uppercase">This month</div><div class="text-xl font-bold"><%= qar @sales_month_total %></div></div>
+  <div class="card p-4"><div class="text-xs text-stone-500 uppercase">In stock</div><div class="text-xl font-bold"><%= @in_stock_count %> watches</div></div>
+  <div class="card p-4"><div class="text-xs text-stone-500 uppercase">Stock cost</div><div class="text-xl font-bold"><%= qar @stock_value %></div></div>
+</div>
+
+<div class="grid md:grid-cols-2 gap-6">
+  <div class="card">
+    <div class="px-4 py-3 border-b border-stone-200 flex justify-between"><h2 class="font-semibold">Recent invoices</h2><%= link_to "All", sales_path, class: "text-sm text-brand-600" %></div>
+    <% if @recent_sales.any? %>
+      <ul class="divide-y divide-stone-100">
+        <% @recent_sales.each do |s| %>
+          <li><%= link_to s, class: "flex items-center justify-between px-4 py-3 hover:bg-stone-50" do %>
+            <div><div class="font-medium"><%= s.number %> · <%= s.customer.name %></div><div class="text-xs text-stone-500"><%= s.watches.map(&:title).join(", ") %></div></div>
+            <div class="text-right"><div class="font-semibold"><%= qar s.total %></div><%= status_badge s.status %></div>
+          <% end %></li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="p-4 text-sm text-stone-500">No sales yet.</p>
+    <% end %>
+  </div>
+  <div class="card">
+    <div class="px-4 py-3 border-b border-stone-200 flex justify-between"><h2 class="font-semibold">Newest watches</h2><%= link_to "All", watches_path, class: "text-sm text-brand-600" %></div>
+    <% if @recent_watches.any? %>
+      <ul class="divide-y divide-stone-100">
+        <% @recent_watches.each do |w| %>
+          <li><%= link_to w, class: "flex items-center gap-3 px-4 py-3 hover:bg-stone-50" do %>
+            <%= watch_thumb w, size: 40 %>
+            <div class="flex-1"><div class="font-medium"><%= w.title %></div><div class="text-xs text-stone-500"><%= w.code %><%= " · #{w.reference_number}" if w.reference_number %></div></div>
+            <%= status_badge w.status %>
+          <% end %></li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="p-4 text-sm text-stone-500">No watches yet. <%= link_to "Buy your first one", new_purchase_path, class: "text-brand-600" %>.</p>
+    <% end %>
+  </div>
+</div>

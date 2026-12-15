@@ -1,0 +1,10 @@
+<% content_for :title, "Users" %>
+<div class="flex items-center justify-between mb-4"><h1 class="text-2xl font-bold">Users</h1><%= link_to "+ Add user", new_user_path, class: "btn-primary" %></div>
+<div class="card divide-y divide-stone-100">
+  <% @users.each do |u| %>
+    <%= link_to edit_user_path(u), class: "flex justify-between px-4 py-3 hover:bg-stone-50" do %>
+      <div><div class="font-medium"><%= u.display_name %></div><div class="text-xs text-stone-500"><%= u.email_address %></div></div>
+      <span class="badge bg-stone-100"><%= u.role.humanize %></span>
+    <% end %>
+  <% end %>
+</div>

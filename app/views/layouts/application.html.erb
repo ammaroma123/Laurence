@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= content_for(:title) || "Laurence" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= yield :head %>
+    <link rel="icon" href="/icon.png" type="image/png">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
+  </head>
+
+  <body class="bg-brand-50 text-ink min-h-screen">
+    <% if authenticated? %>
+      <header class="bg-ink no-print">
+        <div class="mx-auto max-w-6xl px-4 flex items-center gap-2 h-14">
+          <%= link_to "LAURENCE", root_path, class: "text-brand-500 font-bold tracking-[0.3em] mr-4" %>
+          <nav class="hidden md:flex items-center gap-1">
+            <%= nav_link "Home", root_path %>
+            <%= nav_link "Watches", watches_path %>
+            <%= nav_link "Customers", customers_path %>
+            <%= nav_link "Invoices", sales_path %>
+            <%= nav_link "Purchases", purchases_path %>
+            <% if current_user&.owner? %><%= nav_link "Users", users_path %><% end %>
+          </nav>
+          <div class="ml-auto flex items-center gap-2">
+            <%= link_to "Sell", new_sale_path, class: "btn-gold !py-1.5" %>
+            <%= link_to "Buy", new_purchase_path, class: "btn bg-white/10 text-white hover:bg-white/20 !py-1.5" %>
+            <%= button_to "Log out", session_path, method: :delete, class: "text-stone-400 hover:text-white text-sm px-2" %>
+          </div>
+        </div>
+        <nav class="md:hidden flex overflow-x-auto gap-1 px-2 pb-2">
+          <%= nav_link "Home", root_path %>
+          <%= nav_link "Watches", watches_path %>
+          <%= nav_link "Customers", customers_path %>
+          <%= nav_link "Invoices", sales_path %>
+          <%= nav_link "Purchases", purchases_path %>
+        </nav>
+      </header>
+    <% end %>
+
+    <main class="mx-auto max-w-6xl px-4 py-6">
+      <% if notice.present? %>
+        <div class="mb-4 rounded-lg bg-emerald-50 ring-1 ring-emerald-200 px-4 py-3 text-sm text-emerald-800 no-print"><%= notice %></div>
+      <% end %>
+      <% if alert.present? %>
+        <div class="mb-4 rounded-lg bg-red-50 ring-1 ring-red-200 px-4 py-3 text-sm text-red-800 no-print"><%= alert %></div>
+      <% end %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

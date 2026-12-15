@@ -1,0 +1,25 @@
+<% content_for :title, "Watches" %>
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+  <h1 class="text-2xl font-bold">Watches</h1>
+  <%= link_to "+ Buy a watch", new_purchase_path, class: "btn-primary" %>
+</div>
+<%= form_with url: watches_path, method: :get, class: "flex flex-wrap gap-2 mb-4" do %>
+  <input type="search" name="q" value="<%= params[:q] %>" placeholder="Code, brand, model, reference, serial" class="input max-w-sm" autofocus>
+  <select name="status" class="input max-w-[10rem]" onchange="this.form.requestSubmit()"><option value="">All</option>
+    <% Watch::STATUSES.each do |s| %><option value="<%= s %>" <%= "selected" if @status == s %>><%= s.humanize %></option><% end %></select>
+  <button class="btn-light">Search</button>
+<% end %>
+<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+  <% @watches.each do |w| %>
+    <%= link_to w, class: "card p-3 flex gap-3 hover:ring-brand-500" do %>
+      <%= watch_thumb w, size: 80 %>
+      <div class="flex-1 min-w-0">
+        <div class="font-semibold truncate"><%= w.title %></div>
+        <div class="text-xs text-stone-500 truncate"><%= w.code %><%= " · #{w.reference_number}" if w.reference_number %></div>
+        <div class="text-xs text-stone-500 truncate"><%= "From #{w.supplier.name}" if w.supplier %></div>
+        <div class="flex justify-between items-center mt-1"><span class="font-semibold text-sm"><%= qar w.asking_price %></span><%= status_badge w.status %></div>
+      </div>
+    <% end %>
+  <% end %>
+</div>
+<% if @watches.empty? %><p class="card p-6 text-center text-stone-500 text-sm">No watches found.</p><% end %>

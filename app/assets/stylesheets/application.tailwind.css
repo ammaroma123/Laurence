@@ -1,0 +1,36 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/forms";
+@source inline("badge-in_stock badge-reserved badge-sold badge-paid badge-partial badge-unpaid badge-cancelled");
+
+@theme {
+  --color-brand-50: #f6f5f1;
+  --color-brand-100: #ebe7dc;
+  --color-brand-500: #9a7b3f;
+  --color-brand-600: #84682f;
+  --color-brand-700: #6b5426;
+  --color-ink: #1c1b19;
+}
+
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-1 cursor-pointer; }
+@utility btn-primary { @apply btn bg-ink text-white hover:bg-black; }
+@utility btn-gold { @apply btn bg-brand-500 text-white hover:bg-brand-600; }
+@utility btn-light { @apply btn bg-white text-ink ring-1 ring-stone-300 hover:bg-stone-50; }
+@utility btn-danger { @apply btn bg-white text-red-700 ring-1 ring-red-200 hover:bg-red-50; }
+@utility card { @apply rounded-xl bg-white ring-1 ring-stone-200 shadow-sm; }
+@utility label { @apply block text-sm font-medium text-stone-700 mb-1; }
+@utility input { @apply block w-full rounded-lg border-stone-300 shadow-sm focus:border-brand-500 focus:ring-brand-500 text-sm; }
+@utility badge { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold; }
+@utility badge-in_stock { @apply badge bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200; }
+@utility badge-reserved { @apply badge bg-amber-50 text-amber-700 ring-1 ring-amber-200; }
+@utility badge-sold { @apply badge bg-stone-100 text-stone-600 ring-1 ring-stone-300; }
+@utility badge-paid { @apply badge bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200; }
+@utility badge-partial { @apply badge bg-amber-50 text-amber-700 ring-1 ring-amber-200; }
+@utility badge-unpaid { @apply badge bg-red-50 text-red-700 ring-1 ring-red-200; }
+@utility badge-cancelled { @apply badge bg-stone-100 text-stone-500 line-through; }
+@utility table-th { @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-stone-500; }
+@utility table-td { @apply px-4 py-3 text-sm text-stone-800; }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white !important; }
+}

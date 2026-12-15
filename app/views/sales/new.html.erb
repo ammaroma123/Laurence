@@ -1,0 +1,64 @@
+<% content_for :title, "Sell a watch" %>
+<div class="max-w-3xl mx-auto">
+  <h1 class="text-2xl font-bold mb-1">Sell a watch</h1>
+  <p class="text-stone-500 text-sm mb-6">Pick the watch first. Who you bought it from shows up automatically, then choose the buyer.</p>
+  <%= render "shared/errors", record: @sale %>
+
+  <%= form_with model: @sale, class: "space-y-6" do |f| %>
+    <div class="card p-4" data-controller="watch-picker" data-watch-picker-url-value="<%= lookup_watches_path %>">
+      <div class="flex items-center justify-between mb-2">
+        <span class="label !mb-0">1. Watch</span>
+        <% if @watch %><button type="button" class="text-sm text-brand-700 font-semibold" data-action="watch-picker#change">Change</button><% end %>
+      </div>
+      <input type="hidden" name="sale[watch_id]" value="<%= @watch&.id %>" data-watch-picker-target="id">
+      <% if @watch %>
+        <div class="flex gap-4 items-start">
+          <%= watch_thumb @watch, size: 96 %>
+          <div class="flex-1 space-y-1">
+            <div class="text-lg font-bold"><%= @watch.title %></div>
+            <div class="text-sm text-stone-600"><%= @watch.code %><%= " · Ref #{@watch.reference_number}" if @watch.reference_number %><%= " · S/N #{@watch.serial_number}" if @watch.serial_number %></div>
+            <div class="text-sm text-stone-600"><%= [@watch.year, @watch.condition, (@watch.box ? "Box" : nil), (@watch.papers ? "Papers" : nil)].compact_blank.join(" · ") %></div>
+            <% if @watch.supplier %>
+              <div class="mt-2 rounded-lg bg-stone-50 ring-1 ring-stone-200 px-3 py-2 text-sm">
+                Bought from <%= link_to @watch.supplier.name, @watch.supplier, class: "font-semibold text-brand-700", target: "_blank" %>
+                <%= " (#{@watch.supplier.phone})" if @watch.supplier.phone %>
+                <%= " on #{l @watch.purchase.purchased_on}" if @watch.purchase %> for <strong><%= qar @watch.cost_price %></strong>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% else %>
+        <input type="search" autofocus autocomplete="off" placeholder="Search code, brand, model, reference or serial…" class="input !py-3 !text-base"
+               data-watch-picker-target="query" data-action="input->watch-picker#search">
+        <div class="mt-2 divide-y divide-stone-100 max-h-96 overflow-auto rounded-lg ring-1 ring-stone-200" data-watch-picker-target="results"></div>
+      <% end %>
+    </div>
+
+    <% if @watch %>
+      <div class="card p-4">
+        <%= render "shared/customer_picker", scope: "sale", label: "2. Buyer", customer: @sale.customer,
+                   new_name: params.dig(:sale, :new_customer_name), new_phone: params.dig(:sale, :new_customer_phone) %>
+      </div>
+
+      <div class="card p-4 space-y-4">
+        <span class="label">3. Price and payment</span>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div><label class="label">Selling price (QAR)</label>
+            <input name="sale[price]" value="<%= params.dig(:sale, :price) || @watch.asking_price&.to_s("F")&.delete_suffix(".0") %>" class="input !text-xl font-bold" inputmode="decimal" required>
+            <% if @watch.cost_price.positive? %><p class="text-xs text-stone-500 mt-1">Cost <%= qar @watch.cost_price %></p><% end %></div>
+          <div><label class="label">Paid now (QAR)</label>
+            <input name="sale[amount_paid]" value="<%= params.dig(:sale, :amount_paid) %>" class="input !text-xl" inputmode="decimal" placeholder="Leave empty if not paid yet">
+            <p class="text-xs text-stone-500 mt-1">Type the full price if they paid everything.</p></div>
+          <div><%= f.label :payment_method, "Paid by", class: "label" %><%= f.select :payment_method, payment_options, {}, class: "input" %></div>
+          <div><%= f.label :sold_on, "Date", class: "label" %><%= f.date_field :sold_on, class: "input" %></div>
+        </div>
+        <div><%= f.label :notes, class: "label" %><%= f.text_area :notes, rows: 2, class: "input" %></div>
+      </div>
+
+      <div class="flex gap-3">
+        <%= f.submit "Complete sale", class: "btn-gold flex-1 !py-3 !text-base" %>
+        <%= link_to "Cancel", root_path, class: "btn-light" %>
+      </div>
+    <% end %>
+  <% end %>
+</div>

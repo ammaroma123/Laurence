@@ -1,0 +1,33 @@
+<% content_for :title, "Buy a watch" %>
+<div class="max-w-3xl mx-auto">
+  <h1 class="text-2xl font-bold mb-1">Buy a watch</h1>
+  <p class="text-stone-500 text-sm mb-6">Who you buy from, the watch details and photos. Saving adds it to stock and records the purchase.</p>
+  <%= render "shared/errors", record: @purchase %>
+  <% @purchase.watches.each { |w| w.errors.full_messages.each { |m| @purchase.errors.add(:base, "#{w.brand.presence || 'Watch'}: #{m}") } if w.errors.any? } %>
+
+  <%= form_with model: @purchase, html: { multipart: true }, class: "space-y-6", data: { controller: "nested-rows" } do |f| %>
+    <div class="card p-4">
+      <%= render "shared/customer_picker", scope: "purchase", label: "Buying from", customer: @purchase.supplier,
+                 new_name: params.dig(:purchase, :new_customer_name), new_phone: params.dig(:purchase, :new_customer_phone) %>
+      <div class="grid sm:grid-cols-2 gap-3 mt-4">
+        <div><%= f.label :purchased_on, "Date", class: "label" %><%= f.date_field :purchased_on, class: "input" %></div>
+        <div><%= f.label :payment_method, "Paid by", class: "label" %><%= f.select :payment_method, payment_options, {}, class: "input" %></div>
+      </div>
+    </div>
+
+    <div data-nested-rows-target="container" class="space-y-4">
+      <% @purchase.watches.each_with_index do |w, i| %>
+        <%= render "purchases/watch_fields", index: i, watch: w %>
+      <% end %>
+    </div>
+    <template data-nested-rows-target="template"><%= render "purchases/watch_fields", index: "NEW_RECORD", watch: Watch.new %></template>
+    <datalist id="brands"><% %w[Rolex Patek\ Philippe Audemars\ Piguet Richard\ Mille Omega Cartier Vacheron\ Constantin A.\ Lange\ &\ Söhne Jaeger-LeCoultre IWC Panerai Hublot Breitling Tudor Bvlgari Chopard F.P.\ Journe].each do |b| %><option value="<%= b %>"><% end %></datalist>
+
+    <button type="button" class="btn-light w-full" data-action="nested-rows#add">+ Add another watch from the same person</button>
+
+    <div class="flex gap-3">
+      <%= f.submit "Save purchase", class: "btn-primary flex-1 !py-3 !text-base" %>
+      <%= link_to "Cancel", root_path, class: "btn-light" %>
+    </div>
+  <% end %>
+</div>
