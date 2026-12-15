@@ -1,0 +1,20 @@
+<% content_for :title, "Returns" %>
+<h1 class="page-title mb-4">Returns</h1>
+<div class="card overflow-x-auto">
+  <table class="min-w-full">
+    <thead><tr class="border-b border-zinc-200"><th class="table-th">Return</th><th class="table-th">Date</th><th class="table-th">Invoice</th><th class="table-th">Customer</th><th class="table-th">Items</th><th class="table-th text-right">Refund</th></tr></thead>
+    <tbody class="divide-y divide-zinc-100">
+      <% @returns.each do |r| %>
+        <tr>
+          <td class="table-td"><%= link_to r.number, r, class: "font-medium" %></td>
+          <td class="table-td"><%= l r.returned_on %></td>
+          <td class="table-td"><%= link_to r.sale.number, r.sale %></td>
+          <td class="table-td"><%= r.sale.customer.name %></td>
+          <td class="table-td"><%= r.items.map(&:code).join(", ") %></td>
+          <td class="table-td text-right tabular-nums"><%= qar r.refund_amount %></td>
+        </tr>
+      <% end %>
+      <% if @returns.empty? %><tr><td colspan="6" class="table-td text-zinc-500">No returns yet.</td></tr><% end %>
+    </tbody>
+  </table>
+</div>

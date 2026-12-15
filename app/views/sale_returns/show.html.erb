@@ -1,0 +1,24 @@
+<% content_for :title, "Return #{@return.number}" %>
+<div class="max-w-3xl">
+  <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+    <h1 class="page-title">Return <%= @return.number %></h1>
+    <span class="text-sm text-zinc-500"><%= l @return.returned_on, format: :long %></span>
+  </div>
+  <div class="card p-5 space-y-4">
+    <div class="text-sm">From invoice <%= link_to @return.sale.number, @return.sale, class: "font-semibold" %> · <%= link_to @return.sale.customer.name, @return.sale.customer %></div>
+    <ul class="divide-y divide-zinc-100">
+      <% @return.return_items.each do |ri| %>
+        <li class="py-3 flex items-center gap-3">
+          <%= item_thumb ri.item, size: 48 %>
+          <div class="flex-1"><%= link_to ri.item.title, ri.item, class: "font-medium" %><div class="text-xs text-zinc-500"><%= ri.item.code %> · back to <%= ri.back_to_location %></div></div>
+          <span class="tabular-nums"><%= qar ri.price %></span>
+        </li>
+      <% end %>
+    </ul>
+    <dl class="detail-list">
+      <div><dt>Refund</dt><dd><%= qar @return.refund_amount %> · <%= @return.refund_method.humanize %></dd></div>
+      <% if @return.reason.present? %><div><dt>Reason</dt><dd><%= @return.reason %></dd></div><% end %>
+      <% if @return.user %><div><dt>Done by</dt><dd><%= @return.user.display_name %></dd></div><% end %>
+    </dl>
+  </div>
+</div>

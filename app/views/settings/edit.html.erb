@@ -6,6 +6,12 @@
     <div><%= f.label :shop_name, "Shop name", class: "label" %><%= f.text_field :shop_name, class: "input" %></div>
     <div><%= f.label :address, class: "label" %><%= f.text_field :address, class: "input" %></div>
     <div><%= f.label :phone, class: "label" %><%= f.text_field :phone, class: "input" %></div>
+    <div class="grid sm:grid-cols-2 gap-3">
+      <div><%= f.label :shop_name_ar, "Shop name in Arabic", class: "label" %><%= f.text_field :shop_name_ar, class: "input", dir: "rtl" %></div>
+      <div><%= f.label :address_ar, "Address in Arabic", class: "label" %><%= f.text_field :address_ar, class: "input", dir: "rtl" %></div>
+    </div>
+    <div><%= f.label :invoice_terms, "Invoice terms (English)", class: "label" %><%= f.text_area :invoice_terms, rows: 3, class: "input", placeholder: "For example: Returns accepted within 7 days with the invoice." %></div>
+    <div><%= f.label :invoice_terms_ar, "Invoice terms (Arabic)", class: "label" %><%= f.text_area :invoice_terms_ar, rows: 3, class: "input", dir: "rtl" %></div>
     <div>
       <span class="label">Accent colour</span>
       <div class="grid grid-cols-5 gap-2">

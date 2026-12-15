@@ -1,0 +1,36 @@
+<% content_for :title, "Expenses" %>
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+  <h1 class="page-title">Expenses</h1>
+  <%= link_to "Add expense", new_expense_path, class: "btn-primary" %>
+</div>
+<%= form_with url: expenses_path, method: :get, class: "flex flex-wrap items-end gap-2 mb-4" do %>
+  <div><label class="label">From</label><input type="date" name="from" value="<%= @from %>" class="input"></div>
+  <div><label class="label">To</label><input type="date" name="to" value="<%= @to %>" class="input"></div>
+  <div><label class="label">Category</label><%= select_tag :category, options_for_select(Expense::CATEGORIES, params[:category]), include_blank: "All", class: "input" %></div>
+  <button class="btn-light">Show</button>
+<% end %>
+
+<div class="grid lg:grid-cols-[1fr_18rem] gap-4">
+  <div class="card overflow-x-auto">
+    <table class="min-w-full">
+      <thead><tr class="border-b border-zinc-200"><th class="table-th">Date</th><th class="table-th">Category</th><th class="table-th">Description</th><th class="table-th">Paid by</th><th class="table-th text-right">Amount</th></tr></thead>
+      <tbody class="divide-y divide-zinc-100">
+        <% @expenses.each do |e| %>
+          <tr class="hover:bg-zinc-50">
+            <td class="table-td"><%= link_to l(e.spent_on), edit_expense_path(e), class: "font-medium" %></td>
+            <td class="table-td"><%= e.category %></td>
+            <td class="table-td text-zinc-600"><%= e.description %></td>
+            <td class="table-td"><%= e.paid_by.humanize %></td>
+            <td class="table-td text-right tabular-nums"><%= qar e.amount %></td>
+          </tr>
+        <% end %>
+        <% if @expenses.empty? %><tr><td colspan="5" class="table-td text-zinc-500">No expenses in these dates.</td></tr><% end %>
+      </tbody>
+    </table>
+  </div>
+  <div class="card p-4 h-fit">
+    <div class="text-xs text-zinc-500">Total</div>
+    <div class="text-2xl font-semibold tabular-nums mb-3"><%= qar @expenses.sum(:amount) %></div>
+    <dl class="detail-list"><% @by_category.each do |cat, sum| %><div><dt><%= cat %></dt><dd><%= qar sum %></dd></div><% end %></dl>
+  </div>
+</div>

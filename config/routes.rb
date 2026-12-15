@@ -26,9 +26,16 @@ Rails.application.routes.draw do
   end
   resources :purchases, only: %i[index new create show]
   resources :sales, only: %i[index new create show] do
-    post :cancel, on: :member
+    member do
+      post :cancel
+      get :invoice
+    end
     resources :payments, only: :create
+    resources :sale_returns, only: %i[new create], path: "returns"
   end
+  resources :sale_returns, only: %i[index show], path: "returns"
+  resources :expenses, except: :show
+  get "reports/sales", to: "reports#sales", as: :sales_report
   resources :users, only: %i[index new create edit update]
   resource :settings, only: %i[edit update]
 

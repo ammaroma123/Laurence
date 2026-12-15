@@ -1,0 +1,14 @@
+<%= render "shared/errors", record: expense %>
+<%= form_with model: expense, class: "card p-5 space-y-4" do |f| %>
+  <div class="grid sm:grid-cols-2 gap-3">
+    <div><%= f.label :amount, "Amount (QAR)", class: "label" %><%= f.text_field :amount, class: "input !text-lg font-semibold", inputmode: "decimal", autofocus: true %></div>
+    <div><%= f.label :spent_on, "Date", class: "label" %><%= f.date_field :spent_on, class: "input" %></div>
+    <div><%= f.label :category, class: "label" %><%= f.select :category, Expense::CATEGORIES, { include_blank: "Choose" }, class: "input" %></div>
+    <div><%= f.label :paid_by, "Paid by", class: "label" %><%= f.select :paid_by, payment_options, {}, class: "input" %></div>
+  </div>
+  <div><%= f.label :description, class: "label" %><%= f.text_field :description, class: "input", placeholder: "What was it for?" %></div>
+  <div class="flex gap-3">
+    <%= f.submit "Save expense", class: "btn-primary flex-1" %>
+    <%= link_to "Cancel", expenses_path, class: "btn-light" %>
+  </div>
+<% end %>

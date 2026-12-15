@@ -1,0 +1,35 @@
+<% content_for :title, "Return from #{@sale.number}" %>
+<div class="max-w-3xl">
+  <h1 class="page-title mb-1">Return items</h1>
+  <p class="text-zinc-500 text-sm mb-4">From invoice <%= link_to @sale.number, @sale, class: "font-semibold text-ink" %> · <%= @sale.customer.name %>. Tick what comes back and where it goes.</p>
+  <%= render "shared/errors", record: @return %>
+
+  <%= form_with model: @return, url: sale_sale_returns_path(@sale), class: "space-y-4" do |f| %>
+    <div class="card divide-y divide-zinc-100">
+      <% @sale.returnable_sale_items.each do |si| i = si.item; chosen = params.dig(:sale_return, :items, i.id.to_s) || {} %>
+        <label class="flex flex-wrap items-center gap-3 p-4 cursor-pointer">
+          <input type="hidden" name="sale_return[items][<%= i.id %>][selected]" value="0">
+          <input type="checkbox" name="sale_return[items][<%= i.id %>][selected]" value="1" class="size-5" <%= "checked" if chosen[:selected] == "1" || @sale.returnable_sale_items.one? %>>
+          <%= item_thumb i, size: 48 %>
+          <span class="flex-1 min-w-40"><span class="block font-medium"><%= i.title %></span><span class="text-xs text-zinc-500"><%= i.code %> · sold for <%= qar si.price %></span></span>
+          <span class="w-36"><span class="label">Back to</span>
+            <input name="sale_return[items][<%= i.id %>][back_to_location]" value="<%= chosen[:back_to_location] || i.movements.where(reason: 'S', sale: @sale).pick(:from_location) %>"
+                   list="locations" class="input uppercase" placeholder="3B"></span>
+        </label>
+      <% end %>
+    </div>
+    <datalist id="locations"><% location_options.each do |l| %><option value="<%= l %>"><% end %></datalist>
+
+    <div class="card p-4 grid sm:grid-cols-3 gap-3">
+      <div><%= f.label :refund_amount, "Refund (QAR)", class: "label" %><%= f.text_field :refund_amount, value: params.dig(:sale_return, :refund_amount) || @sale.returnable_sale_items.sum(&:price).to_s("F").delete_suffix(".0"), class: "input !text-lg font-semibold", inputmode: "decimal" %></div>
+      <div><%= f.label :refund_method, "Refunded by", class: "label" %><%= f.select :refund_method, payment_options, {}, class: "input" %></div>
+      <div><%= f.label :returned_on, "Date", class: "label" %><%= f.date_field :returned_on, class: "input" %></div>
+      <div class="sm:col-span-3"><%= f.label :reason, class: "label" %><%= f.text_area :reason, rows: 2, class: "input", placeholder: "Why is it coming back?" %></div>
+    </div>
+
+    <div class="flex gap-3">
+      <%= f.submit "Save return", class: "btn-primary flex-1 !py-3" %>
+      <%= link_to "Cancel", @sale, class: "btn-light" %>
+    </div>
+  <% end %>
+</div>

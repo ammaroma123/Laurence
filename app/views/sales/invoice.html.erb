@@ -1,0 +1,89 @@
+<% content_for :title, "Invoice #{@sale.number}" %>
+<% s = @setting; c = @sale.customer %>
+<div class="no-print max-w-[210mm] mx-auto flex gap-2 justify-end py-4 px-3">
+  <%= link_to "Back", sale_path(@sale), class: "btn-light" %>
+  <button onclick="window.print()" class="btn-primary">Print or save as PDF</button>
+</div>
+
+<div class="max-w-[210mm] mx-auto bg-white p-10 print:p-0 shadow-sm print:shadow-none text-sm text-ink">
+  <div class="flex justify-between items-start gap-6 border-b border-zinc-300 pb-5">
+    <div>
+      <div class="font-serif text-3xl"><%= s.shop_name %></div>
+      <div class="text-zinc-500 mt-1"><%= s.address.presence || "Doha, Qatar" %></div>
+      <% if s.phone.present? %><div class="text-zinc-500"><%= s.phone %></div><% end %>
+    </div>
+    <div class="ar text-right">
+      <div class="text-2xl font-semibold"><%= s.shop_name_ar.presence || s.shop_name %></div>
+      <div class="text-zinc-500 mt-1"><%= s.address_ar.presence || "الدوحة، قطر" %></div>
+    </div>
+  </div>
+
+  <div class="flex justify-between items-end py-5">
+    <div class="text-xl font-semibold tracking-wide">INVOICE</div>
+    <div class="ar text-xl font-semibold">فاتورة</div>
+  </div>
+
+  <div class="grid grid-cols-2 gap-6 mb-6">
+    <div class="rounded-lg ring-1 ring-zinc-200 p-4">
+      <div class="flex justify-between text-xs text-zinc-500 mb-2"><span>Customer details</span><span class="ar">بيانات العميل</span></div>
+      <div class="font-semibold"><%= c.name %></div>
+      <div class="text-zinc-600"><%= [c.phone, c.email].compact_blank.join(" · ") %></div>
+    </div>
+    <div class="rounded-lg ring-1 ring-zinc-200 p-4 space-y-1.5">
+      <div class="flex justify-between gap-2"><span class="text-zinc-500">Invoice no.</span><span class="font-semibold"><%= @sale.number %></span><span class="ar text-zinc-500">رقم الفاتورة</span></div>
+      <div class="flex justify-between gap-2"><span class="text-zinc-500">Date</span><span><%= @sale.sold_on.strftime("%d/%m/%Y") %></span><span class="ar text-zinc-500">التاريخ</span></div>
+      <div class="flex justify-between gap-2"><span class="text-zinc-500">Payment</span><span><%= @sale.payment_method.humanize %></span><span class="ar text-zinc-500">طريقة الدفع</span></div>
+    </div>
+  </div>
+
+  <table class="w-full mb-6">
+    <thead>
+      <tr class="border-y border-zinc-300 text-xs text-zinc-500">
+        <th class="py-2 text-left font-medium">Item <span class="ar">/ القطعة</span></th>
+        <th class="py-2 text-right font-medium">Amount <span class="ar">/ المبلغ</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @sale.sale_items.each do |si| i = si.item %>
+        <tr class="border-b border-zinc-100 align-top">
+          <td class="py-3">
+            <div class="font-medium"><%= i.title %></div>
+            <div class="text-xs text-zinc-500"><%= [i.code, (i.reference_number && "Ref #{i.reference_number}"), (i.serial_number && "S/N #{i.serial_number}"),
+                                                     i.karat, (i.weight_grams && "#{i.weight_grams.to_s('F')} g"), i.stones].compact_blank.join(" · ") %></div>
+          </td>
+          <td class="py-3 text-right font-medium tabular-nums"><%= qar si.price %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <div class="ml-auto w-80 space-y-1.5">
+    <div class="flex justify-between"><span>Subtotal</span><span class="tabular-nums"><%= qar @sale.subtotal %></span><span class="ar text-zinc-500">المجموع الفرعي</span></div>
+    <% if @sale.discount.positive? %>
+      <div class="flex justify-between"><span>Discount</span><span class="tabular-nums">− <%= qar @sale.discount %></span><span class="ar text-zinc-500">الخصم</span></div>
+    <% end %>
+    <div class="flex justify-between font-bold text-base border-t border-zinc-300 pt-2"><span>Total</span><span class="tabular-nums"><%= qar @sale.total %></span><span class="ar">الإجمالي</span></div>
+    <div class="flex justify-between text-zinc-600"><span>Paid</span><span class="tabular-nums"><%= qar @sale.amount_paid %></span><span class="ar">المدفوع</span></div>
+    <% if @sale.balance_due.positive? %>
+      <div class="flex justify-between font-semibold"><span>Balance due</span><span class="tabular-nums"><%= qar @sale.balance_due %></span><span class="ar">المتبقي</span></div>
+    <% end %>
+    <% if @sale.refunded.positive? %>
+      <div class="flex justify-between text-zinc-600"><span>Refunded</span><span class="tabular-nums"><%= qar @sale.refunded %></span><span class="ar">المسترد</span></div>
+    <% end %>
+  </div>
+
+  <% if @sale.cancelled? %><p class="mt-6 font-semibold text-rose-700">CANCELLED <span class="ar">/ ملغاة</span></p><% end %>
+
+  <% if s.invoice_terms.present? || s.invoice_terms_ar.present? %>
+    <div class="grid grid-cols-2 gap-6 mt-10 pt-4 border-t border-zinc-200 text-xs text-zinc-500">
+      <div class="whitespace-pre-line"><%= s.invoice_terms %></div>
+      <div class="ar whitespace-pre-line"><%= s.invoice_terms_ar %></div>
+    </div>
+  <% end %>
+
+  <div class="grid grid-cols-2 gap-6 mt-16 text-xs text-zinc-500">
+    <div class="border-t border-zinc-300 pt-2 flex justify-between"><span>Customer signature</span><span class="ar">توقيع العميل</span></div>
+    <div class="border-t border-zinc-300 pt-2 flex justify-between"><span>For <%= s.shop_name %></span><span class="ar">عن المحل</span></div>
+  </div>
+  <p class="text-center text-xs text-zinc-400 mt-10">Thank you <span class="ar">/ شكراً لكم</span></p>
+</div>

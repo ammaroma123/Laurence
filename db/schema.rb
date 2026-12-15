@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_190100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -76,6 +76,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_190100) do
     t.index ["name"], name: "index_customers_on_name"
     t.index ["phone"], name: "index_customers_on_phone"
     t.index ["supplier_code"], name: "index_customers_on_supplier_code", unique: true, where: "(supplier_code IS NOT NULL)"
+  end
+
+  create_table "expenses", force: :cascade do |t|
+    t.date "spent_on", null: false
+    t.string "category", null: false
+    t.string "description"
+    t.decimal "amount", precision: 12, scale: 2, null: false
+    t.string "paid_by", default: "cash", null: false
+    t.bigint "user_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["spent_on"], name: "index_expenses_on_spent_on"
+    t.index ["user_id"], name: "index_expenses_on_user_id"
   end
 
   create_table "items", force: :cascade do |t|
@@ -179,6 +192,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_190100) do
     t.index ["user_id"], name: "index_purchases_on_user_id"
   end
 
+  create_table "return_items", force: :cascade do |t|
+    t.bigint "sale_return_id", null: false
+    t.bigint "item_id", null: false
+    t.decimal "price", precision: 12, scale: 2, default: "0.0", null: false
+    t.string "back_to_location"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["item_id"], name: "index_return_items_on_item_id"
+    t.index ["sale_return_id"], name: "index_return_items_on_sale_return_id"
+  end
+
   create_table "sale_items", force: :cascade do |t|
     t.bigint "sale_id", null: false
     t.bigint "item_id", null: false
@@ -187,6 +211,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_190100) do
     t.datetime "updated_at", null: false
     t.index ["item_id"], name: "index_sale_items_on_item_id"
     t.index ["sale_id"], name: "index_sale_items_on_sale_id"
+  end
+
+  create_table "sale_returns", force: :cascade do |t|
+    t.string "number", null: false
+    t.bigint "sale_id", null: false
+    t.date "returned_on", null: false
+    t.text "reason"
+    t.decimal "refund_amount", precision: 12, scale: 2, default: "0.0", null: false
+    t.string "refund_method", default: "cash", null: false
+    t.bigint "user_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["number"], name: "index_sale_returns_on_number", unique: true
+    t.index ["sale_id"], name: "index_sale_returns_on_sale_id"
+    t.index ["user_id"], name: "index_sale_returns_on_user_id"
   end
 
   create_table "sales", force: :cascade do |t|
@@ -200,6 +239,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_190100) do
     t.bigint "user_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.decimal "discount", precision: 12, scale: 2, default: "0.0", null: false
     t.index ["customer_id"], name: "index_sales_on_customer_id"
     t.index ["number"], name: "index_sales_on_number", unique: true
     t.index ["user_id"], name: "index_sales_on_user_id"
@@ -221,6 +261,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_190100) do
     t.string "phone"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "shop_name_ar"
+    t.string "address_ar"
+    t.text "invoice_terms"
+    t.text "invoice_terms_ar"
   end
 
   create_table "users", force: :cascade do |t|
@@ -237,6 +281,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_190100) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "count_sheets", "users", column: "closed_by_id"
   add_foreign_key "count_sheets", "users", column: "owner_checked_by_id"
+  add_foreign_key "expenses", "users"
   add_foreign_key "items", "customers", column: "supplier_id"
   add_foreign_key "items", "purchases"
   add_foreign_key "location_counts", "count_sheets"
@@ -249,8 +294,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_190100) do
   add_foreign_key "payments", "sales"
   add_foreign_key "purchases", "customers", column: "supplier_id"
   add_foreign_key "purchases", "users"
+  add_foreign_key "return_items", "items"
+  add_foreign_key "return_items", "sale_returns"
   add_foreign_key "sale_items", "items"
   add_foreign_key "sale_items", "sales"
+  add_foreign_key "sale_returns", "sales"
+  add_foreign_key "sale_returns", "users"
   add_foreign_key "sales", "customers"
   add_foreign_key "sales", "users"
   add_foreign_key "sessions", "users"

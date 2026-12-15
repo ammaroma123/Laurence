@@ -40,6 +40,10 @@
           <%= side_link "Tray cards", tray_cards_path %>
           <%= side_link "Supplier cards", suppliers_path %>
           <%= side_link "Stock in", purchases_path %>
+          <div class="mt-4 mb-1 px-3 text-xs font-medium text-zinc-400">Money</div>
+          <%= side_link "Sales report", sales_report_path %>
+          <%= side_link "Returns", sale_returns_path %>
+          <%= side_link "Expenses", expenses_path %>
           <% if current_user.owner? %>
             <div class="mt-4 mb-1 px-3 text-xs font-medium text-zinc-400">Owner</div>
             <%= side_link "Users", users_path %>
@@ -60,7 +64,7 @@
             <summary class="list-none cursor-pointer text-sm text-zinc-600 px-2 py-1.5">More</summary>
             <div class="absolute right-0 mt-2 w-48 card py-1 shadow-lg text-sm">
               <% [["Add stock", new_purchase_path], ["Daily count", count_sheets_path], ["Movement log", movements_path], ["Tray cards", tray_cards_path],
-                  ["Supplier cards", suppliers_path], ["Stock in", purchases_path]].each do |label, path| %>
+                  ["Supplier cards", suppliers_path], ["Stock in", purchases_path], ["Sales report", sales_report_path], ["Returns", sale_returns_path], ["Expenses", expenses_path]].each do |label, path| %>
                 <%= link_to label, path, class: "block px-4 py-2.5 hover:bg-zinc-50" %>
               <% end %>
               <% if current_user.owner? %>

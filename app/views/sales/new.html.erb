@@ -46,6 +46,9 @@
           <div><label class="label">Selling price (QAR)</label>
             <input name="sale[price]" value="<%= params.dig(:sale, :price) || @item.asking_price&.to_s("F")&.delete_suffix(".0") %>" class="input !text-xl font-bold" inputmode="decimal" required>
             <% if show_cost? && @item.cost_price.positive? %><p class="text-xs text-zinc-500 mt-1">Cost <%= qar @item.cost_price %></p><% end %></div>
+          <div><label class="label">Discount (QAR)</label>
+            <input name="sale[discount]" value="<%= params.dig(:sale, :discount) %>" class="input" inputmode="decimal" placeholder="0">
+            <p class="text-xs text-zinc-500 mt-1">Shown on the invoice. Total = price minus discount.</p></div>
           <div><label class="label">Paid now (QAR)</label>
             <input name="sale[amount_paid]" value="<%= params.dig(:sale, :amount_paid) %>" class="input !text-xl" inputmode="decimal" placeholder="Leave empty if not paid yet">
             <p class="text-xs text-zinc-500 mt-1">Type the full price if they paid everything.</p></div>

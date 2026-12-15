@@ -1,0 +1,67 @@
+<% content_for :title, "Sales report" %>
+<% owner = show_cost? %>
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+  <h1 class="page-title">Sales report</h1>
+  <%= link_to "Download Excel", sales_report_path(from: @from, to: @to, format: :xlsx), class: "btn-light" %>
+</div>
+<%= form_with url: sales_report_path, method: :get, class: "flex flex-wrap items-end gap-2 mb-4" do %>
+  <div><label class="label">From</label><input type="date" name="from" value="<%= @from %>" class="input"></div>
+  <div><label class="label">To</label><input type="date" name="to" value="<%= @to %>" class="input"></div>
+  <button class="btn-light">Show</button>
+  <% { "Today" => [Date.current, Date.current], "This month" => [Date.current.beginning_of_month, Date.current],
+       "Last month" => [1.month.ago.to_date.beginning_of_month, 1.month.ago.to_date.end_of_month], "This year" => [Date.current.beginning_of_year, Date.current] }.each do |label, (f, t)| %>
+    <%= link_to label, sales_report_path(from: f, to: t), class: "seg #{'seg-on' if @from == f && @to == t}" %>
+  <% end %>
+<% end %>
+
+<div class="grid grid-cols-2 <%= owner ? "lg:grid-cols-6" : "lg:grid-cols-4" %> gap-3 mb-4">
+  <div class="stat"><div class="text-xs text-zinc-500">Sales</div><div class="text-2xl font-semibold"><%= @rows.size %></div></div>
+  <div class="stat"><div class="text-xs text-zinc-500">Total sold</div><div class="text-xl font-semibold tabular-nums whitespace-nowrap"><%= qar @totals[:total] %></div></div>
+  <div class="stat"><div class="text-xs text-zinc-500">Refunds</div><div class="text-xl font-semibold tabular-nums whitespace-nowrap"><%= qar @totals[:refunded] %></div></div>
+  <div class="stat"><div class="text-xs text-zinc-500">Expenses</div><div class="text-xl font-semibold tabular-nums whitespace-nowrap"><%= qar @expenses %></div></div>
+  <% if owner %>
+    <div class="stat"><div class="text-xs text-zinc-500">Gross profit</div><div class="text-xl font-semibold tabular-nums whitespace-nowrap"><%= qar @totals[:profit] %></div></div>
+    <div class="stat"><div class="text-xs text-zinc-500">After expenses</div><div class="text-xl font-semibold tabular-nums whitespace-nowrap"><%= qar @totals[:profit] - @expenses %></div></div>
+  <% end %>
+</div>
+
+<div class="card overflow-x-auto mb-4">
+  <table class="min-w-full">
+    <thead><tr class="border-b border-zinc-200">
+      <th class="table-th">Date</th><th class="table-th">Invoice</th><th class="table-th">Customer</th><th class="table-th">Items</th>
+      <th class="table-th text-right">Discount</th><th class="table-th text-right">Total</th><th class="table-th text-right">Paid</th><th class="table-th text-right">Balance</th><th class="table-th text-right">Refunded</th>
+      <% if owner %><th class="table-th text-right">Cost</th><th class="table-th text-right">Profit</th><% end %>
+    </tr></thead>
+    <tbody class="divide-y divide-zinc-100 tabular-nums">
+      <% @rows.each do |r| %>
+        <tr class="hover:bg-zinc-50">
+          <td class="table-td"><%= l r[:date] %></td>
+          <td class="table-td"><%= link_to r[:number], r[:sale], class: "font-medium" %></td>
+          <td class="table-td"><%= r[:customer] %></td>
+          <td class="table-td text-zinc-600"><%= r[:items] %></td>
+          <td class="table-td text-right"><%= qar r[:discount] %></td>
+          <td class="table-td text-right font-medium"><%= qar r[:total] %></td>
+          <td class="table-td text-right"><%= qar r[:paid] %></td>
+          <td class="table-td text-right <%= 'text-red-700' if r[:balance].positive? %>"><%= qar r[:balance] %></td>
+          <td class="table-td text-right"><%= qar r[:refunded] %></td>
+          <% if owner %><td class="table-td text-right"><%= qar r[:cost] %></td><td class="table-td text-right font-medium"><%= qar r[:profit] %></td><% end %>
+        </tr>
+      <% end %>
+      <% if @rows.empty? %><tr><td colspan="11" class="table-td text-zinc-500">No sales in these dates.</td></tr><% end %>
+    </tbody>
+    <% if @rows.any? %>
+      <tfoot class="border-t border-zinc-300 font-semibold tabular-nums"><tr>
+        <td class="table-td" colspan="4">Total</td>
+        <% %i[discount total paid balance refunded].each do |k| %><td class="table-td text-right"><%= qar @totals[k] %></td><% end %>
+        <% if owner %><td class="table-td text-right"><%= qar @totals[:cost] %></td><td class="table-td text-right"><%= qar @totals[:profit] %></td><% end %>
+      </tr></tfoot>
+    <% end %>
+  </table>
+</div>
+
+<% if @by_method.any? %>
+  <div class="card p-4 max-w-sm">
+    <h2 class="font-semibold mb-2">Payments received</h2>
+    <dl class="detail-list"><% @by_method.each do |m, sum| %><div><dt><%= m.humanize %></dt><dd><%= qar sum %></dd></div><% end %></dl>
+  </div>
+<% end %>

@@ -1,0 +1,104 @@
+require "test_helper"
+
+class MoneyTest < ActionDispatch::IntegrationTest
+  setup { @owner = sign_in }
+
+  def stock_and_sell(price:, discount: nil, paid: nil)
+    post purchases_path, params: { purchase: { series: "LJ-W-SR", payment_method: "cash", purchased_on: Date.current,
+                                               items_attributes: { "0" => { brand: "Omega", model: "Speedmaster", cost_price: "15000", location: "2B" } } } }
+    item = Item.last
+    post sales_path, params: { sale: { item_id: item.id, new_customer_name: "Khalid", price: price, discount: discount,
+                                       amount_paid: paid, payment_method: "cash" } }
+    [ item, Sale.last ]
+  end
+
+  test "discount lowers the total and shows on the bilingual invoice" do
+    _item, sale = stock_and_sell(price: "20000", discount: "1500", paid: "18500")
+    assert_equal 18_500, sale.total
+    assert_equal 1500, sale.discount
+    assert sale.paid?
+
+    get invoice_sale_path(sale)
+    assert_response :success
+    assert_match "الخصم", response.body
+    assert_match "رقم الفاتورة", response.body
+    assert_match "18,500.00 QAR", response.body
+  end
+
+  test "discount bigger than the price is refused" do
+    post purchases_path, params: { purchase: { series: "LJ-W-SR", payment_method: "cash",
+                                               items_attributes: { "0" => { brand: "Omega", model: "X", cost_price: "1", location: "2B" } } } }
+    post sales_path, params: { sale: { item_id: Item.last.id, new_customer_name: "K", price: "100", discount: "200", payment_method: "cash" } }
+    assert_response :unprocessable_entity
+  end
+
+  test "return puts the item back, logs it, records the refund and blocks cancel" do
+    item, sale = stock_and_sell(price: "20000", paid: "20000")
+    get new_sale_sale_return_path(sale)
+    assert_response :success
+
+    post sale_sale_returns_path(sale), params: { sale_return: { refund_amount: "19000", refund_method: "cash", reason: "Changed mind",
+                                                               items: { item.id.to_s => { selected: "1", back_to_location: "4c" } } } }
+    ret = SaleReturn.last
+    assert_redirected_to sale_return_path(ret)
+    assert_equal "RET-0001", ret.number
+    assert item.reload.in_stock?
+    assert_equal "4C", item.location
+    assert_equal "Returned by customer · RET-0001 · #{sale.number}", item.movements.order(:id).last.details
+    assert_equal 19_000, sale.reload.refunded
+    assert_empty sale.returnable_sale_items
+
+    post cancel_sale_path(sale)
+    assert_not sale.reload.cancelled?
+    get sale_returns_path
+    assert_match "RET-0001", response.body
+  end
+
+  test "return needs a valid location" do
+    item, sale = stock_and_sell(price: "500")
+    post sale_sale_returns_path(sale), params: { sale_return: { refund_amount: "0", refund_method: "cash",
+                                                               items: { item.id.to_s => { selected: "1", back_to_location: "ZZ" } } } }
+    assert_response :unprocessable_entity
+    assert item.reload.sold?
+  end
+
+  test "expenses add up and only the owner deletes" do
+    post expenses_path, params: { expense: { amount: "3000", category: "Rent", spent_on: Date.current, paid_by: "bank_transfer", description: "Dec" } }
+    assert_redirected_to expenses_path
+    post expenses_path, params: { expense: { amount: "", category: "Rent", spent_on: Date.current, paid_by: "cash" } }
+    assert_response :unprocessable_entity
+    get expenses_path
+    assert_match "3,000.00 QAR", response.body
+
+    staff = User.create!(email_address: "staff@test.qa", password: "secret123", role: "staff", name: "Ali")
+    delete session_path
+    sign_in staff
+    delete expense_path(Expense.last)
+    assert Expense.exists?
+  end
+
+  test "sales report shows profit to owner only and exports Excel" do
+    stock_and_sell(price: "20000", paid: "20000")
+    post expenses_path, params: { expense: { amount: "1000", category: "Rent", spent_on: Date.current, paid_by: "cash" } }
+    get sales_report_path
+    assert_response :success
+    assert_match "Gross profit", response.body
+    assert_match "5,000.00 QAR", response.body # 20000 - 15000 cost
+    assert_match "4,000.00 QAR", response.body # after expenses
+
+    get sales_report_path(format: :xlsx)
+    assert_response :success
+    assert_equal "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", response.media_type
+    assert response.body.start_with?("PK")
+
+    delete session_path
+    sign_in User.create!(email_address: "staff2@test.qa", password: "secret123", role: "staff", name: "Ali")
+    get sales_report_path
+    assert_no_match "Gross profit", response.body
+  end
+
+  test "settings keep the Arabic shop name for the invoice" do
+    patch settings_path, params: { setting: { shop_name_ar: "لورانس", invoice_terms: "No refunds after 7 days" } }
+    assert_equal "لورانس", Setting.current.shop_name_ar
+  end
+end

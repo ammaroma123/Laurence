@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= content_for(:title) %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Noto+Kufi+Arabic:wght@400;600&display=swap" rel="stylesheet">
+    <%= stylesheet_link_tag :app %>
+    <style>
+      .ar { font-family: "Noto Kufi Arabic", sans-serif; direction: rtl; }
+      @page { size: A4; margin: 14mm; }
+    </style>
+  </head>
+  <body class="bg-zinc-100 print:bg-white">
+    <%= yield %>
+  </body>
+</html>

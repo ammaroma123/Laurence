@@ -1,9 +1,12 @@
 <% content_for :title, "Invoice #{@sale.number}" %>
 <div class="max-w-4xl">
   <div class="flex flex-wrap gap-2 justify-end mb-4 no-print">
-    <button onclick="window.print()" class="btn-light">Print</button>
+    <%= link_to "Print invoice", invoice_sale_path(@sale), class: "btn-light", target: "_blank" %>
+    <% if !@sale.cancelled? && @sale.returnable_sale_items.any? %>
+      <%= link_to "Return items", new_sale_sale_return_path(@sale), class: "btn-light" %>
+    <% end %>
     <%= link_to "Sell another", new_sale_path, class: "btn-primary" %>
-    <% unless @sale.cancelled? %>
+    <% unless @sale.cancelled? || @sale.sale_returns.any? %>
       <%= button_to "Cancel invoice", cancel_sale_path(@sale), class: "btn-danger", form: { data: { turbo_confirm: "Cancel #{@sale.number}? The item goes back into stock." } } %>
     <% end %>
   </div>
@@ -36,12 +39,28 @@
     </table>
 
     <div class="ml-auto max-w-xs space-y-1 text-sm">
+      <% if @sale.discount.positive? %>
+        <div class="flex justify-between"><span>Subtotal</span><span><%= qar @sale.subtotal %></span></div>
+        <div class="flex justify-between"><span>Discount</span><span>− <%= qar @sale.discount %></span></div>
+      <% end %>
       <div class="flex justify-between font-bold text-base"><span>Total</span><span><%= qar @sale.total %></span></div>
       <div class="flex justify-between"><span>Paid</span><span><%= qar @sale.amount_paid %></span></div>
       <div class="flex justify-between <%= 'text-red-700 font-semibold' if @sale.balance_due.positive? %>"><span>Balance due</span><span><%= qar @sale.balance_due %></span></div>
+      <% if @sale.refunded.positive? %><div class="flex justify-between"><span>Refunded</span><span><%= qar @sale.refunded %></span></div><% end %>
     </div>
     <% if @sale.notes.present? %><p class="mt-6 text-sm text-zinc-600"><%= @sale.notes %></p><% end %>
   </div>
+
+  <% if @sale.sale_returns.any? %>
+    <div class="card p-4 mt-6 no-print">
+      <h2 class="font-semibold mb-2">Returns</h2>
+      <ul class="text-sm divide-y divide-zinc-100">
+        <% @sale.sale_returns.each do |r| %>
+          <li class="py-2 flex justify-between"><span><%= link_to r.number, r, class: "font-medium" %> · <%= l r.returned_on %> · <%= pluralize(r.return_items.size, "item") %></span><span>Refund <%= qar r.refund_amount %></span></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
 
   <div class="grid md:grid-cols-2 gap-4 mt-6 no-print">
     <div class="card p-4">

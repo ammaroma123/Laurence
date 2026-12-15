@@ -8,6 +8,7 @@ class Sale < ApplicationRecord
   has_many :items, through: :sale_items
   has_many :payments, dependent: :destroy
   has_many :movements, dependent: :nullify
+  has_many :sale_returns, dependent: :restrict_with_error
 
   enum :status, STATUSES.index_by(&:itself), default: "unpaid"
 
@@ -17,6 +18,10 @@ class Sale < ApplicationRecord
 
   before_validation :assign_defaults, on: :create
 
+  def subtotal = sale_items.sum(&:price)
+  def refunded = sale_returns.sum(:refund_amount)
+  def returned_item_ids = ReturnItem.joins(:sale_return).where(sale_returns: { sale_id: id }).pluck(:item_id)
+  def returnable_sale_items = sale_items.reject { |si| returned_item_ids.include?(si.item_id) }
   def amount_paid = payments.sum(:amount)
   def balance_due = total - amount_paid
 
@@ -30,6 +35,7 @@ class Sale < ApplicationRecord
 
   # Cancelling puts the items back where they came from; nothing is deleted.
   def cancel!(user: nil)
+    return false if sale_returns.exists?
     transaction do
       movements.where(reason: "S").each do |m|
         m.update!(closed_on: Date.current, back_to_location: m.from_location, checked_by: user,
@@ -39,6 +45,7 @@ class Sale < ApplicationRecord
       items.where.not(id: movements.select(:item_id)).each { |i| i.update!(status: "in_stock") }
       update!(status: "cancelled")
     end
+    true
   end
 
   private
