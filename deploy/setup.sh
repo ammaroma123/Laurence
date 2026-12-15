@@ -32,4 +32,4 @@ docker compose up -d --build
 sleep 5
 docker compose exec -T app ./bin/rails db:seed
 docker image prune -f >/dev/null
-grep -E "SITE_ADDRESS|OWNER_EMAIL|OWNER_PASSWORD" .env
+grep -E "SITE_ADDRESS" .env
