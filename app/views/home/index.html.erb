@@ -1,20 +1,20 @@
 <% content_for :title, "Home" %>
 <div class="flex items-baseline justify-between mb-3"><h1 class="font-serif text-2xl">Good <%= Time.current.hour < 12 ? "morning" : (Time.current.hour < 18 ? "afternoon" : "evening") %>, <%= current_user.display_name.split.first %></h1><span class="text-zinc-500 text-sm"><%= l Date.current, format: :long %></span></div>
 
-<div class="grid grid-cols-2 xl:grid-cols-4 gap-2 mb-2">
+<div class="grid grid-cols-2 xl:grid-cols-4 gap-3 mb-3">
   <%= link_to new_sale_path, class: "tile-primary" do %>
     <div class="text-lg font-semibold">Sell an item</div>
-    <div class="text-sm text-zinc-400 mt-3">Start from the item</div>
+    <div class="text-sm text-white/75 mt-3">Start from the item</div>
   <% end %>
-  <%= link_to new_purchase_path, class: "tile" do %>
+  <%= link_to new_purchase_path, class: "tile border-t-4 border-emerald-400" do %>
     <div class="text-lg font-semibold">Add stock</div>
     <div class="text-sm text-zinc-500 mt-3">New codes, with photos</div>
   <% end %>
-  <%= link_to new_customer_path, class: "tile" do %>
+  <%= link_to new_customer_path, class: "tile border-t-4 border-violet-400" do %>
     <div class="text-lg font-semibold">Add customer</div>
     <div class="text-sm text-zinc-500 mt-3">Name and phone</div>
   <% end %>
-  <%= link_to (@today_sheet || count_sheets_path), class: "tile" do %>
+  <%= link_to (@today_sheet || count_sheets_path), class: "tile border-t-4 border-amber-400" do %>
     <div class="text-lg font-semibold">Daily count</div>
     <div class="text-sm text-zinc-500 mt-3"><%= @today_sheet ? (@today_sheet.closed? ? "Closed for today" : "Open, not closed yet") : "Not started today" %></div>
   <% end %>
@@ -27,15 +27,15 @@
   <%= link_to "Supplier cards", suppliers_path, class: "btn-light" %>
 </div>
 
-<div class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-5">
-  <div class="stat"><div>Sales today</div><b><%= qar @sales_today.sum(:total) %></b></div>
-  <div class="stat"><div>This month</div><b><%= qar @sales_month_total %></b></div>
-  <div class="stat"><div>In stock</div><b><%= @in_stock_count %> pieces</b></div>
-  <div class="stat"><div>Open log lines</div><b><%= @open_movements %></b></div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+  <div class="stat"><div>Sales today</div><b class="!text-brand-600"><%= qar @sales_today.sum(:total) %></b></div>
+  <div class="stat"><div>This month</div><b class="!text-brand-600"><%= qar @sales_month_total %></b></div>
+  <div class="stat"><div>In stock</div><b class="!text-emerald-600"><%= @in_stock_count %> pieces</b></div>
+  <div class="stat"><div>Open log lines</div><b class="!text-amber-600"><%= @open_movements %></b></div>
 </div>
 
-<div class="grid md:grid-cols-2 gap-5">
-  <section>
+<div class="grid md:grid-cols-2 gap-4">
+  <section class="card p-4">
     <div class="flex justify-between items-baseline"><h2 class="section-title">Latest sales</h2><%= link_to "All", sales_path, class: "text-sm text-brand-600" %></div>
     <% if @recent_sales.any? %>
       <div class="divide-y divide-zinc-100 border-t border-zinc-100">
@@ -50,7 +50,7 @@
       <p class="text-sm text-zinc-500">No sales yet.</p>
     <% end %>
   </section>
-  <section>
+  <section class="card p-4">
     <div class="flex justify-between items-baseline"><h2 class="section-title">Newest stock</h2><%= link_to "All", items_path, class: "text-sm text-brand-600" %></div>
     <% if @recent_items.any? %>
       <div class="divide-y divide-zinc-100 border-t border-zinc-100">
