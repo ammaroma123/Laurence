@@ -2,9 +2,8 @@
 @plugin "@tailwindcss/forms";
 @source inline("badge-in_stock badge-reserved badge-sold badge-paid badge-partial badge-unpaid badge-cancelled badge-out_for_repair badge-returned_to_supplier");
 
-/* Design direction (approved): neutral white and graphite base, black main
-   buttons, one accent colour per shop (set in Settings, exposed as --accent),
-   no icons, soft status pills. Newsreader for item names, Inter Tight for the rest. */
+/* Design: light glass, blue main buttons, one accent colour per shop (set in
+   Settings, exposed as --accent), no icons, soft status pills. Newsreader for item names, Inter Tight for the rest. */
 @theme {
   --font-sans: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Newsreader", Georgia, serif;
@@ -18,8 +17,8 @@
   --color-brand-700: color-mix(in srgb, var(--accent, #2563eb) 70%, black);
 }
 
-/* Two preview directions, switched with data-theme on <html>. */
-:root, [data-theme="aurora"] {
+/* Chosen look (Ammar, 2026-12-15): light glass. Soft gradient page, frosted cards, floating sidebar. */
+:root {
   --page-bg: radial-gradient(60rem 40rem at 0% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%),
              radial-gradient(50rem 40rem at 100% 0%, #e9d5ff99, transparent 60%),
              radial-gradient(60rem 40rem at 60% 100%, #bae6fd88, transparent 60%), #f4f6fb;
@@ -31,17 +30,6 @@
   --side-fg: #334155; --side-muted: #94a3b8; --side-strong: #0f172a;
   --side-active-bg: #0f172a; --side-active-fg: #fff;
   --side-inset: 0.75rem; --side-radius: 1.5rem;
-}
-[data-theme="midnight"] {
-  --page-bg: #f2f4f8;
-  --card-bg: #fff;
-  --card-ring: rgb(226 232 240 / 0.8);
-  --card-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.12);
-  --card-blur: 0px;
-  --side-bg: #0b1020;
-  --side-fg: #cbd5e1; --side-muted: #64748b; --side-strong: #fff;
-  --side-active-bg: rgb(255 255 255 / 0.10); --side-active-fg: #fff;
-  --side-inset: 0px; --side-radius: 0px;
 }
 
 @layer base {

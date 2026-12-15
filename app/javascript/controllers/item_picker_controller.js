@@ -4,22 +4,26 @@ import { Controller } from "@hotwired/stimulus"
 // it from and fills the asking price.
 export default class extends Controller {
   static targets = ["query", "results", "id", "card", "search", "price"]
-  static values = { url: String }
+  static values = { url: String, sellUrl: String }
 
   connect() {
     this.timer = null
+    if (this.sellUrlValue) return // home page: only search once they type
     if (!this.idTarget.value) this.fetch(this.hasQueryTarget ? this.queryTarget.value.trim() : "")
   }
 
   search() {
     clearTimeout(this.timer)
-    this.timer = setTimeout(() => this.fetch(this.queryTarget.value.trim()), 180)
+    const q = this.queryTarget.value.trim()
+    if (this.sellUrlValue && !q) { this.resultsTarget.innerHTML = ""; this.resultsTarget.hidden = true; return }
+    this.timer = setTimeout(() => this.fetch(q), 180)
   }
 
   async fetch(q) {
     const res = await fetch(`${this.urlValue}?q=${encodeURIComponent(q)}`, { headers: { Accept: "application/json" } })
     this.rows = await res.json()
-    // A scanned or typed exact code goes straight to the sale, no extra click.
+    if (this.sellUrlValue) this.resultsTarget.hidden = false
+    // A typed exact code goes straight to the sale, no extra click.
     const exact = this.rows.find((w) => q && w.code && w.code.toUpperCase() === q.toUpperCase())
     if (exact) { this.rows = [exact]; return this.pick({ currentTarget: { dataset: { index: 0 } } }) }
     const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]))
@@ -38,9 +42,16 @@ export default class extends Controller {
 
   pick(e) {
     const w = this.rows[Number(e.currentTarget.dataset.index)]
+    if (this.sellUrlValue) { window.location.href = `${this.sellUrlValue}?item_id=${w.id}`; return }
     const params = new URLSearchParams(window.location.search)
     params.set("item_id", w.id)
     window.location.search = params.toString()
+  }
+
+  // Enter on the home page: open the first match.
+  submit(e) {
+    e.preventDefault()
+    if (this.rows && this.rows.length) this.pick({ currentTarget: { dataset: { index: 0 } } })
   }
 
   change() {
