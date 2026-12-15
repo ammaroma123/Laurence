@@ -38,3 +38,7 @@
 !/app/assets/builds/.keep
 
 /node_modules
+
+# Server secrets and backups
+/deploy/.env
+/deploy/backups/

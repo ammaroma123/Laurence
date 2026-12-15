@@ -1,0 +1,66 @@
+# Runs the shop system on one server: database, app, Caddy for HTTPS, and nightly backups.
+services:
+  db:
+    image: postgres:16
+    restart: always
+    environment:
+      POSTGRES_USER: laurence
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: laurence
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "laurence"]
+      interval: 5s
+      retries: 10
+
+  app:
+    build: ..
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://laurence:${POSTGRES_PASSWORD}@db:5432/laurence
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+      OWNER_EMAIL: ${OWNER_EMAIL}
+      OWNER_PASSWORD: ${OWNER_PASSWORD}
+    volumes:
+      - storage:/rails/storage
+
+  caddy:
+    image: caddy:2
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - app
+
+  backup:
+    image: postgres:16
+    restart: always
+    depends_on:
+      - db
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./backups:/backups
+    entrypoint: ["bash", "/backup.sh"]
+    configs:
+      - source: backup_script
+        target: /backup.sh
+
+configs:
+  backup_script:
+    file: ./backup.sh
+
+volumes:
+  pgdata:
+  storage:
+  caddy_data:
