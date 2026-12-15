@@ -74,8 +74,8 @@
     <table class="inv-table relative w-full mb-6">
       <thead class="brand-bg">
         <tr>
-          <th rowspan="2" class="text-left rounded-l-lg pl-4">Description<span class="ar">البيان</span></th>
-          <th rowspan="2">Trade mark<span class="ar">العلامة التجارية</span></th>
+          <th rowspan="2" class="text-left rounded-l-lg pl-4" style="width: 34%">Description<span class="ar">البيان</span></th>
+          <th rowspan="2">Brand<span class="ar">الماركة</span></th>
           <th rowspan="2">Qty<span class="ar">العدد</span></th>
           <th colspan="2" class="grp">Gold <span class="ar !inline">الذهب</span></th>
           <th colspan="3" class="grp">Diamond <span class="ar !inline">الألماس</span></th>
@@ -96,7 +96,7 @@
           <tr class="border-b border-zinc-200 align-top">
             <td class="text-left pl-4">
               <div class="font-medium text-[13px]"><%= i.title %></div>
-              <div class="text-[11px] text-zinc-500 mt-0.5"><%= [ i.code, (i.reference_number.presence && "Ref #{i.reference_number}"), (i.serial_number.presence && "S/N #{i.serial_number}"), i.stones ].compact_blank.join(" · ") %></div>
+              <div class="text-[11px] leading-snug text-zinc-500 mt-0.5"><%= [ i.code, (i.reference_number.presence && "Ref #{i.reference_number}"), (i.serial_number.presence && "S/N #{i.serial_number}"), i.stones ].compact_blank.join(" · ") %></div>
             </td>
             <td><%= i.brand.presence || dash %></td>
             <td class="tabular-nums">1</td>
