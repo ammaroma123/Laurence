@@ -12,7 +12,7 @@ module ApplicationHelper
     if watch.photos.attached?
       image_tag watch.photos.first.variant(resize_to_fill: [ size * 2, size * 2 ]), class: "rounded-lg object-cover #{klass}", style: "width:#{size}px;height:#{size}px", alt: watch.title
     else
-      tag.div("⌚", class: "rounded-lg bg-stone-100 flex items-center justify-center text-2xl text-stone-400 #{klass}", style: "width:#{size}px;height:#{size}px")
+      tag.div(watch.brand.to_s.first(2).upcase, class: "rounded-lg bg-stone-100 flex items-center justify-center text-xs font-semibold tracking-wider text-stone-400 #{klass}", style: "width:#{size}px;height:#{size}px")
     end
   end
 

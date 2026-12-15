@@ -6,32 +6,26 @@
 
 <div class="grid grid-cols-2 md:grid-cols-3 gap-3 mb-8">
   <%= link_to new_sale_path, class: "card p-5 hover:ring-brand-500 hover:shadow-md transition group bg-ink! text-white" do %>
-    <div class="text-3xl mb-2">💰</div>
     <div class="text-lg font-bold">Sell a watch</div>
     <div class="text-sm text-stone-400">Pick the watch, then the buyer</div>
   <% end %>
   <%= link_to new_purchase_path, class: "card p-5 hover:ring-brand-500 hover:shadow-md transition" do %>
-    <div class="text-3xl mb-2">🛒</div>
     <div class="text-lg font-bold">Buy a watch</div>
     <div class="text-sm text-stone-500">Add to stock with photos</div>
   <% end %>
   <%= link_to new_customer_path, class: "card p-5 hover:ring-brand-500 hover:shadow-md transition" do %>
-    <div class="text-3xl mb-2">👤</div>
     <div class="text-lg font-bold">Add customer</div>
     <div class="text-sm text-stone-500">Name, phone, ID</div>
   <% end %>
   <%= link_to watches_path, class: "card p-5 hover:ring-brand-500 hover:shadow-md transition" do %>
-    <div class="text-3xl mb-2">🔍</div>
     <div class="text-lg font-bold">Find a watch</div>
     <div class="text-sm text-stone-500">By code, brand, ref or serial</div>
   <% end %>
   <%= link_to sales_path, class: "card p-5 hover:ring-brand-500 hover:shadow-md transition" do %>
-    <div class="text-3xl mb-2">🧾</div>
     <div class="text-lg font-bold">Invoices</div>
     <div class="text-sm text-stone-500"><%= @unpaid_count %> waiting for payment</div>
   <% end %>
   <%= link_to customers_path, class: "card p-5 hover:ring-brand-500 hover:shadow-md transition" do %>
-    <div class="text-3xl mb-2">📇</div>
     <div class="text-lg font-bold">Customers</div>
     <div class="text-sm text-stone-500">Everyone you buy from and sell to</div>
   <% end %>

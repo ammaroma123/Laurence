@@ -1,7 +1,7 @@
 <% content_for :title, "Invoice #{@sale.number}" %>
 <div class="max-w-3xl mx-auto">
   <div class="flex flex-wrap gap-2 justify-end mb-4 no-print">
-    <button onclick="window.print()" class="btn-light">🖨 Print</button>
+    <button onclick="window.print()" class="btn-light">Print</button>
     <%= link_to "Sell another", new_sale_path, class: "btn-gold" %>
     <% unless @sale.cancelled? %>
       <%= button_to "Cancel invoice", cancel_sale_path(@sale), class: "btn-danger", form: { data: { turbo_confirm: "Cancel #{@sale.number}? The watch goes back into stock." } } %>

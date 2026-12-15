@@ -7,7 +7,7 @@
         <% @watch.photos.each do |ph| %><%= link_to image_tag(ph.variant(resize_to_fill: [ 160, 160 ]), class: "w-20 h-20 rounded-lg object-cover ring-1 ring-stone-200"), rails_blob_path(ph), target: "_blank" %><% end %>
       </div>
     <% else %>
-      <div class="card aspect-square flex items-center justify-center text-7xl text-stone-300">⌚</div>
+      <div class="card aspect-square flex items-center justify-center text-sm uppercase tracking-[0.3em] text-stone-400">No photos yet</div>
     <% end %>
   </div>
   <div class="md:col-span-2 space-y-4">
