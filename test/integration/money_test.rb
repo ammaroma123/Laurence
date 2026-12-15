@@ -104,4 +104,14 @@ class MoneyTest < ActionDispatch::IntegrationTest
     patch store_path(@store), params: { store: { name_ar: "لورانس", invoice_terms: "No refunds after 7 days" } }
     assert_equal "لورانس", @store.reload.name_ar
   end
+
+  test "jewelry invoice shows gold and diamond columns" do
+    post purchases_path, params: { purchase: { series: "LJ-J", payment_method: "cash", new_customer_name: "Seller",
+      items_attributes: { "0" => { jewelry_type: "Ring", karat: "18K", weight_grams: "6.2", diamond_carat: "1", diamond_clarity: "vs1", diamond_color: "g", location: "2B" } } } }
+    ring = Item.find_by!(jewelry_type: "Ring")
+    assert_equal "1.00 ct · G · VS1", ring.diamond_summary
+    post sales_path, params: { sale: { item_id: ring.id, new_customer_name: "Buyer", price: "18500", payment_method: "cash" } }
+    get invoice_sale_path(Sale.last)
+    %w[الذهب الألماس النقاء Purity 6.20 VS1 18,500.00].each { |t| assert_match t, response.body }
+  end
 end

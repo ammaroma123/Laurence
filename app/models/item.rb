@@ -32,6 +32,8 @@ class Item < ApplicationRecord
   validates :weight_grams, numericality: { greater_than: 0 }, allow_nil: true
   validate :location_on_shop_map
 
+  normalizes :diamond_clarity, :diamond_color, with: ->(v) { v.to_s.strip.upcase.presence }
+  validates :diamond_carat, numericality: { greater_than: 0 }, allow_nil: true
   before_validation { self.cost_price = 0 if cost_price.blank? }
   before_validation :apply_series, on: :create
   before_create :assign_code
@@ -60,6 +62,11 @@ class Item < ApplicationRecord
   def status_code = Shop::STATUS_CODES[status]
   def category_name = Shop::CATEGORIES[category]
   def code_series = CodeSeries.find_by(code: series)
+
+  # "1.00 ct · G · VS1"
+  def diamond_summary
+    [ (diamond_carat && "#{format('%.2f', diamond_carat)} ct"), diamond_color, diamond_clarity ].compact_blank.join(" · ")
+  end
   def series_name = code_series&.name
   def open_movement = movements.where(closed_on: nil).order(:created_at).last
 

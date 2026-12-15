@@ -7,6 +7,15 @@
   .inv .brand { color: var(--brand); }
   .inv .brand-bg { background: var(--brand); color: #fff; }
   .inv .brand-line { border-color: var(--brand); }
+  .inv-table th { padding: 7px 6px; font-size: 10.5px; font-weight: 600; text-align: center; letter-spacing: .02em; vertical-align: middle; }
+  .inv-table th .ar { display: block; font-weight: 400; font-size: 10px; opacity: .8; letter-spacing: 0; }
+  .inv-table th.grp { padding-bottom: 0; }
+  .inv-table th.grp::after { content: ""; display: block; height: 1px; margin: 5px 6px 0; background: rgb(255 255 255 / .3); }
+  .inv-table th.text-left, .inv-table td.text-left { text-align: left; padding-left: 16px; }
+  .inv-table th.text-right, .inv-table td.text-right { text-align: right; }
+  .inv-table th.pr-4, .inv-table td.pr-4 { padding-right: 16px; }
+  .inv-table tr.sub th { padding-top: 4px; font-weight: 500; }
+  .inv-table td { padding: 12px 6px; text-align: center; font-size: 12.5px; }
   @media print { .inv-sheet { box-shadow: none !important; margin: 0 !important; } }
 </style>
 
@@ -61,22 +70,43 @@
       </div>
     </div>
 
-    <table class="relative w-full mb-6">
-      <thead>
-        <tr class="brand-bg text-xs">
-          <th class="py-2.5 px-4 text-left font-semibold rounded-l-lg">ITEM <span class="ar font-normal">/ القطعة</span></th>
-          <th class="py-2.5 px-4 text-right font-semibold rounded-r-lg">AMOUNT (QAR) <span class="ar font-normal">/ المبلغ</span></th>
+    <%# Items, with the gold and diamond columns jewelry invoices need %>
+    <table class="inv-table relative w-full mb-6">
+      <thead class="brand-bg">
+        <tr>
+          <th rowspan="2" class="text-left rounded-l-lg pl-4">Description<span class="ar">البيان</span></th>
+          <th rowspan="2">Trade mark<span class="ar">العلامة التجارية</span></th>
+          <th rowspan="2">Qty<span class="ar">العدد</span></th>
+          <th colspan="2" class="grp">Gold <span class="ar !inline">الذهب</span></th>
+          <th colspan="3" class="grp">Diamond <span class="ar !inline">الألماس</span></th>
+          <th rowspan="2" class="text-right">Unit price<span class="ar">سعر الوحدة</span></th>
+          <th rowspan="2" class="text-right rounded-r-lg pr-4">Total<span class="ar">الإجمالي</span></th>
+        </tr>
+        <tr class="sub">
+          <th>Gram<span class="ar">جرام</span></th>
+          <th>Karat<span class="ar">العيار</span></th>
+          <th>Carat<span class="ar">الوزن</span></th>
+          <th>Purity<span class="ar">النقاء</span></th>
+          <th>Color<span class="ar">اللون</span></th>
         </tr>
       </thead>
       <tbody>
+        <% dash = content_tag(:span, "–", class: "text-zinc-300") %>
         <% @sale.sale_items.each do |si| i = si.item %>
           <tr class="border-b border-zinc-200 align-top">
-            <td class="py-3.5 px-4">
-              <div class="font-medium"><%= i.title %></div>
-              <div class="text-xs text-zinc-500 mt-0.5"><%= [i.code, (i.reference_number && "Ref #{i.reference_number}"), (i.serial_number && "S/N #{i.serial_number}"),
-                                                       i.karat, (i.weight_grams && "#{i.weight_grams.to_s('F')} g"), i.stones].compact_blank.join(" · ") %></div>
+            <td class="text-left pl-4">
+              <div class="font-medium text-[13px]"><%= i.title %></div>
+              <div class="text-[11px] text-zinc-500 mt-0.5"><%= [ i.code, (i.reference_number.presence && "Ref #{i.reference_number}"), (i.serial_number.presence && "S/N #{i.serial_number}"), i.stones ].compact_blank.join(" · ") %></div>
             </td>
-            <td class="py-3.5 px-4 text-right font-semibold tabular-nums brand"><%= qar_exact si.price %></td>
+            <td><%= i.brand.presence || dash %></td>
+            <td class="tabular-nums">1</td>
+            <td class="tabular-nums"><%= i.weight_grams ? format("%.2f", i.weight_grams) : dash %></td>
+            <td><%= i.karat.presence || dash %></td>
+            <td class="tabular-nums"><%= i.diamond_carat ? format("%.2f", i.diamond_carat) : dash %></td>
+            <td><%= i.diamond_clarity.presence || dash %></td>
+            <td><%= i.diamond_color.presence || dash %></td>
+            <td class="text-right tabular-nums whitespace-nowrap"><%= number_with_precision si.price, precision: 2, delimiter: "," %></td>
+            <td class="text-right tabular-nums whitespace-nowrap font-semibold brand pr-4"><%= number_with_precision si.price, precision: 2, delimiter: "," %></td>
           </tr>
         <% end %>
       </tbody>

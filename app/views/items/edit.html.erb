@@ -9,7 +9,12 @@
         <div><%= f.label :jewelry_type, "Type", class: "label" %><%= f.select :jewelry_type, Shop::JEWELRY_TYPES, { include_blank: true }, class: "input" %></div>
         <div><%= f.label :karat, class: "label" %><%= f.select :karat, Shop::KARATS, { include_blank: true }, class: "input" %></div>
         <div><%= f.label :weight_grams, "Weight (g)", class: "label" %><%= f.text_field :weight_grams, class: "input", inputmode: "decimal" %></div>
-        <div><%= f.label :stones, "Stones (type / ct)", class: "label" %><%= f.text_field :stones, class: "input" %></div>
+        <div><%= f.label :diamond_carat, "Diamond carat", class: "label" %><%= f.text_field :diamond_carat, class: "input", inputmode: "decimal" %></div>
+        <div><%= f.label :diamond_clarity, "Diamond purity", class: "label" %><%= f.text_field :diamond_clarity, class: "input uppercase", list: "clarities" %>
+          <datalist id="clarities"><% Shop::DIAMOND_CLARITIES.each do |c| %><option value="<%= c %>"><% end %></datalist></div>
+        <div><%= f.label :diamond_color, "Diamond colour", class: "label" %><%= f.text_field :diamond_color, class: "input uppercase", list: "diamond-colors" %>
+          <datalist id="diamond-colors"><% Shop::DIAMOND_COLORS.each do |c| %><option value="<%= c %>"><% end %></datalist></div>
+        <div><%= f.label :stones, "Other stones", class: "label" %><%= f.text_field :stones, class: "input" %></div>
       </div>
     <% end %>
     <% if current_user.owner? && show_whereabouts?(current_store) %>

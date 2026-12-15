@@ -53,7 +53,8 @@
         <div><dt>Type</dt><dd><%= @item.jewelry_type %></dd></div>
         <div><dt>Karat</dt><dd><%= @item.karat.presence || "—" %></dd></div>
         <div><dt>Weight</dt><dd><%= @item.weight_grams ? "#{@item.weight_grams.to_s('F')} g" : "—" %></dd></div>
-        <div><dt>Stones</dt><dd><%= @item.stones.presence || "—" %></dd></div>
+        <div><dt>Diamond</dt><dd><%= @item.diamond_summary.presence || "—" %></dd></div>
+        <div><dt>Other stones</dt><dd><%= @item.stones.presence || "—" %></dd></div>
       <% else %>
         <div><dt>Reference</dt><dd><%= @item.reference_number || "—" %></dd></div>
         <div><dt>Serial</dt><dd><%= @item.serial_number || "—" %></dd></div>

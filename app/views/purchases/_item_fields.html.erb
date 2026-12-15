@@ -14,7 +14,10 @@
       <select name="<%= p %>[karat]" class="input"><option value=""></option>
         <% Shop::KARATS.each do |k| %><option <%= "selected" if item.karat == k %>><%= k %></option><% end %></select></div>
     <div><label class="label">Weight (g)</label><input name="<%= p %>[weight_grams]" value="<%= item.weight_grams %>" class="input" inputmode="decimal"></div>
-    <div><label class="label">Stones (type / ct)</label><input name="<%= p %>[stones]" value="<%= item.stones %>" class="input" placeholder="Diamond 0.50ct"></div>
+    <div><label class="label">Diamond carat</label><input name="<%= p %>[diamond_carat]" value="<%= item.diamond_carat %>" class="input" inputmode="decimal" placeholder="1.00"></div>
+    <div><label class="label">Diamond purity</label><input name="<%= p %>[diamond_clarity]" value="<%= item.diamond_clarity %>" class="input uppercase" list="clarities" placeholder="VS1"></div>
+    <div><label class="label">Diamond colour</label><input name="<%= p %>[diamond_color]" value="<%= item.diamond_color %>" class="input uppercase" list="diamond-colors" placeholder="G"></div>
+    <div><label class="label">Other stones</label><input name="<%= p %>[stones]" value="<%= item.stones %>" class="input" placeholder="Emerald 1.20ct"></div>
   </div>
 
   <div data-show-for="watch branded_jewelry" class="grid sm:grid-cols-3 gap-3">

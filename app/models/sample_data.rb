@@ -73,7 +73,8 @@ module SampleData
       base[:location] = SHOWCASE[i % SHOWCASE.size] if store.uses_shelf_map
       if category == "jewelry"
         type, karat, grams, stones, price = JEWELRY[i % JEWELRY.size]
-        base.merge(jewelry_type: type, karat: karat, weight_grams: grams, stones: stones, asking_price: price, cost_price: (price * 0.7).round(-2))
+        base.merge(jewelry_type: type, karat: karat, weight_grams: grams, stones: (stones unless stones.to_s.start_with?("Diamond")), diamond_carat: stones.to_s[/Diamond ([\d.]+)ct/, 1],
+                   diamond_color: (%w[F G H][i % 3] if stones.to_s.start_with?("Diamond")), diamond_clarity: (%w[VVS2 VS1 VS2][i % 3] if stones.to_s.start_with?("Diamond")), asking_price: price, cost_price: (price * 0.7).round(-2))
       else
         brand, model, ref, price = WATCHES[i % WATCHES.size]
         price += (i / WATCHES.size) * 1500

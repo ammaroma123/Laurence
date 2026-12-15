@@ -117,7 +117,7 @@ class ItemsController < ApplicationController
   # movement log; cost is owner-only.
   def item_params
     permitted = params.require(:item).permit(:brand, :model, :reference_number, :serial_number, :year, :condition,
-                                             :box, :papers, :jewelry_type, :karat, :weight_grams, :stones, :receipt_number,
+                                             :box, :papers, :jewelry_type, :karat, :weight_grams, :stones, :diamond_carat, :diamond_clarity, :diamond_color, :receipt_number,
                                              :cost_price, :asking_price, :status, :notes)
     permitted.delete(:cost_price) unless current_user.owner?
     permitted.delete(:status) unless Item::AVAILABLE.include?(@item.status) && Item::AVAILABLE.include?(permitted[:status])

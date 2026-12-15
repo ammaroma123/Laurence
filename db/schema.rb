@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_010100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_020000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -178,6 +178,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_010100) do
     t.bigint "store_id", null: false
     t.bigint "branch_id", null: false
     t.bigint "holder_id"
+    t.decimal "diamond_carat", precision: 8, scale: 3
+    t.string "diamond_clarity"
+    t.string "diamond_color"
     t.index ["branch_id"], name: "index_items_on_branch_id"
     t.index ["brand"], name: "index_items_on_brand"
     t.index ["code"], name: "index_items_on_code", unique: true

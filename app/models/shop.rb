@@ -14,6 +14,8 @@ module Shop
   MOVEMENT_REASONS = { "S" => "Sale", "R" => "Repair / sizing", "RS" => "Return to supplier", "M" => "Moved" }.freeze
 
   JEWELRY_TYPES = %w[Ring Necklace Pendant Bracelet Bangle Earrings Brooch Cufflinks Set Other].freeze
+  DIAMOND_COLORS = %w[D E F G H I J K L M Fancy].freeze
+  DIAMOND_CLARITIES = %w[FL IF VVS1 VVS2 VS1 VS2 SI1 SI2 I1 I2].freeze
   KARATS = %w[24K 22K 21K 18K 14K 9K Platinum Silver].freeze
 
 

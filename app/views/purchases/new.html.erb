@@ -41,6 +41,8 @@
     </div>
     <template data-nested-rows-target="template"><%= render "purchases/item_fields", index: "NEW_RECORD", item: Item.new %></template>
     <datalist id="brands"><% ["Rolex", "Patek Philippe", "Audemars Piguet", "Richard Mille", "Omega", "Cartier", "Van Cleef & Arpels", "Bvlgari", "Tiffany & Co.", "Chopard", "Graff", "Boucheron", "Vacheron Constantin", "Jaeger-LeCoultre", "IWC", "Panerai", "Hublot", "Breitling", "Tudor"].each do |b| %><option value="<%= b %>"><% end %></datalist>
+    <datalist id="clarities"><% Shop::DIAMOND_CLARITIES.each do |c| %><option value="<%= c %>"><% end %></datalist>
+    <datalist id="diamond-colors"><% Shop::DIAMOND_COLORS.each do |c| %><option value="<%= c %>"><% end %></datalist>
     <datalist id="locations"><% location_options.each do |l| %><option value="<%= l %>"><% end %></datalist>
 
     <button type="button" class="btn-light w-full" data-action="nested-rows#add series#update">+ Add another piece</button>
