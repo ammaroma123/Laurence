@@ -8,7 +8,7 @@ class ItemsController < ApplicationController
     @show_all = params[:view] == "all"
     @every_store = params[:stores] == "all" && current_user.owner?
     base = @every_store ? Item.all_stores : Item.all
-    @items = base.search(params[:q]).includes(:supplier, :sale_items, :branch, store: :branches, holder: { parent: :parent }).with_attached_photos.order(created_at: :desc)
+    @items = base.search(params[:q]).includes(:supplier, :sale_items, :branch, store: :branches, holder: { parent: :parent }).with_attached_photos.by_priority
     @items = @items.available unless @show_all || @status
     @items = @items.where(status: @status) if @status
     @items = @items.where(category: @category) if @category
@@ -20,11 +20,11 @@ class ItemsController < ApplicationController
 
   # JSON search used by the Sell screen. Only items that can still be sold.
   def lookup
-    items = Item.search(params[:q]).available.includes(:supplier, :branch, holder: :parent).with_attached_photos.order(created_at: :desc).limit(12).to_a
+    items = Item.search(params[:q]).available.includes(:supplier, :branch, holder: :parent).with_attached_photos.by_priority.limit(12).to_a
     # The owner also sees matches in their other shops, marked with the shop name.
     if current_user.owner? && params[:q].present?
       items += Item.all_stores.where.not(store_id: current_store.id).search(params[:q]).available
-                   .includes(:store, :branch, holder: :parent).with_attached_photos.order(created_at: :desc).limit(8)
+                   .includes(:store, :branch, holder: :parent).with_attached_photos.by_priority.limit(8)
     end
     render json: items.map { |i| item_json(i) }
   end

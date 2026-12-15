@@ -97,6 +97,10 @@ class StoresTest < ActionDispatch::IntegrationTest
     post sales_path, params: { sale: { item_id: air.id, new_customer_name: "B", price: "20000", payment_method: "cash" } }
     get items_path(view: "all")
     assert_select "tr[class*=bg-rose-50]", text: /Air-King/
+    add_watches(@watch_shop, where: "#{@doha.id}:", models: [ [ "Oyster", "9000" ] ])
+    get items_path(view: "all")
+    order = %w[Oyster Milgauss Air-King].map { |m| response.body.index(m) }
+    assert_equal order.sort, order, "Doha first, then outside, then sold"
   end
 
   test "moving a watch to another person logs it" do

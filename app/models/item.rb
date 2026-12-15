@@ -37,6 +37,16 @@ class Item < ApplicationRecord
   before_create :assign_code
 
   scope :available, -> { where(status: AVAILABLE) }
+  # Ammar's order: available in the home city, then available elsewhere, then
+  # out for repair / returned, then sold. Newest first inside each group.
+  scope :by_priority, -> {
+    home = "(SELECT b.id FROM branches b WHERE b.store_id = items.store_id ORDER BY b.position, b.id LIMIT 1)"
+    order(Arel.sql(<<~SQL.squish), created_at: :desc)
+      CASE WHEN items.status IN ('in_stock', 'reserved') AND items.branch_id = #{home} THEN 0
+           WHEN items.status IN ('in_stock', 'reserved') THEN 1
+           WHEN items.status = 'sold' THEN 3 ELSE 2 END
+    SQL
+  }
   scope :search, ->(q) {
     next all if q.blank?
     term = "%#{sanitize_sql_like(q.strip)}%"
