@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
 # One-time: turn /opt/laurence into a git checkout and install the 5-minute
-# auto-update timer. Needs the deploy key at /root/.ssh/github_laurence to be
+# auto-update timer. Needs the deploy key at /root/.ssh/laurence_deploy to be
 # added (read-only) to the GitHub repository first.
 set -euo pipefail
+
+command -v git >/dev/null || (apt-get update -q && apt-get install -yq git)
+mkdir -p /root/.ssh
+grep -q "laurence_deploy" /root/.ssh/config 2>/dev/null || printf 'Host github.com\n  IdentityFile /root/.ssh/laurence_deploy\n  IdentitiesOnly yes\n' >> /root/.ssh/config
+ssh-keygen -F github.com >/dev/null || ssh-keyscan -t ed25519 github.com >> /root/.ssh/known_hosts 2>/dev/null
 
 if [ ! -d /opt/laurence/.git ]; then
   git clone -q git@github.com:ammaroma123/laurence.git /opt/laurence-git
