@@ -1,32 +1,48 @@
-<% content_for :title, "Buy a watch" %>
-<div class="max-w-3xl mx-auto">
-  <h1 class="text-2xl font-bold mb-1">Buy a watch</h1>
-  <p class="text-stone-500 text-sm mb-6">Who you buy from, the watch details and photos. Saving adds it to stock and records the purchase.</p>
+<% content_for :title, "Add stock" %>
+<div class="max-w-4xl">
+  <h1 class="page-title mb-1">Add stock</h1>
+  <p class="text-zinc-500 text-sm mb-4">Pick the code series, who it comes from, then the pieces. Each piece gets the next code in the series. Update the tray card after saving.</p>
   <%= render "shared/errors", record: @purchase %>
-  <% @purchase.watches.each { |w| w.errors.full_messages.each { |m| @purchase.errors.add(:base, "#{w.brand.presence || 'Watch'}: #{m}") } if w.errors.any? } %>
+  <% @purchase.items.each { |w| w.errors.full_messages.each { |m| @purchase.errors.add(:base, "#{w.title.presence || 'Item'}: #{m}") } if w.errors.any? } %>
 
-  <%= form_with model: @purchase, html: { multipart: true }, class: "space-y-6", data: { controller: "nested-rows" } do |f| %>
-    <div class="card p-4">
-      <%= render "shared/customer_picker", scope: "purchase", label: "Buying from", customer: @purchase.supplier,
-                 new_name: params.dig(:purchase, :new_customer_name), new_phone: params.dig(:purchase, :new_customer_phone) %>
-      <div class="grid sm:grid-cols-2 gap-3 mt-4">
-        <div><%= f.label :purchased_on, "Date", class: "label" %><%= f.date_field :purchased_on, class: "input" %></div>
+  <%= form_with model: @purchase, html: { multipart: true }, class: "space-y-4", data: { controller: "nested-rows series" } do |f| %>
+    <div class="card p-4 space-y-4">
+      <div>
+        <label class="label">Code series</label>
+        <%= f.select :series, series_options, { include_blank: "Pick a series…" }, class: "input !py-3 !text-base", required: true,
+                     data: { series_target: "select", action: "series#update" } %>
+      </div>
+
+      <div data-series-target="fixedSupplier" hidden class="rounded-lg bg-zinc-50 ring-1 ring-zinc-200 px-4 py-3 text-sm">
+        Supplier: <strong data-name></strong>
+      </div>
+      <div data-series-target="supplierPicker">
+        <%= render "shared/customer_picker", scope: "purchase", label: "From (seller or consignor)", customer: @purchase.supplier,
+                   new_name: params.dig(:purchase, :new_customer_name), new_phone: params.dig(:purchase, :new_customer_phone) %>
+      </div>
+      <div data-series-target="receipt" hidden>
+        <%= f.label :receipt_number, "Consignment receipt no.", class: "label" %><%= f.text_field :receipt_number, class: "input" %>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div><%= f.label :purchased_on, "Date in", class: "label" %><%= f.date_field :purchased_on, class: "input" %></div>
         <div><%= f.label :payment_method, "Paid by", class: "label" %><%= f.select :payment_method, payment_options, {}, class: "input" %></div>
       </div>
     </div>
 
     <div data-nested-rows-target="container" class="space-y-4">
-      <% @purchase.watches.each_with_index do |w, i| %>
-        <%= render "purchases/watch_fields", index: i, watch: w %>
+      <% @purchase.items.each_with_index do |w, i| %>
+        <%= render "purchases/item_fields", index: i, item: w %>
       <% end %>
     </div>
-    <template data-nested-rows-target="template"><%= render "purchases/watch_fields", index: "NEW_RECORD", watch: Watch.new %></template>
-    <datalist id="brands"><% %w[Rolex Patek\ Philippe Audemars\ Piguet Richard\ Mille Omega Cartier Vacheron\ Constantin A.\ Lange\ &\ Söhne Jaeger-LeCoultre IWC Panerai Hublot Breitling Tudor Bvlgari Chopard F.P.\ Journe].each do |b| %><option value="<%= b %>"><% end %></datalist>
+    <template data-nested-rows-target="template"><%= render "purchases/item_fields", index: "NEW_RECORD", item: Item.new %></template>
+    <datalist id="brands"><% ["Rolex", "Patek Philippe", "Audemars Piguet", "Richard Mille", "Omega", "Cartier", "Van Cleef & Arpels", "Bvlgari", "Tiffany & Co.", "Chopard", "Graff", "Boucheron", "Vacheron Constantin", "Jaeger-LeCoultre", "IWC", "Panerai", "Hublot", "Breitling", "Tudor"].each do |b| %><option value="<%= b %>"><% end %></datalist>
+    <datalist id="locations"><% location_options.each do |l| %><option value="<%= l %>"><% end %></datalist>
 
-    <button type="button" class="btn-light w-full" data-action="nested-rows#add">+ Add another watch from the same person</button>
+    <button type="button" class="btn-light w-full" data-action="nested-rows#add series#update">+ Add another piece</button>
 
     <div class="flex gap-3">
-      <%= f.submit "Save purchase", class: "btn-primary flex-1 !py-3 !text-base" %>
+      <%= f.submit "Save and give codes", class: "btn-primary flex-1 !py-3 !text-base" %>
       <%= link_to "Cancel", root_path, class: "btn-light" %>
     </div>
   <% end %>

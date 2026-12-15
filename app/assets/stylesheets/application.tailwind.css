@@ -1,36 +1,60 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/forms";
-@source inline("badge-in_stock badge-reserved badge-sold badge-paid badge-partial badge-unpaid badge-cancelled");
+@source inline("badge-in_stock badge-reserved badge-sold badge-paid badge-partial badge-unpaid badge-cancelled badge-out_for_repair badge-returned_to_supplier");
 
+/* Design direction (approved): neutral white and graphite base, black main
+   buttons, one accent colour per shop (set in Settings, exposed as --accent),
+   no icons, soft status pills. Newsreader for item names, Inter Tight for the rest. */
 @theme {
-  --color-brand-50: #f6f5f1;
-  --color-brand-100: #ebe7dc;
-  --color-brand-500: #9a7b3f;
-  --color-brand-600: #84682f;
-  --color-brand-700: #6b5426;
-  --color-ink: #1c1b19;
+  --font-sans: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Newsreader", Georgia, serif;
+  --color-ink: #18181b;
+  --color-mist: #fafafa;
+  --color-brand-50: color-mix(in srgb, var(--accent, #2563eb) 8%, white);
+  --color-brand-100: color-mix(in srgb, var(--accent, #2563eb) 16%, white);
+  --color-brand-500: var(--accent, #2563eb);
+  --color-brand-600: color-mix(in srgb, var(--accent, #2563eb) 85%, black);
+  --color-brand-700: color-mix(in srgb, var(--accent, #2563eb) 70%, black);
 }
 
-@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-1 cursor-pointer; }
+@layer base {
+  body { @apply bg-white text-ink antialiased; font-feature-settings: "tnum" 0; }
+  a { @apply transition-colors; }
+  input, select, textarea { @apply text-ink; }
+}
+
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 min-h-11 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 cursor-pointer whitespace-nowrap; }
 @utility btn-primary { @apply btn bg-ink text-white hover:bg-black; }
-@utility btn-gold { @apply btn bg-brand-500 text-white hover:bg-brand-600; }
-@utility btn-light { @apply btn bg-white text-ink ring-1 ring-stone-300 hover:bg-stone-50; }
-@utility btn-danger { @apply btn bg-white text-red-700 ring-1 ring-red-200 hover:bg-red-50; }
-@utility card { @apply rounded-xl bg-white ring-1 ring-stone-200 shadow-sm; }
-@utility label { @apply block text-sm font-medium text-stone-700 mb-1; }
-@utility input { @apply block w-full rounded-lg border-stone-300 shadow-sm focus:border-brand-500 focus:ring-brand-500 text-sm; }
-@utility badge { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold; }
-@utility badge-in_stock { @apply badge bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200; }
-@utility badge-reserved { @apply badge bg-amber-50 text-amber-700 ring-1 ring-amber-200; }
-@utility badge-sold { @apply badge bg-stone-100 text-stone-600 ring-1 ring-stone-300; }
-@utility badge-paid { @apply badge bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200; }
-@utility badge-partial { @apply badge bg-amber-50 text-amber-700 ring-1 ring-amber-200; }
-@utility badge-unpaid { @apply badge bg-red-50 text-red-700 ring-1 ring-red-200; }
-@utility badge-cancelled { @apply badge bg-stone-100 text-stone-500 line-through; }
-@utility table-th { @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-stone-500; }
-@utility table-td { @apply px-4 py-3 text-sm text-stone-800; }
+@utility btn-gold { @apply btn bg-ink text-white hover:bg-black; }
+@utility btn-light { @apply btn bg-white text-ink ring-1 ring-zinc-200 hover:bg-zinc-50; }
+@utility btn-danger { @apply btn bg-white text-rose-700 ring-1 ring-rose-200 hover:bg-rose-50; }
+@utility card { @apply rounded-xl bg-white ring-1 ring-zinc-200; }
+@utility label { @apply block text-sm font-medium text-zinc-600 mb-1.5; }
+@utility input { @apply block w-full rounded-lg border-zinc-200 bg-white text-base sm:text-sm min-h-11 shadow-none focus:border-brand-500 focus:ring-brand-500; }
+@utility page-title { @apply text-2xl font-semibold tracking-tight; }
+@utility display-title { @apply font-serif text-4xl leading-tight; }
+@utility section-title { @apply text-sm font-semibold uppercase tracking-wider text-zinc-500 mb-3; }
+@utility seg { @apply px-4 py-1.5 rounded-md text-sm font-medium text-zinc-600 tabular-nums; }
+@utility seg-on { @apply bg-white text-ink shadow-sm; }
+@utility stat { @apply rounded-xl bg-mist ring-1 ring-zinc-200 px-3 py-2.5 text-xs text-zinc-500; & b { @apply block text-xl text-ink font-semibold tabular-nums mt-1; } }
+@utility detail-list { @apply divide-y divide-zinc-100 border-y border-zinc-100 text-sm; & > div { @apply flex justify-between gap-4 py-2.5; } & dt { @apply text-zinc-500; } & dd { @apply text-right font-medium; } }
+@utility badge { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap; }
+@utility badge-in_stock { @apply badge bg-green-50 text-green-700; }
+@utility badge-reserved { @apply badge bg-amber-50 text-amber-700; }
+@utility badge-out_for_repair { @apply badge bg-blue-50 text-blue-700; }
+@utility badge-returned_to_supplier { @apply badge bg-rose-50 text-rose-700; }
+@utility badge-sold { @apply badge bg-zinc-100 text-zinc-600; }
+@utility badge-paid { @apply badge bg-green-50 text-green-700; }
+@utility badge-partial { @apply badge bg-amber-50 text-amber-700; }
+@utility badge-unpaid { @apply badge bg-rose-50 text-rose-700; }
+@utility badge-cancelled { @apply badge bg-zinc-100 text-zinc-500 line-through; }
+@utility table-th { @apply px-3 py-2 text-left text-xs font-medium text-zinc-500; }
+@utility table-td { @apply px-3 py-2.5 text-sm text-ink; }
+@utility tile { @apply block rounded-xl ring-1 ring-zinc-200 bg-white p-4 transition hover:ring-zinc-400; }
+@utility tile-primary { @apply block rounded-xl bg-ink text-white p-4 transition hover:bg-black; }
 
 @media print {
   .no-print { display: none !important; }
   body { background: white !important; }
+  .card { box-shadow: none !important; }
 }

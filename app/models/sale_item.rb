@@ -1,13 +1,13 @@
 class SaleItem < ApplicationRecord
   belongs_to :sale
-  belongs_to :watch
+  belongs_to :item
 
   validates :price, numericality: { greater_than_or_equal_to: 0 }
-  validate :watch_available, on: :create
+  validate :item_available, on: :create
 
   private
 
-  def watch_available
-    errors.add(:base, "#{watch.code} is already sold") if watch&.sold?
+  def item_available
+    errors.add(:base, "#{item.code} is already sold") if item&.sold?
   end
 end

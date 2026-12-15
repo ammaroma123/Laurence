@@ -1,20 +1,20 @@
-<% content_for :title, "Purchases" %>
+<% content_for :title, "Stock in" %>
 <div class="flex items-center justify-between mb-4">
-  <h1 class="text-2xl font-bold">Purchases</h1>
-  <%= link_to "+ Buy a watch", new_purchase_path, class: "btn-primary" %>
+  <h1 class="page-title">Stock in</h1>
+  <%= link_to "Add stock", new_purchase_path, class: "btn-primary" %>
 </div>
 <div class="card overflow-x-auto">
-  <table class="min-w-full divide-y divide-stone-200">
-    <thead class="bg-stone-50"><tr><th class="table-th">No.</th><th class="table-th">Date</th><th class="table-th">From</th><th class="table-th">Watches</th><th class="table-th text-right">Total</th></tr></thead>
-    <tbody class="divide-y divide-stone-100">
+  <table class="min-w-full divide-y divide-zinc-200">
+    <thead class="bg-zinc-50"><tr><th class="table-th">No.</th><th class="table-th">Date</th><th class="table-th">From</th><th class="table-th">Items</th><th class="table-th text-right">Total</th></tr></thead>
+    <tbody class="divide-y divide-zinc-100">
       <% @purchases.each do |p| %>
-        <tr class="hover:bg-stone-50 cursor-pointer" onclick="Turbo.visit('<%= purchase_path(p) %>')">
+        <tr class="hover:bg-zinc-50 cursor-pointer" onclick="Turbo.visit('<%= purchase_path(p) %>')">
           <td class="table-td font-medium"><%= p.number %></td><td class="table-td"><%= l p.purchased_on %></td>
-          <td class="table-td"><%= p.supplier.name %></td><td class="table-td"><%= p.watches.map(&:title).join(", ") %></td>
+          <td class="table-td"><%= p.supplier.name %></td><td class="table-td"><%= p.items.map(&:title).join(", ") %></td>
           <td class="table-td text-right font-semibold"><%= qar p.total %></td>
         </tr>
       <% end %>
     </tbody>
   </table>
-  <% if @purchases.empty? %><p class="p-6 text-center text-stone-500 text-sm">No purchases yet.</p><% end %>
+  <% if @purchases.empty? %><p class="p-6 text-center text-zinc-500 text-sm">No purchases yet.</p><% end %>
 </div>

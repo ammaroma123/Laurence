@@ -1,6 +1,6 @@
 class Customer < ApplicationRecord
   has_many :purchases, foreign_key: :supplier_id, dependent: :restrict_with_error, inverse_of: :supplier
-  has_many :supplied_watches, class_name: "Watch", foreign_key: :supplier_id, dependent: :restrict_with_error, inverse_of: :supplier
+  has_many :supplied_items, class_name: "Item", foreign_key: :supplier_id, dependent: :restrict_with_error, inverse_of: :supplier
   has_many :sales, dependent: :restrict_with_error
   has_one_attached :id_photo
 

@@ -1,0 +1,53 @@
+<% content_for :title, "Count · #{l @sheet.counted_on}" %>
+<div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+  <div>
+    <h1 class="page-title">Daily count</h1>
+    <p class="text-sm text-zinc-500"><%= l @sheet.counted_on, format: :long %>
+      <% if @sheet.closed? %> · Closed by <%= @sheet.closed_by&.display_name %> at <%= l @sheet.closed_at, format: :short %><% end %>
+      <% if @sheet.owner_checked_at %> · Owner checked by <%= @sheet.owner_checked_by&.display_name %><% end %></p>
+  </div>
+  <div class="flex gap-2 no-print">
+    <button onclick="window.print()" class="btn-light">Print</button>
+    <% unless @sheet.closed? %><%= button_to "Close the day", close_count_sheet_path(@sheet), class: "btn-primary" %><% end %>
+    <% if @sheet.closed? && !@sheet.owner_checked_at && current_user.owner? %><%= button_to "Owner check", owner_check_count_sheet_path(@sheet), class: "btn-primary" %><% end %>
+  </div>
+</div>
+
+<p class="text-sm text-zinc-600 mb-5 no-print">Count each spot in the morning and evening. If a count doesn't match: stop, recount, check the movement log and sales, tell the owner, and write what happened in the note. The day can't be closed with an unexplained difference.</p>
+
+<%= form_with url: count_sheet_path(@sheet), method: :patch do %>
+  <% [[ "Page 1 · Showcases", @counts.select(&:showcase?) ], [ "Page 2 · Storage", @counts.reject(&:showcase?) ]].each do |title, rows| %>
+    <h2 class="section-title mt-6"><%= title %></h2>
+    <div class="card overflow-x-auto mb-4">
+      <table class="min-w-full">
+        <thead><tr class="border-b border-zinc-200">
+          <th class="table-th">Location</th><th class="table-th text-right">Expected</th><th class="table-th">Morning</th><th class="table-th">Evening</th><th class="table-th w-1/3">Difference / note</th>
+        </tr></thead>
+        <tbody class="divide-y divide-zinc-100">
+          <% rows.each do |lc| %>
+            <tr class="<%= 'bg-rose-50/60' if lc.difference? %>">
+              <td class="table-td font-semibold tabular-nums"><%= link_to lc.location, tray_card_path(lc.location) %></td>
+              <td class="table-td text-right tabular-nums"><%= lc.expected %></td>
+              <% if @sheet.closed? %>
+                <td class="table-td tabular-nums"><%= lc.morning_count %> <span class="text-xs text-zinc-500"><%= lc.morning_by&.display_name %></span></td>
+                <td class="table-td tabular-nums"><%= lc.evening_count %> <span class="text-xs text-zinc-500"><%= lc.evening_by&.display_name %></span></td>
+                <td class="table-td"><%= lc.note %></td>
+              <% else %>
+                <td class="table-td"><input type="number" min="0" name="counts[<%= lc.id %>][morning_count]" value="<%= lc.morning_count %>" class="input w-20 tabular-nums">
+                  <div class="text-xs text-zinc-500 mt-0.5"><%= lc.morning_by&.display_name %></div></td>
+                <td class="table-td"><input type="number" min="0" name="counts[<%= lc.id %>][evening_count]" value="<%= lc.evening_count %>" class="input w-20 tabular-nums">
+                  <div class="text-xs text-zinc-500 mt-0.5"><%= lc.evening_by&.display_name %></div></td>
+                <td class="table-td"><input name="counts[<%= lc.id %>][note]" value="<%= lc.note %>" class="input" placeholder="<%= 'Explain the difference' if lc.difference? %>"></td>
+              <% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+  <% unless @sheet.closed? %>
+    <div class="sticky bottom-0 bg-white/90 backdrop-blur py-3 no-print"><button class="btn-primary w-full !py-3">Save counts</button></div>
+  <% end %>
+<% end %>
+
+<div class="mt-6 text-sm">All counts match? <strong><%= @sheet.all_match? ? "Yes" : "No" %></strong></div>

@@ -1,0 +1,55 @@
+<% content_for :title, "Edit #{@item.code}" %>
+<div class="max-w-4xl">
+  <h1 class="page-title mb-1">Edit <%= @item.title %></h1>
+  <p class="text-sm text-zinc-500 mb-5"><%= @item.code %> · <%= @item.category_name %>. The code and location can't be changed here: use Move on the item page so the movement log stays right.</p>
+  <%= render "shared/errors", record: @item %>
+  <%= form_with model: @item, html: { multipart: true }, class: "card p-5 space-y-4" do |f| %>
+    <% if @item.jewelry? %>
+      <div class="grid sm:grid-cols-4 gap-3">
+        <div><%= f.label :jewelry_type, "Type", class: "label" %><%= f.select :jewelry_type, Shop::JEWELRY_TYPES, { include_blank: true }, class: "input" %></div>
+        <div><%= f.label :karat, class: "label" %><%= f.select :karat, Shop::KARATS, { include_blank: true }, class: "input" %></div>
+        <div><%= f.label :weight_grams, "Weight (g)", class: "label" %><%= f.text_field :weight_grams, class: "input", inputmode: "decimal" %></div>
+        <div><%= f.label :stones, "Stones (type / ct)", class: "label" %><%= f.text_field :stones, class: "input" %></div>
+      </div>
+    <% end %>
+    <div class="grid sm:grid-cols-3 gap-3">
+      <div><%= f.label :brand, class: "label" %><%= f.text_field :brand, class: "input" %></div>
+      <div><%= f.label :model, class: "label" %><%= f.text_field :model, class: "input" %></div>
+      <div><%= f.label :reference_number, "Reference", class: "label" %><%= f.text_field :reference_number, class: "input" %></div>
+      <div><%= f.label :serial_number, class: "label" %><%= f.text_field :serial_number, class: "input" %></div>
+      <% if @item.watch? %><div><%= f.label :year, class: "label" %><%= f.text_field :year, class: "input" %></div><% end %>
+      <div><%= f.label :condition, class: "label" %><%= f.select :condition, Item::CONDITIONS, { include_blank: true }, class: "input" %></div>
+      <% if @item.consignment? %><div><%= f.label :receipt_number, "Receipt no.", class: "label" %><%= f.text_field :receipt_number, class: "input" %></div><% end %>
+      <% if @item.in_stock? || @item.reserved? %>
+        <div><%= f.label :status, class: "label" %><%= f.select :status, [ [ "In stock", "in_stock" ], [ "Reserved", "reserved" ] ], {}, class: "input" %></div>
+      <% end %>
+    </div>
+    <% unless @item.jewelry? %>
+      <div class="flex gap-6">
+        <label class="flex items-center gap-2 text-sm"><%= f.check_box :box, class: "rounded" %> Box</label>
+        <label class="flex items-center gap-2 text-sm"><%= f.check_box :papers, class: "rounded" %> Papers</label>
+      </div>
+    <% end %>
+    <div class="grid sm:grid-cols-2 gap-3">
+      <% if show_cost? %><div><%= f.label :cost_price, "Cost (QAR)", class: "label" %><%= f.text_field :cost_price, class: "input", inputmode: "decimal" %></div><% end %>
+      <div><%= f.label :asking_price, "Selling price (QAR)", class: "label" %><%= f.text_field :asking_price, class: "input", inputmode: "decimal" %></div>
+    </div>
+    <% if @item.photos.attached? %>
+      <div><span class="label">Current photos (tick to remove)</span>
+        <div class="flex flex-wrap gap-3"><% @item.photos.each do |ph| %>
+          <label class="relative"><%= image_tag ph.variant(resize_to_fill: [ 160, 160 ]), class: "w-20 h-20 rounded-lg object-cover" %>
+            <input type="checkbox" name="item[remove_photo_ids][]" value="<%= ph.id %>" class="absolute top-1 right-1 rounded"></label>
+        <% end %></div></div>
+    <% end %>
+    <div data-controller="photo-preview">
+      <span class="label">Add photos</span>
+      <label class="flex items-center justify-center rounded-lg border-2 border-dashed border-zinc-300 bg-zinc-50 px-4 py-5 text-sm text-zinc-600 cursor-pointer">
+        Take photos or choose files
+        <input type="file" name="item[new_photos][]" multiple accept="image/*" class="sr-only" data-photo-preview-target="input" data-action="photo-preview#show">
+      </label>
+      <div class="flex flex-wrap gap-2 mt-2" data-photo-preview-target="preview"></div>
+    </div>
+    <div><%= f.label :notes, class: "label" %><%= f.text_area :notes, rows: 3, class: "input" %></div>
+    <div class="flex gap-3"><%= f.submit "Save", class: "btn-primary flex-1" %><%= link_to "Cancel", @item, class: "btn-light" %></div>
+  <% end %>
+</div>

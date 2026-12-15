@@ -1,0 +1,50 @@
+<%# locals: (index:, item:) %>
+<% p = "purchase[items_attributes][#{index}]" %>
+<div data-nested-row class="card p-4 space-y-4">
+  <div class="flex justify-between items-center">
+    <h3 class="font-semibold">Item <span class="text-xs font-normal text-zinc-500">(code is given automatically when you save)</span></h3>
+    <button type="button" class="text-sm text-red-600" data-action="nested-rows#remove">Remove</button>
+  </div>
+
+  <div data-show-for="jewelry" class="grid sm:grid-cols-4 gap-3">
+    <div><label class="label">Type *</label>
+      <select name="<%= p %>[jewelry_type]" class="input"><option value=""></option>
+        <% Shop::JEWELRY_TYPES.each do |t| %><option <%= "selected" if item.jewelry_type == t %>><%= t %></option><% end %></select></div>
+    <div><label class="label">Karat</label>
+      <select name="<%= p %>[karat]" class="input"><option value=""></option>
+        <% Shop::KARATS.each do |k| %><option <%= "selected" if item.karat == k %>><%= k %></option><% end %></select></div>
+    <div><label class="label">Weight (g)</label><input name="<%= p %>[weight_grams]" value="<%= item.weight_grams %>" class="input" inputmode="decimal"></div>
+    <div><label class="label">Stones (type / ct)</label><input name="<%= p %>[stones]" value="<%= item.stones %>" class="input" placeholder="Diamond 0.50ct"></div>
+  </div>
+
+  <div data-show-for="watch branded_jewelry" class="grid sm:grid-cols-3 gap-3">
+    <div><label class="label">Brand *</label><input name="<%= p %>[brand]" value="<%= item.brand %>" class="input" list="brands"></div>
+    <div><label class="label">Model</label><input name="<%= p %>[model]" value="<%= item.model %>" class="input"></div>
+    <div><label class="label">Reference</label><input name="<%= p %>[reference_number]" value="<%= item.reference_number %>" class="input"></div>
+    <div><label class="label">Serial number</label><input name="<%= p %>[serial_number]" value="<%= item.serial_number %>" class="input"></div>
+    <div data-show-for="watch"><label class="label">Year</label><input name="<%= p %>[year]" value="<%= item.year %>" class="input" inputmode="numeric"></div>
+    <div><label class="label">Condition</label>
+      <select name="<%= p %>[condition]" class="input"><option value=""></option>
+        <% Item::CONDITIONS.each do |c| %><option <%= "selected" if item.condition == c %>><%= c %></option><% end %></select></div>
+  </div>
+  <div data-show-for="watch branded_jewelry" class="flex gap-6">
+    <label class="flex items-center gap-2 text-sm"><input type="hidden" name="<%= p %>[box]" value="0"><input type="checkbox" name="<%= p %>[box]" value="1" <%= "checked" if item.box %> class="rounded text-brand-500"> Box</label>
+    <label class="flex items-center gap-2 text-sm"><input type="hidden" name="<%= p %>[papers]" value="0"><input type="checkbox" name="<%= p %>[papers]" value="1" <%= "checked" if item.papers %> class="rounded text-brand-500"> Papers</label>
+  </div>
+
+  <div class="grid sm:grid-cols-3 gap-3">
+    <div><label class="label">Cost (QAR) *</label><input name="<%= p %>[cost_price]" value="<%= item.cost_price unless item.cost_price.to_d.zero? %>" class="input font-semibold" inputmode="decimal" required></div>
+    <div><label class="label">Selling price (QAR)</label><input name="<%= p %>[asking_price]" value="<%= item.asking_price %>" class="input" inputmode="decimal"></div>
+    <div><label class="label">Location *</label><input name="<%= p %>[location]" value="<%= item.location %>" class="input uppercase" list="locations" placeholder="3B, M1-A, O1" required></div>
+  </div>
+
+  <div data-controller="photo-preview">
+    <label class="label">Photos</label>
+    <label class="flex items-center justify-center rounded-lg border-2 border-dashed border-zinc-300 bg-zinc-50 px-4 py-5 text-sm text-zinc-600 cursor-pointer hover:border-brand-500">
+      Take photos or choose files
+      <input type="file" name="<%= p %>[photos][]" multiple accept="image/*" class="sr-only" data-photo-preview-target="input" data-action="photo-preview#show">
+    </label>
+    <div class="flex flex-wrap gap-2 mt-2" data-photo-preview-target="preview"></div>
+  </div>
+  <div><label class="label">Notes</label><textarea name="<%= p %>[notes]" rows="2" class="input"><%= item.notes %></textarea></div>
+</div>

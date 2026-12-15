@@ -1,0 +1,58 @@
+<% content_for :title, "Stock card · #{@supplier.name}" %>
+<div class="flex flex-wrap justify-between items-start gap-3 mb-5">
+  <div>
+    <div class="text-xs uppercase tracking-widest text-zinc-500">Supplier stock card</div>
+    <h1 class="page-title"><%= @supplier.name %> <% if @supplier.supplier_code %><span class="text-zinc-400">· <%= @supplier.supplier_code %></span><% end %></h1>
+    <% unless show_cost? %><p class="text-sm text-zinc-500">Cost is only shown to the owner.</p><% end %>
+  </div>
+  <div class="flex gap-2 no-print"><%= link_to "Customer page", customer_path(@supplier), class: "btn-light" %><button onclick="window.print()" class="btn-primary">Print</button></div>
+</div>
+
+<div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4">
+  <div class="stat"><div>In</div><b><%= @totals[:in] %></b></div>
+  <div class="stat"><div>Sold</div><b><%= @totals[:sold] %></b></div>
+  <div class="stat"><div>Returned</div><b><%= @totals[:returned] %></b></div>
+  <div class="stat"><div>In stock</div><b><%= @totals[:in_stock] %></b></div>
+  <% if show_cost? %><div class="stat"><div>Cost in stock</div><b><%= qar @totals[:cost_in_stock] %></b></div><% end %>
+</div>
+
+<% { "jewelry" => "Jewelry", "watch" => "Watches and branded jewelry" }.each do |key, title| %>
+  <% rows = @groups[key] || [] %>
+  <% next if rows.empty? %>
+  <h2 class="section-title"><%= title %></h2>
+  <div class="card overflow-x-auto mb-4">
+    <table class="min-w-full">
+      <thead><tr class="border-b border-zinc-200">
+        <th class="table-th">Code</th>
+        <% if key == "jewelry" %><th class="table-th">Type</th><th class="table-th">Karat</th><th class="table-th">Weight (g)</th><th class="table-th">Stones</th>
+        <% else %><th class="table-th">Brand</th><th class="table-th">Reference</th><th class="table-th">Serial</th><th class="table-th">Box / papers</th><% end %>
+        <% if rows.any?(&:consignment?) %><th class="table-th">Receipt no.</th><% end %>
+        <% if show_cost? %><th class="table-th text-right">Cost</th><% end %>
+        <th class="table-th">Date in</th><th class="table-th">Location</th><th class="table-th">Status</th><th class="table-th">Date out</th>
+      </tr></thead>
+      <tbody class="divide-y divide-zinc-100">
+        <% rows.each do |i| %>
+          <tr>
+            <td class="table-td font-semibold tabular-nums whitespace-nowrap"><%= link_to i.code, i %></td>
+            <% if key == "jewelry" %>
+              <td class="table-td"><%= i.jewelry_type %></td><td class="table-td"><%= i.karat %></td><td class="table-td tabular-nums"><%= i.weight_grams&.to_s("F") %></td><td class="table-td"><%= i.stones %></td>
+            <% else %>
+              <td class="table-td"><%= i.title %></td><td class="table-td"><%= i.reference_number %></td><td class="table-td"><%= i.serial_number %></td><td class="table-td"><%= [i.box ? "Box" : nil, i.papers ? "Papers" : nil].compact.join(" / ").presence || "—" %></td>
+            <% end %>
+            <% if rows.any?(&:consignment?) %><td class="table-td"><%= i.receipt_number %></td><% end %>
+            <% if show_cost? %><td class="table-td text-right tabular-nums"><%= qar i.cost_price %></td><% end %>
+            <td class="table-td whitespace-nowrap"><%= l(i.purchase&.purchased_on || i.created_at.to_date) %></td>
+            <td class="table-td"><%= i.location || "—" %></td>
+            <td class="table-td font-semibold"><%= i.status_code %></td>
+            <td class="table-td whitespace-nowrap"><%= @date_out[i.id] && l(@date_out[i.id]) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>
+
+<div class="text-sm text-zinc-600 mt-6 space-y-2">
+  <div>Checked by: ______________________ &nbsp; Date: ____________</div>
+  <div>Supplier signature: ______________________</div>
+</div>

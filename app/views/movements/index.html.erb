@@ -1,0 +1,48 @@
+<% content_for :title, "Movement log" %>
+<div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+  <h1 class="page-title">Movement log</h1>
+  <%= form_with url: movements_path, method: :get, class: "flex gap-2 no-print" do %>
+    <input type="month" name="month" value="<%= @month.strftime('%Y-%m') %>" class="input" onchange="this.form.requestSubmit()">
+    <button type="button" onclick="window.print()" class="btn-light">Print</button>
+  <% end %>
+</div>
+<p class="text-sm text-zinc-600 mb-4">Reasons: S Sale · R Repair / sizing · RS Return to supplier · M Moved. A line stays open until the item is back or the sale is complete.</p>
+
+<% if @open.any? %>
+  <h2 class="section-title">Open lines (<%= @open.size %>)</h2>
+  <div class="card divide-y divide-zinc-100 mb-8">
+    <% @open.each do |m| %>
+      <%= link_to m.item, class: "flex items-center justify-between px-4 py-3 hover:bg-zinc-50" do %>
+        <div><span class="font-semibold tabular-nums"><%= m.item.code %></span> <span class="text-zinc-600"><%= m.item.title %></span>
+          <div class="text-xs text-zinc-500"><%= l m.taken_on %> · <%= m.reason %> <%= m.reason_name %> · from <%= m.from_location || "—" %> · <%= m.details %></div></div>
+        <span class="badge-reserved">Open</span>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>
+
+<h2 class="section-title"><%= l @month, format: "%B %Y" %></h2>
+<div class="card overflow-x-auto">
+  <table class="min-w-full">
+    <thead><tr class="border-b border-zinc-200">
+      <th class="table-th">Date</th><th class="table-th">Item code</th><th class="table-th">From</th><th class="table-th">Reason</th><th class="table-th">Details</th>
+      <th class="table-th">Taken by</th><th class="table-th">Closed</th><th class="table-th">Back to</th><th class="table-th">Checked by</th>
+    </tr></thead>
+    <tbody class="divide-y divide-zinc-100">
+      <% @movements.each do |m| %>
+        <tr>
+          <td class="table-td whitespace-nowrap"><%= l m.taken_on %></td>
+          <td class="table-td font-semibold tabular-nums whitespace-nowrap"><%= link_to m.item.code, m.item %></td>
+          <td class="table-td"><%= m.from_location || "—" %></td>
+          <td class="table-td"><%= m.reason %></td>
+          <td class="table-td"><%= m.sale ? link_to(m.details, m.sale) : m.details %></td>
+          <td class="table-td"><%= m.taken_by&.display_name %></td>
+          <td class="table-td whitespace-nowrap"><%= m.closed_on ? l(m.closed_on) : "Open" %></td>
+          <td class="table-td"><%= m.back_to_location || m.to_location %></td>
+          <td class="table-td"><%= m.checked_by&.display_name %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <% if @movements.empty? %><p class="p-6 text-center text-zinc-500 text-sm">No movements this month.</p><% end %>
+</div>

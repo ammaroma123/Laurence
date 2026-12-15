@@ -1,0 +1,25 @@
+<% content_for :title, "Settings" %>
+<div class="max-w-xl mx-auto">
+  <h1 class="page-title mb-5">Settings</h1>
+  <%= render "shared/errors", record: @setting %>
+  <%= form_with model: @setting, url: settings_path, method: :patch, class: "card p-5 space-y-5" do |f| %>
+    <div><%= f.label :shop_name, "Shop name", class: "label" %><%= f.text_field :shop_name, class: "input" %></div>
+    <div><%= f.label :address, class: "label" %><%= f.text_field :address, class: "input" %></div>
+    <div><%= f.label :phone, class: "label" %><%= f.text_field :phone, class: "input" %></div>
+    <div>
+      <span class="label">Accent colour</span>
+      <div class="grid grid-cols-5 gap-2">
+        <% Setting::ACCENTS.each do |name, hex| %>
+          <label class="cursor-pointer">
+            <%= f.radio_button :accent, name, class: "peer sr-only" %>
+            <span class="block rounded-lg ring-1 ring-zinc-200 peer-checked:ring-2 peer-checked:ring-ink p-2 text-center">
+              <span class="block h-8 rounded-md mb-1" style="background: <%= hex %>"></span>
+              <span class="text-xs"><%= name.capitalize %></span>
+            </span>
+          </label>
+        <% end %>
+      </div>
+    </div>
+    <%= f.submit "Save", class: "btn-primary w-full" %>
+  <% end %>
+</div>

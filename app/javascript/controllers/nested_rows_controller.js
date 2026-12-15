@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// "Add another watch" on the Buy screen.
+// "Add another item" on the Buy screen.
 export default class extends Controller {
   static targets = ["template", "container"]
 

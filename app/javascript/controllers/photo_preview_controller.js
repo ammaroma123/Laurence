@@ -9,7 +9,7 @@ export default class extends Controller {
     Array.from(this.inputTarget.files).forEach((file) => {
       const img = document.createElement("img")
       img.src = URL.createObjectURL(file)
-      img.className = "w-20 h-20 rounded-lg object-cover ring-1 ring-stone-200"
+      img.className = "w-20 h-20 rounded-lg object-cover ring-1 ring-zinc-200"
       this.previewTarget.appendChild(img)
     })
   }

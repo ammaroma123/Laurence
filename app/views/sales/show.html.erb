@@ -1,34 +1,34 @@
 <% content_for :title, "Invoice #{@sale.number}" %>
-<div class="max-w-3xl mx-auto">
+<div class="max-w-4xl">
   <div class="flex flex-wrap gap-2 justify-end mb-4 no-print">
     <button onclick="window.print()" class="btn-light">Print</button>
-    <%= link_to "Sell another", new_sale_path, class: "btn-gold" %>
+    <%= link_to "Sell another", new_sale_path, class: "btn-primary" %>
     <% unless @sale.cancelled? %>
-      <%= button_to "Cancel invoice", cancel_sale_path(@sale), class: "btn-danger", form: { data: { turbo_confirm: "Cancel #{@sale.number}? The watch goes back into stock." } } %>
+      <%= button_to "Cancel invoice", cancel_sale_path(@sale), class: "btn-danger", form: { data: { turbo_confirm: "Cancel #{@sale.number}? The item goes back into stock." } } %>
     <% end %>
   </div>
 
   <div class="card p-8">
-    <div class="flex justify-between items-start border-b border-stone-200 pb-6 mb-6">
-      <div><div class="text-brand-600 font-bold tracking-[0.3em] text-xl">LAURENCE</div><div class="text-xs text-stone-500 mt-1">Doha, Qatar</div></div>
-      <div class="text-right"><div class="text-2xl font-bold">INVOICE</div><div class="text-stone-600"><%= @sale.number %></div>
-        <div class="text-sm text-stone-500"><%= l @sale.sold_on, format: :long %></div><div class="mt-1"><%= status_badge @sale.status %></div></div>
+    <div class="flex justify-between items-start border-b border-zinc-200 pb-6 mb-4">
+      <div><div class="font-serif text-3xl"><%= Setting.current.shop_name %></div><div class="text-xs text-zinc-500 mt-1"><%= Setting.current.address.presence || "Doha, Qatar" %></div></div>
+      <div class="text-right"><div class="page-title">INVOICE</div><div class="text-zinc-600"><%= @sale.number %></div>
+        <div class="text-sm text-zinc-500"><%= l @sale.sold_on, format: :long %></div><div class="mt-1"><%= status_badge @sale.status %></div></div>
     </div>
 
-    <div class="mb-6">
-      <div class="text-xs uppercase text-stone-500">Billed to</div>
+    <div class="mb-4">
+      <div class="text-xs uppercase text-zinc-500">Billed to</div>
       <div class="font-semibold"><%= link_to @sale.customer.name, @sale.customer %></div>
-      <div class="text-sm text-stone-600"><%= [@sale.customer.phone, @sale.customer.email].compact_blank.join(" · ") %></div>
+      <div class="text-sm text-zinc-600"><%= [@sale.customer.phone, @sale.customer.email].compact_blank.join(" · ") %></div>
     </div>
 
-    <table class="min-w-full mb-6">
-      <thead><tr class="border-b border-stone-200"><th class="table-th !px-0">Item</th><th class="table-th text-right !px-0">Price</th></tr></thead>
+    <table class="min-w-full mb-4">
+      <thead><tr class="border-b border-zinc-200"><th class="table-th !px-0">Item</th><th class="table-th text-right !px-0">Price</th></tr></thead>
       <tbody>
-        <% @sale.sale_items.each do |item| w = item.watch %>
-          <tr class="border-b border-stone-100">
-            <td class="py-3"><div class="flex items-center gap-3"><%= watch_thumb w, size: 48 %>
+        <% @sale.sale_items.each do |item| w = item.item %>
+          <tr class="border-b border-zinc-100">
+            <td class="py-3"><div class="flex items-center gap-3"><%= item_thumb w, size: 48 %>
               <div><div class="font-medium"><%= link_to w.title, w %></div>
-              <div class="text-xs text-stone-500"><%= w.code %><%= " · Ref #{w.reference_number}" if w.reference_number %><%= " · S/N #{w.serial_number}" if w.serial_number %></div></div></div></td>
+              <div class="text-xs text-zinc-500"><%= w.code %><%= " · Ref #{w.reference_number}" if w.reference_number %><%= " · S/N #{w.serial_number}" if w.serial_number %></div></div></div></td>
             <td class="py-3 text-right font-medium"><%= qar item.price %></td>
           </tr>
         <% end %>
@@ -40,15 +40,15 @@
       <div class="flex justify-between"><span>Paid</span><span><%= qar @sale.amount_paid %></span></div>
       <div class="flex justify-between <%= 'text-red-700 font-semibold' if @sale.balance_due.positive? %>"><span>Balance due</span><span><%= qar @sale.balance_due %></span></div>
     </div>
-    <% if @sale.notes.present? %><p class="mt-6 text-sm text-stone-600"><%= @sale.notes %></p><% end %>
+    <% if @sale.notes.present? %><p class="mt-6 text-sm text-zinc-600"><%= @sale.notes %></p><% end %>
   </div>
 
   <div class="grid md:grid-cols-2 gap-4 mt-6 no-print">
     <div class="card p-4">
       <h2 class="font-semibold mb-2">Payments</h2>
       <% if @sale.payments.any? %>
-        <ul class="text-sm divide-y divide-stone-100"><% @sale.payments.each do |p| %><li class="py-2 flex justify-between"><span><%= l p.paid_on %> · <%= p.method.humanize %></span><span class="font-medium"><%= qar p.amount %></span></li><% end %></ul>
-      <% else %><p class="text-sm text-stone-500">No payments yet.</p><% end %>
+        <ul class="text-sm divide-y divide-zinc-100"><% @sale.payments.each do |p| %><li class="py-2 flex justify-between"><span><%= l p.paid_on %> · <%= p.method.humanize %></span><span class="font-medium"><%= qar p.amount %></span></li><% end %></ul>
+      <% else %><p class="text-sm text-zinc-500">No payments yet.</p><% end %>
     </div>
     <% if @sale.balance_due.positive? && !@sale.cancelled? %>
       <div class="card p-4">

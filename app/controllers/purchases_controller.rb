@@ -2,25 +2,26 @@ class PurchasesController < ApplicationController
   include PicksCustomer
 
   def index
-    @purchases = Purchase.includes(:supplier, :watches).order(created_at: :desc).limit(200)
+    @purchases = Purchase.includes(:supplier, :items).order(created_at: :desc).limit(200)
   end
 
   def show
-    @purchase = Purchase.includes(watches: { photos_attachments: :blob }).find(params[:id])
+    @purchase = Purchase.includes(items: { photos_attachments: :blob }).find(params[:id])
   end
 
   def new
-    @purchase = Purchase.new(purchased_on: Date.current, supplier_id: params[:supplier_id])
-    @purchase.watches.build
+    @purchase = Purchase.new(purchased_on: Date.current, supplier_id: params[:supplier_id], series: params[:series])
+    @purchase.items.build
   end
 
   def create
     @purchase = Purchase.new(purchase_params.merge(user: current_user))
-    @purchase.supplier = pick_customer(params[:purchase])
+    @purchase.supplier = Shop.supplier_for(@purchase.series) || pick_customer(params[:purchase])
 
-    if @purchase.supplier.nil?
-      @purchase.errors.add(:base, "Pick who you are buying from, or type their name to add them")
-      @purchase.watches.build if @purchase.watches.empty?
+    if @purchase.supplier.nil? || @purchase.series.blank?
+      @purchase.errors.add(:base, "Pick the code series") if @purchase.series.blank?
+      @purchase.errors.add(:base, "Pick who the stock comes from, or type their name to add them") if @purchase.supplier.nil?
+      @purchase.items.build if @purchase.items.empty?
       return render :new, status: :unprocessable_entity
     end
 
@@ -30,9 +31,9 @@ class PurchasesController < ApplicationController
     end
 
     if saved
-      redirect_to(@purchase.watches.one? ? @purchase.watches.first : @purchase, notice: "Bought #{@purchase.watches.size} watch(es). #{@purchase.number} saved.")
+      redirect_to(@purchase.items.one? ? @purchase.items.first : @purchase, notice: "Bought #{@purchase.items.size} item(es). #{@purchase.number} saved.")
     else
-      @purchase.watches.build if @purchase.watches.empty?
+      @purchase.items.build if @purchase.items.empty?
       render :new, status: :unprocessable_entity
     end
   end
@@ -40,8 +41,9 @@ class PurchasesController < ApplicationController
   private
 
   def purchase_params
-    params.require(:purchase).permit(:purchased_on, :payment_method, :notes,
-      watches_attributes: [ :brand, :model, :reference_number, :serial_number, :year, :condition, :box, :papers,
-                            :cost_price, :asking_price, :notes, { photos: [] } ])
+    params.require(:purchase).permit(:purchased_on, :payment_method, :notes, :series, :receipt_number,
+      items_attributes: [ :brand, :model, :reference_number, :serial_number, :year, :condition, :box, :papers,
+                          :jewelry_type, :karat, :weight_grams, :stones, :location,
+                          :cost_price, :asking_price, :notes, { photos: [] } ])
   end
 end

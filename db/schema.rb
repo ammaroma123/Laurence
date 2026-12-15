@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_173136) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_190100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -42,6 +42,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_173136) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "count_sheets", force: :cascade do |t|
+    t.date "counted_on", null: false
+    t.datetime "closed_at"
+    t.bigint "closed_by_id"
+    t.datetime "owner_checked_at"
+    t.bigint "owner_checked_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["closed_by_id"], name: "index_count_sheets_on_closed_by_id"
+    t.index ["counted_on"], name: "index_count_sheets_on_counted_on", unique: true
+    t.index ["owner_checked_by_id"], name: "index_count_sheets_on_owner_checked_by_id"
+  end
+
   create_table "counters", force: :cascade do |t|
     t.string "name", null: false
     t.integer "value", default: 0, null: false
@@ -59,8 +72,86 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_173136) do
     t.text "notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "supplier_code"
     t.index ["name"], name: "index_customers_on_name"
     t.index ["phone"], name: "index_customers_on_phone"
+    t.index ["supplier_code"], name: "index_customers_on_supplier_code", unique: true, where: "(supplier_code IS NOT NULL)"
+  end
+
+  create_table "items", force: :cascade do |t|
+    t.string "code", null: false
+    t.string "brand"
+    t.string "model"
+    t.string "reference_number"
+    t.string "serial_number"
+    t.string "year"
+    t.string "condition"
+    t.boolean "box", default: false, null: false
+    t.boolean "papers", default: false, null: false
+    t.decimal "cost_price", precision: 12, scale: 2, default: "0.0", null: false
+    t.decimal "asking_price", precision: 12, scale: 2
+    t.string "status", default: "in_stock", null: false
+    t.bigint "supplier_id"
+    t.bigint "purchase_id"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "category", default: "watch", null: false
+    t.string "series"
+    t.integer "series_number"
+    t.string "ownership", default: "own", null: false
+    t.string "receipt_number"
+    t.string "jewelry_type"
+    t.string "karat"
+    t.decimal "weight_grams", precision: 10, scale: 3
+    t.string "stones"
+    t.string "location"
+    t.index ["brand"], name: "index_items_on_brand"
+    t.index ["code"], name: "index_items_on_code", unique: true
+    t.index ["location"], name: "index_items_on_location"
+    t.index ["purchase_id"], name: "index_items_on_purchase_id"
+    t.index ["serial_number"], name: "index_items_on_serial_number", unique: true, where: "((serial_number IS NOT NULL) AND ((serial_number)::text <> ''::text))"
+    t.index ["series", "series_number"], name: "index_items_on_series_and_series_number", unique: true
+    t.index ["status"], name: "index_items_on_status"
+    t.index ["supplier_id"], name: "index_items_on_supplier_id"
+  end
+
+  create_table "location_counts", force: :cascade do |t|
+    t.bigint "count_sheet_id", null: false
+    t.string "location", null: false
+    t.integer "expected", default: 0, null: false
+    t.integer "morning_count"
+    t.bigint "morning_by_id"
+    t.integer "evening_count"
+    t.bigint "evening_by_id"
+    t.text "note"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["count_sheet_id", "location"], name: "index_location_counts_on_count_sheet_id_and_location", unique: true
+    t.index ["count_sheet_id"], name: "index_location_counts_on_count_sheet_id"
+    t.index ["evening_by_id"], name: "index_location_counts_on_evening_by_id"
+    t.index ["morning_by_id"], name: "index_location_counts_on_morning_by_id"
+  end
+
+  create_table "movements", force: :cascade do |t|
+    t.bigint "item_id", null: false
+    t.string "reason", null: false
+    t.string "from_location"
+    t.string "to_location"
+    t.text "details"
+    t.bigint "sale_id"
+    t.bigint "taken_by_id"
+    t.date "taken_on", null: false
+    t.date "closed_on"
+    t.string "back_to_location"
+    t.bigint "checked_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["checked_by_id"], name: "index_movements_on_checked_by_id"
+    t.index ["closed_on"], name: "index_movements_on_closed_on"
+    t.index ["item_id"], name: "index_movements_on_item_id"
+    t.index ["sale_id"], name: "index_movements_on_sale_id"
+    t.index ["taken_by_id"], name: "index_movements_on_taken_by_id"
   end
 
   create_table "payments", force: :cascade do |t|
@@ -90,12 +181,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_173136) do
 
   create_table "sale_items", force: :cascade do |t|
     t.bigint "sale_id", null: false
-    t.bigint "watch_id", null: false
+    t.bigint "item_id", null: false
     t.decimal "price", precision: 12, scale: 2, default: "0.0", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["item_id"], name: "index_sale_items_on_item_id"
     t.index ["sale_id"], name: "index_sale_items_on_sale_id"
-    t.index ["watch_id"], name: "index_sale_items_on_watch_id"
   end
 
   create_table "sales", force: :cascade do |t|
@@ -123,6 +214,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_173136) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
+  create_table "settings", force: :cascade do |t|
+    t.string "shop_name", default: "Laurence", null: false
+    t.string "accent", default: "blue", null: false
+    t.string "address"
+    t.string "phone"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email_address", null: false
     t.string "password_digest", null: false
@@ -133,42 +233,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_173136) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
-  create_table "watches", force: :cascade do |t|
-    t.string "code", null: false
-    t.string "brand", null: false
-    t.string "model"
-    t.string "reference_number"
-    t.string "serial_number"
-    t.string "year"
-    t.string "condition"
-    t.boolean "box", default: false, null: false
-    t.boolean "papers", default: false, null: false
-    t.decimal "cost_price", precision: 12, scale: 2, default: "0.0", null: false
-    t.decimal "asking_price", precision: 12, scale: 2
-    t.string "status", default: "in_stock", null: false
-    t.bigint "supplier_id"
-    t.bigint "purchase_id"
-    t.text "notes"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["brand"], name: "index_watches_on_brand"
-    t.index ["code"], name: "index_watches_on_code", unique: true
-    t.index ["purchase_id"], name: "index_watches_on_purchase_id"
-    t.index ["serial_number"], name: "index_watches_on_serial_number", unique: true, where: "((serial_number IS NOT NULL) AND ((serial_number)::text <> ''::text))"
-    t.index ["status"], name: "index_watches_on_status"
-    t.index ["supplier_id"], name: "index_watches_on_supplier_id"
-  end
-
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "count_sheets", "users", column: "closed_by_id"
+  add_foreign_key "count_sheets", "users", column: "owner_checked_by_id"
+  add_foreign_key "items", "customers", column: "supplier_id"
+  add_foreign_key "items", "purchases"
+  add_foreign_key "location_counts", "count_sheets"
+  add_foreign_key "location_counts", "users", column: "evening_by_id"
+  add_foreign_key "location_counts", "users", column: "morning_by_id"
+  add_foreign_key "movements", "items"
+  add_foreign_key "movements", "sales"
+  add_foreign_key "movements", "users", column: "checked_by_id"
+  add_foreign_key "movements", "users", column: "taken_by_id"
   add_foreign_key "payments", "sales"
   add_foreign_key "purchases", "customers", column: "supplier_id"
   add_foreign_key "purchases", "users"
+  add_foreign_key "sale_items", "items"
   add_foreign_key "sale_items", "sales"
-  add_foreign_key "sale_items", "watches"
   add_foreign_key "sales", "customers"
   add_foreign_key "sales", "users"
   add_foreign_key "sessions", "users"
-  add_foreign_key "watches", "customers", column: "supplier_id"
-  add_foreign_key "watches", "purchases"
 end

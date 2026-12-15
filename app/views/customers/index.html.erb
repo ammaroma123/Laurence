@@ -1,18 +1,18 @@
 <% content_for :title, "Customers" %>
 <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-  <h1 class="text-2xl font-bold">Customers</h1>
-  <%= link_to "+ Add customer", new_customer_path, class: "btn-primary" %>
+  <h1 class="page-title">Customers</h1>
+  <%= link_to "Add customer", new_customer_path, class: "btn-primary" %>
 </div>
 <%= form_with url: customers_path, method: :get, class: "flex gap-2 mb-4" do %>
   <input type="search" name="q" value="<%= params[:q] %>" placeholder="Name, phone, email or ID" class="input max-w-sm" autofocus>
   <button class="btn-light">Search</button>
 <% end %>
-<div class="card divide-y divide-stone-100">
+<div class="card divide-y divide-zinc-100">
   <% @customers.each do |c| %>
-    <%= link_to c, class: "flex items-center justify-between px-4 py-3 hover:bg-stone-50" do %>
-      <div><div class="font-medium"><%= c.name %></div><div class="text-xs text-stone-500"><%= [c.phone, c.email].compact_blank.join(" · ") %></div></div>
-      <span class="text-stone-400">›</span>
+    <%= link_to c, class: "flex items-center justify-between px-4 py-3 hover:bg-zinc-50" do %>
+      <div><div class="font-medium"><%= c.name %></div><div class="text-xs text-zinc-500"><%= [c.phone, c.email].compact_blank.join(" · ") %></div></div>
+      <span class="text-zinc-400">›</span>
     <% end %>
   <% end %>
-  <% if @customers.empty? %><p class="p-6 text-center text-stone-500 text-sm">No customers found.</p><% end %>
+  <% if @customers.empty? %><p class="p-6 text-center text-zinc-500 text-sm">No customers found.</p><% end %>
 </div>

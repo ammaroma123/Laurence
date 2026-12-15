@@ -1,0 +1,15 @@
+<% content_for :title, "Tray cards" %>
+<h1 class="page-title mb-2">Tray cards</h1>
+<p class="text-sm text-zinc-600 mb-4">Pick a spot to see and print its tray card. Back wall sections 1–8 run right to left when facing the wall. B and C are showcase, A, D, E and F are storage.</p>
+<% groups = @locations.group_by { |l, _| Shop.showcase?(l) ? "Showcase" : "Storage" } %>
+<% %w[Showcase Storage].each do |g| %>
+  <h2 class="section-title"><%= g %></h2>
+  <div class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-8 gap-2 mb-4">
+    <% (groups[g] || []).each do |loc, n| %>
+      <%= link_to tray_card_path(loc), class: "card px-3 py-3 hover:ring-zinc-400 text-center" do %>
+        <div class="font-semibold tabular-nums"><%= loc %></div>
+        <div class="text-xs text-zinc-500"><%= pluralize n, "piece" %></div>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

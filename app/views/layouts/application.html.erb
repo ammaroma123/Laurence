@@ -1,55 +1,94 @@
 <!DOCTYPE html>
 <html lang="en">
+  <% setting = Setting.current %>
   <head>
-    <title><%= content_for(:title) || "Laurence" %></title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title><%= content_for(:title) || setting.shop_name %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="<%= setting.shop_name %>">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <%= yield :head %>
     <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="apple-touch-icon" href="/icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+    <style>:root { --accent: <%= setting.accent_hex %>; }</style>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
   </head>
 
-  <body class="bg-brand-50 text-ink min-h-screen">
+  <body class="min-h-screen pb-16 lg:pb-0">
     <% if authenticated? %>
-      <header class="bg-ink no-print">
-        <div class="mx-auto max-w-6xl px-4 flex items-center gap-2 h-14">
-          <%= link_to "LAURENCE", root_path, class: "text-brand-500 font-bold tracking-[0.3em] mr-4" %>
-          <nav class="hidden md:flex items-center gap-1">
-            <%= nav_link "Home", root_path %>
-            <%= nav_link "Watches", watches_path %>
-            <%= nav_link "Customers", customers_path %>
-            <%= nav_link "Invoices", sales_path %>
-            <%= nav_link "Purchases", purchases_path %>
-            <% if current_user&.owner? %><%= nav_link "Users", users_path %><% end %>
-          </nav>
-          <div class="ml-auto flex items-center gap-2">
-            <%= link_to "Sell", new_sale_path, class: "btn-gold !py-1.5" %>
-            <%= link_to "Buy", new_purchase_path, class: "btn bg-white/10 text-white hover:bg-white/20 !py-1.5" %>
-            <%= button_to "Log out", session_path, method: :delete, class: "text-stone-400 hover:text-white text-sm px-2" %>
-          </div>
+      <%# Computer: fixed sidebar with words. Phone: top bar + bottom bar. %>
+      <aside class="hidden lg:flex fixed inset-y-0 left-0 w-56 flex-col border-r border-zinc-200 bg-mist no-print">
+        <div class="px-5 h-14 flex items-center"><%= link_to setting.shop_name, root_path, class: "font-serif text-2xl" %></div>
+        <div class="px-3 space-y-2">
+          <%= link_to "Sell", new_sale_path, class: "btn-primary w-full" %>
+          <%= link_to "Add stock", new_purchase_path, class: "btn-light w-full" %>
         </div>
-        <nav class="md:hidden flex overflow-x-auto gap-1 px-2 pb-2">
-          <%= nav_link "Home", root_path %>
-          <%= nav_link "Watches", watches_path %>
-          <%= nav_link "Customers", customers_path %>
-          <%= nav_link "Invoices", sales_path %>
-          <%= nav_link "Purchases", purchases_path %>
+        <nav class="mt-5 px-3 flex flex-col gap-0.5 text-sm">
+          <%= side_link "Home", root_path %>
+          <%= side_link "Stock", items_path %>
+          <%= side_link "Sales", sales_path %>
+          <%= side_link "Customers", customers_path %>
+          <div class="mt-4 mb-1 px-3 text-xs font-medium text-zinc-400">Shop floor</div>
+          <%= side_link "Daily count", count_sheets_path %>
+          <%= side_link "Movement log", movements_path %>
+          <%= side_link "Tray cards", tray_cards_path %>
+          <%= side_link "Supplier cards", suppliers_path %>
+          <%= side_link "Stock in", purchases_path %>
+          <% if current_user.owner? %>
+            <div class="mt-4 mb-1 px-3 text-xs font-medium text-zinc-400">Owner</div>
+            <%= side_link "Users", users_path %>
+            <%= side_link "Settings", edit_settings_path %>
+          <% end %>
         </nav>
+        <div class="mt-auto px-5 py-4 border-t border-zinc-200 text-sm flex items-center justify-between">
+          <span class="text-zinc-600 truncate"><%= current_user.display_name %></span>
+          <%= button_to "Log out", session_path, method: :delete, class: "text-zinc-500 hover:text-ink" %>
+        </div>
+      </aside>
+
+      <header class="lg:hidden border-b border-zinc-200 bg-white/95 backdrop-blur sticky top-0 z-30 no-print">
+        <div class="px-3 flex items-center gap-2 h-12">
+          <%= link_to setting.shop_name, root_path, class: "font-serif text-xl mr-auto" %>
+          <%= link_to "Sell", new_sale_path, class: "btn-primary !min-h-9 !py-1.5" %>
+          <details class="relative">
+            <summary class="list-none cursor-pointer text-sm text-zinc-600 px-2 py-1.5">More</summary>
+            <div class="absolute right-0 mt-2 w-48 card py-1 shadow-lg text-sm">
+              <% [["Add stock", new_purchase_path], ["Daily count", count_sheets_path], ["Movement log", movements_path], ["Tray cards", tray_cards_path],
+                  ["Supplier cards", suppliers_path], ["Stock in", purchases_path]].each do |label, path| %>
+                <%= link_to label, path, class: "block px-4 py-2.5 hover:bg-zinc-50" %>
+              <% end %>
+              <% if current_user.owner? %>
+                <%= link_to "Users", users_path, class: "block px-4 py-2.5 hover:bg-zinc-50" %>
+                <%= link_to "Settings", edit_settings_path, class: "block px-4 py-2.5 hover:bg-zinc-50" %>
+              <% end %>
+              <%= button_to "Log out", session_path, method: :delete, class: "w-full text-left px-4 py-2.5 hover:bg-zinc-50" %>
+            </div>
+          </details>
+        </div>
       </header>
+      <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-zinc-200 grid grid-cols-4 text-center text-sm font-medium no-print" style="padding-bottom: env(safe-area-inset-bottom)">
+        <% [["Home", root_path], ["Stock", items_path], ["Sales", sales_path], ["Customers", customers_path]].each do |label, path| %>
+          <%= link_to label, path, class: "py-3.5 #{(path == root_path ? current_page?(path) : request.path.start_with?(path)) ? 'text-ink' : 'text-zinc-400'}" %>
+        <% end %>
+      </nav>
     <% end %>
 
-    <main class="mx-auto max-w-6xl px-4 py-6">
-      <% if notice.present? %>
-        <div class="mb-4 rounded-lg bg-emerald-50 ring-1 ring-emerald-200 px-4 py-3 text-sm text-emerald-800 no-print"><%= notice %></div>
-      <% end %>
-      <% if alert.present? %>
-        <div class="mb-4 rounded-lg bg-red-50 ring-1 ring-red-200 px-4 py-3 text-sm text-red-800 no-print"><%= alert %></div>
-      <% end %>
-      <%= yield %>
+    <main class="<%= 'lg:pl-56' if authenticated? %>">
+      <div class="max-w-[1600px] px-3 sm:px-5 lg:px-8 py-4 lg:py-6">
+        <% if notice.present? %>
+          <div class="mb-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800 no-print"><%= notice %></div>
+        <% end %>
+        <% if alert.present? %>
+          <div class="mb-4 rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-800 no-print"><%= alert %></div>
+        <% end %>
+        <%= yield %>
+      </div>
     </main>
   </body>
 </html>

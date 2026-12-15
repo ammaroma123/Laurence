@@ -1,0 +1,109 @@
+<% content_for :title, "#{@item.code} · #{@item.title}" %>
+<datalist id="locations"><% location_options.each do |l| %><option value="<%= l %>"><% end %></datalist>
+<div class="grid md:grid-cols-5 gap-5">
+  <div class="md:col-span-3 space-y-3">
+    <% if @item.photos.attached? %>
+      <%= image_tag @item.photos.first.variant(resize_to_limit: [ 1200, 1200 ]), class: "w-full rounded-xl object-cover bg-zinc-100" %>
+      <div class="flex flex-wrap gap-2">
+        <% @item.photos.each do |ph| %><%= link_to image_tag(ph.variant(resize_to_fill: [ 160, 160 ]), class: "w-20 h-20 rounded-lg object-cover"), rails_blob_path(ph), target: "_blank" %><% end %>
+      </div>
+    <% else %>
+      <div class="rounded-xl bg-zinc-100 aspect-square flex items-center justify-center text-sm text-zinc-400">No photos yet</div>
+    <% end %>
+  </div>
+
+  <div class="md:col-span-2 space-y-5">
+    <div>
+      <div class="flex items-center gap-2 text-sm text-zinc-500"><span class="font-semibold text-ink tabular-nums"><%= @item.code %></span><%= status_badge @item.status %></div>
+      <h1 class="display-title mt-1"><%= @item.title %></h1>
+      <div class="text-sm text-zinc-500 mt-1"><%= @item.series_name %></div>
+    </div>
+
+    <div class="text-2xl font-semibold tabular-nums"><%= qar @item.asking_price %></div>
+
+    <% if @item.in_stock? || @item.reserved? %>
+      <%= link_to "Sell this item", new_sale_path(item_id: @item.id), class: "btn-primary w-full !py-3 !text-base" %>
+    <% elsif @item.sold? && (sale = @item.current_sale) %>
+      <%= link_to "Invoice #{sale.number} · #{sale.customer.name}", sale, class: "btn-light w-full" %>
+    <% end %>
+
+    <dl class="detail-list">
+      <div><dt>Location</dt><dd class="tabular-nums"><%= @item.location || "Not in the shop" %></dd></div>
+      <% if @item.jewelry? %>
+        <div><dt>Type</dt><dd><%= @item.jewelry_type %></dd></div>
+        <div><dt>Karat</dt><dd><%= @item.karat.presence || "—" %></dd></div>
+        <div><dt>Weight</dt><dd><%= @item.weight_grams ? "#{@item.weight_grams.to_s('F')} g" : "—" %></dd></div>
+        <div><dt>Stones</dt><dd><%= @item.stones.presence || "—" %></dd></div>
+      <% else %>
+        <div><dt>Reference</dt><dd><%= @item.reference_number || "—" %></dd></div>
+        <div><dt>Serial</dt><dd><%= @item.serial_number || "—" %></dd></div>
+        <% if @item.watch? %><div><dt>Year</dt><dd><%= @item.year.presence || "—" %></dd></div><% end %>
+        <div><dt>Condition</dt><dd><%= @item.condition.presence || "—" %></dd></div>
+        <div><dt>Box and papers</dt><dd><%= [@item.box ? "Box" : "No box", @item.papers ? "papers" : "no papers"].join(", ") %></dd></div>
+      <% end %>
+      <% if @item.supplier %><div><dt><%= @item.consignment? ? "Consignor" : "From" %></dt><dd><%= link_to @item.supplier.name, (@item.supplier.supplier_code ? supplier_path(@item.supplier) : @item.supplier) %></dd></div><% end %>
+      <% if @item.receipt_number %><div><dt>Receipt no.</dt><dd><%= @item.receipt_number %></dd></div><% end %>
+      <% if @item.purchase %><div><dt>Date in</dt><dd><%= l @item.purchase.purchased_on %></dd></div><% end %>
+      <% if show_cost? %><div><dt>Cost</dt><dd class="tabular-nums"><%= qar @item.cost_price %></dd></div><% end %>
+    </dl>
+    <% if @item.notes.present? %><div class="text-sm text-zinc-600"><%= simple_format @item.notes %></div><% end %>
+
+    <div class="space-y-3">
+      <% if @item.in_stock? || @item.reserved? %>
+        <details class="card p-4">
+          <summary class="font-semibold cursor-pointer">Move to another spot</summary>
+          <%= form_with url: move_item_path(@item), class: "flex gap-2 mt-3" do %>
+            <input name="location" list="locations" class="input uppercase" placeholder="e.g. 3B, M1-A, 3B-2" required>
+            <button class="btn-primary">Move</button>
+          <% end %>
+        </details>
+        <details class="card p-4">
+          <summary class="font-semibold cursor-pointer">Send out (repair or return to supplier)</summary>
+          <%= form_with url: send_out_item_path(@item), class: "space-y-2 mt-3" do %>
+            <select name="reason" class="input" required>
+              <option value="R">R · Repair / sizing</option>
+              <option value="RS">RS · Return to supplier</option>
+            </select>
+            <input name="details" class="input" placeholder="Repairer or supplier, reason">
+            <button class="btn-primary w-full">Log it</button>
+          <% end %>
+        </details>
+      <% elsif @item.out_for_repair? %>
+        <div class="card p-4">
+          <div class="font-semibold mb-2">Back from repair</div>
+          <%= form_with url: bring_back_item_path(@item), class: "flex gap-2" do %>
+            <input name="location" list="locations" class="input uppercase" placeholder="Put back at…" value="<%= @item.open_movement&.from_location %>" required>
+            <button class="btn-primary">Close line</button>
+          <% end %>
+        </div>
+      <% end %>
+      <%= link_to "Edit details and photos", edit_item_path(@item), class: "btn-light w-full" %>
+    </div>
+  </div>
+</div>
+
+<section class="mt-6">
+  <h2 class="section-title">Movement log</h2>
+  <% if @movements.any? %>
+    <div class="card overflow-x-auto">
+      <table class="min-w-full">
+        <thead><tr class="border-b border-zinc-200"><th class="table-th">Date</th><th class="table-th">Reason</th><th class="table-th">From</th><th class="table-th">Details</th><th class="table-th">Taken by</th><th class="table-th">Closed</th><th class="table-th">Back to</th></tr></thead>
+        <tbody class="divide-y divide-zinc-100">
+          <% @movements.each do |m| %>
+            <tr>
+              <td class="table-td whitespace-nowrap"><%= l m.taken_on %></td>
+              <td class="table-td"><span class="font-semibold"><%= m.reason %></span> <span class="text-zinc-500"><%= m.reason_name %></span></td>
+              <td class="table-td"><%= m.from_location || "—" %></td>
+              <td class="table-td"><%= m.sale ? link_to(m.details, m.sale) : m.details %></td>
+              <td class="table-td"><%= m.taken_by&.display_name %></td>
+              <td class="table-td whitespace-nowrap"><%= m.closed_on ? l(m.closed_on) : tag.span("Open", class: "badge-reserved") %></td>
+              <td class="table-td"><%= m.back_to_location || m.to_location %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="text-sm text-zinc-500">No movements yet.</p>
+  <% end %>
+</section>

@@ -11,9 +11,9 @@ class CustomersController < ApplicationController
   end
 
   def show
-    @supplied = @customer.supplied_watches.with_attached_photos.order(created_at: :desc)
-    @sales = @customer.sales.includes(:watches, :payments).order(sold_on: :desc)
-    @purchases = @customer.purchases.includes(:watches).order(purchased_on: :desc)
+    @supplied = @customer.supplied_items.with_attached_photos.order(created_at: :desc)
+    @sales = @customer.sales.includes(:items, :payments).order(sold_on: :desc)
+    @purchases = @customer.purchases.includes(:items).order(purchased_on: :desc)
     active_sales = @sales.reject(&:cancelled?)
     @total_sold_to = active_sales.sum(&:total)
     @total_bought_from = @purchases.sum(&:total)
@@ -49,7 +49,7 @@ class CustomersController < ApplicationController
     if @customer.destroy
       redirect_to customers_path, notice: "Customer deleted."
     else
-      redirect_to @customer, alert: "This customer has watches or invoices, so they can't be deleted."
+      redirect_to @customer, alert: "This customer has items or invoices, so they can't be deleted."
     end
   end
 

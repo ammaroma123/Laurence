@@ -1,0 +1,36 @@
+<% content_for :title, "Tray card #{@location}" %>
+<div class="flex justify-between items-center mb-4 no-print">
+  <%= link_to "All tray cards", tray_cards_path, class: "text-sm text-zinc-500" %>
+  <button onclick="window.print()" class="btn-primary">Print tray card</button>
+</div>
+<div class="card p-6 max-w-3xl mx-auto">
+  <div class="flex justify-between items-start border-b border-zinc-200 pb-4 mb-4">
+    <div><div class="text-xs uppercase tracking-widest text-zinc-500">LAURENCE · Tray card</div>
+      <div class="text-3xl font-semibold tabular-nums mt-1"><%= @location %></div>
+      <div class="text-sm text-zinc-500"><%= Shop.showcase?(@location) ? "Showcase" : "Storage" %></div></div>
+    <div class="text-right text-sm text-zinc-600 space-y-1">
+      <div>Printed <%= l Date.current %></div>
+      <div>Date set up: ________</div><div>Set up by: ________</div>
+    </div>
+  </div>
+  <table class="min-w-full text-sm">
+    <thead><tr class="border-b border-zinc-300"><th class="table-th !px-1 w-8">#</th><th class="table-th !px-1">Item code</th><th class="table-th !px-1">Item</th><th class="table-th !px-1">Date in</th><th class="table-th !px-1">Date out</th></tr></thead>
+    <tbody>
+      <% rows = @items.map { |i| [ i.code, i.title, @date_in[i.id], nil ] } + @left.map { |m| [ m.item.code, m.item.title, nil, m.taken_on ] } %>
+      <% 30.times do |n| r = rows[n] %>
+        <tr class="border-b border-zinc-100 h-7">
+          <td class="px-1 text-zinc-400 tabular-nums"><%= n + 1 %></td>
+          <td class="px-1 font-semibold tabular-nums"><%= r&.first %></td>
+          <td class="px-1 text-zinc-600"><%= r && r[1] %></td>
+          <td class="px-1 tabular-nums"><%= r && r[2] && l(r[2]) %></td>
+          <td class="px-1 tabular-nums"><%= r && r[3] && l(r[3]) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <div class="flex justify-between mt-4 text-sm">
+    <div>Total pieces: <strong><%= @items.size %></strong></div>
+    <div>Last checked: ________ · Initials: ____</div>
+  </div>
+  <% if rows.size > 30 %><p class="text-sm text-rose-700 mt-2">More than 30 lines: split into trays (e.g. <%= @location %>-2).</p><% end %>
+</div>

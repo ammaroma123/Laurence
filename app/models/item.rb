@@ -1,0 +1,92 @@
+class Item < ApplicationRecord
+  STATUSES = %w[in_stock reserved out_for_repair returned_to_supplier sold].freeze
+  AVAILABLE = %w[in_stock reserved].freeze
+  CONDITIONS = [ "New", "Unworn", "Excellent", "Very good", "Good", "Fair" ].freeze
+
+  belongs_to :supplier, class_name: "Customer", optional: true
+  belongs_to :purchase, optional: true
+  has_many :sale_items, dependent: :restrict_with_error
+  has_many :sales, through: :sale_items
+  has_many :movements, dependent: :restrict_with_error
+  has_many_attached :photos
+
+  enum :status, STATUSES.index_by(&:itself), default: "in_stock"
+
+  normalizes :serial_number, :reference_number, :receipt_number, with: ->(v) { v.to_s.strip.presence }
+  normalizes :location, with: ->(v) { v.to_s.strip.upcase.presence }
+
+  validates :series, inclusion: { in: Shop::SERIES.keys, message: "must be one of your code series" }, on: :create
+  validates :code, presence: true, on: :update
+  validates :code, uniqueness: { case_sensitive: false }, allow_nil: true
+  validates :category, inclusion: { in: Shop::CATEGORIES.keys }
+  validates :brand, presence: true, unless: :jewelry?
+  validates :jewelry_type, presence: true, if: :jewelry?
+  validates :serial_number, uniqueness: { case_sensitive: false }, allow_nil: true
+  validates :cost_price, numericality: { greater_than_or_equal_to: 0 }
+  validates :asking_price, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
+  validates :weight_grams, numericality: { greater_than: 0 }, allow_nil: true
+  validate :location_on_shop_map
+
+  before_validation :apply_series, on: :create
+  before_create :assign_code
+
+  scope :available, -> { where(status: AVAILABLE) }
+  scope :search, ->(q) {
+    next all if q.blank?
+    term = "%#{sanitize_sql_like(q.strip)}%"
+    where("items.code ILIKE :t OR items.brand ILIKE :t OR items.model ILIKE :t OR items.jewelry_type ILIKE :t OR " \
+          "items.reference_number ILIKE :t OR items.serial_number ILIKE :t OR items.location ILIKE :t", t: term)
+  }
+
+  def jewelry? = category == "jewelry"
+  def watch? = category == "watch"
+  def consignment? = ownership == "consignment"
+  def status_code = Shop::STATUS_CODES[status]
+  def category_name = Shop::CATEGORIES[category]
+  def series_name = Shop::SERIES.dig(series, :name)
+  def open_movement = movements.where(closed_on: nil).order(:created_at).last
+
+  def title
+    if jewelry?
+      [ karat, jewelry_type, (brand if brand.present?) ].compact_blank.join(" ")
+    else
+      [ brand, model ].compact_blank.join(" ")
+    end
+  end
+
+  def current_sale
+    sales.where.not(status: "cancelled").order(created_at: :desc).first
+  end
+
+  # Moves an item and records it in the movement log (Ch. 3: every item that
+  # leaves its home gets a line; M = moved is closed at once).
+  def move_to!(new_location, user:)
+    transaction do
+      movements.create!(reason: "M", from_location: location, to_location: new_location, taken_by: user,
+                        taken_on: Date.current, closed_on: Date.current, back_to_location: new_location, checked_by: user)
+      update!(location: new_location)
+    end
+  end
+
+  private
+
+  def apply_series
+    info = Shop::SERIES[series]
+    return unless info
+    self.category = info[:category]
+    self.ownership = info[:ownership]
+    self.supplier = Shop.supplier_for(series) if info[:supplier_code]
+  end
+
+  # Runs inside the save transaction, so a failed save never uses up a code.
+  def assign_code
+    return if code.present?
+    self.series_number = Counter.next!("series:#{series}")
+    self.code = format("%s-%04d", series, series_number)
+  end
+
+  def location_on_shop_map
+    return if location.blank? || Shop.valid_location?(location)
+    errors.add(:location, "#{location} is not on the shop map (e.g. 3B, M1-A, O1, or 3B-2 for a tray)")
+  end
+end

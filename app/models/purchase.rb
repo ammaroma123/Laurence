@@ -3,30 +3,38 @@ class Purchase < ApplicationRecord
 
   belongs_to :supplier, class_name: "Customer"
   belongs_to :user, optional: true
-  has_many :watches, dependent: :restrict_with_error
+  has_many :items, dependent: :restrict_with_error
 
-  accepts_nested_attributes_for :watches, reject_if: ->(a) { a[:brand].blank? }
+  # The code series and consignment receipt apply to every item on this stock-in.
+  attr_accessor :series, :receipt_number
+
+  accepts_nested_attributes_for :items, reject_if: ->(a) { a.slice(:brand, :model, :jewelry_type).values.all?(&:blank?) }
 
   validates :purchased_on, presence: true
   validates :payment_method, inclusion: { in: PAYMENT_METHODS }
-  validate :has_watches
+  validate :has_items
+  validates :series, inclusion: { in: Shop::SERIES.keys, message: "must be picked" }, on: :create
 
   before_validation :assign_defaults, on: :create
-  before_save :sync_watches_and_total
+  before_save :sync_items_and_total
 
   private
 
   def assign_defaults
+    items.each do |i|
+      i.series = series
+      i.receipt_number ||= receipt_number
+    end
     self.purchased_on ||= Date.current
     self.number = format("P-%04d", Counter.next!("purchase")) if number.blank?
   end
 
-  def sync_watches_and_total
-    watches.each { |w| w.supplier = supplier }
-    self.total = watches.sum { |w| w.cost_price.to_d }
+  def sync_items_and_total
+    items.each { |w| w.supplier = supplier }
+    self.total = items.sum { |w| w.cost_price.to_d }
   end
 
-  def has_watches
-    errors.add(:base, "Add at least one watch") if watches.reject(&:marked_for_destruction?).empty?
+  def has_items
+    errors.add(:base, "Add at least one item") if items.reject(&:marked_for_destruction?).empty?
   end
 end

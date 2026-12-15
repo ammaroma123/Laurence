@@ -24,8 +24,8 @@ export default class extends Controller {
     const rows = await res.json()
     const esc = (s) => (s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]))
     const items = rows.map((c) =>
-      `<button type="button" class="w-full text-left px-4 py-2.5 hover:bg-stone-50" data-action="customer-picker#pick" data-id="${c.id}" data-label="${esc(c.label)}">
-        <div class="font-medium">${esc(c.name)}</div><div class="text-xs text-stone-500">${esc(c.phone || "")}</div></button>`)
+      `<button type="button" class="w-full text-left px-4 py-2.5 hover:bg-zinc-50" data-action="customer-picker#pick" data-id="${c.id}" data-label="${esc(c.label)}">
+        <div class="font-medium">${esc(c.name)}</div><div class="text-xs text-zinc-500">${esc(c.phone || "")}</div></button>`)
     items.push(`<button type="button" class="w-full text-left px-4 py-2.5 hover:bg-brand-50 text-brand-700 font-semibold" data-action="customer-picker#addNew">+ Add new customer "${esc(q)}"</button>`)
     this.resultsTarget.innerHTML = items.join("")
     this.resultsTarget.hidden = false

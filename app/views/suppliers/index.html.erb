@@ -1,0 +1,13 @@
+<% content_for :title, "Supplier stock cards" %>
+<h1 class="page-title mb-2">Supplier stock cards</h1>
+<p class="text-sm text-zinc-600 mb-4">One card per supplier and consignor. Used for the monthly supplier check.</p>
+<div class="card divide-y divide-zinc-100">
+  <% @suppliers.each do |s| %>
+    <% in_stock = Item::STATUSES.reject { |st| %w[sold returned_to_supplier].include?(st) }.sum { |st| @stats[[ s.id, st ]].to_i } %>
+    <%= link_to supplier_path(s), class: "flex items-center justify-between px-4 py-3 hover:bg-zinc-50" do %>
+      <div><div class="font-medium"><%= s.name %> <% if s.supplier_code %><span class="text-xs text-zinc-500">(<%= s.supplier_code %>)</span><% end %></div></div>
+      <div class="text-sm text-zinc-600 tabular-nums"><%= in_stock %> in stock · <%= @stats[[ s.id, "sold" ]].to_i %> sold</div>
+    <% end %>
+  <% end %>
+  <% if @suppliers.empty? %><p class="p-6 text-center text-zinc-500 text-sm">No suppliers yet.</p><% end %>
+</div>

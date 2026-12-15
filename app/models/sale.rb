@@ -5,8 +5,9 @@ class Sale < ApplicationRecord
   belongs_to :customer
   belongs_to :user, optional: true
   has_many :sale_items, dependent: :destroy
-  has_many :watches, through: :sale_items
+  has_many :items, through: :sale_items
   has_many :payments, dependent: :destroy
+  has_many :movements, dependent: :nullify
 
   enum :status, STATUSES.index_by(&:itself), default: "unpaid"
 
@@ -23,12 +24,19 @@ class Sale < ApplicationRecord
     return if cancelled?
     paid = amount_paid
     update!(status: paid >= total ? "paid" : (paid.positive? ? "partial" : "unpaid"))
+    # Movement log: a sale line stays open until the sale is complete.
+    movements.open.each { |m| m.close!(user: Current.session&.user) } if paid?
   end
 
-  # Cancelling puts the watches back in stock; nothing is deleted.
-  def cancel!
+  # Cancelling puts the items back where they came from; nothing is deleted.
+  def cancel!(user: nil)
     transaction do
-      watches.each { |w| w.update!(status: "in_stock") }
+      movements.where(reason: "S").each do |m|
+        m.update!(closed_on: Date.current, back_to_location: m.from_location, checked_by: user,
+                  details: [ m.details, "Sale cancelled" ].compact_blank.join(" · "))
+        m.item.update!(status: "in_stock", location: m.from_location)
+      end
+      items.where.not(id: movements.select(:item_id)).each { |i| i.update!(status: "in_stock") }
       update!(status: "cancelled")
     end
   end
@@ -41,6 +49,6 @@ class Sale < ApplicationRecord
   end
 
   def has_items
-    errors.add(:base, "Pick at least one watch") if sale_items.empty?
+    errors.add(:base, "Pick at least one item") if sale_items.empty?
   end
 end
