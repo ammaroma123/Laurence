@@ -8,7 +8,7 @@ export default class extends Controller {
 
   connect() {
     this.timer = null
-    if (!this.idTarget.value) this.fetch("")
+    if (!this.idTarget.value) this.fetch(this.hasQueryTarget ? this.queryTarget.value.trim() : "")
   }
 
   search() {
@@ -19,6 +19,9 @@ export default class extends Controller {
   async fetch(q) {
     const res = await fetch(`${this.urlValue}?q=${encodeURIComponent(q)}`, { headers: { Accept: "application/json" } })
     this.rows = await res.json()
+    // A scanned or typed exact code goes straight to the sale, no extra click.
+    const exact = this.rows.find((w) => q && w.code && w.code.toUpperCase() === q.toUpperCase())
+    if (exact) { this.rows = [exact]; return this.pick({ currentTarget: { dataset: { index: 0 } } }) }
     const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]))
     if (this.rows.length === 0) {
       this.resultsTarget.innerHTML = `<p class="p-4 text-sm text-zinc-500">No items in stock match "${esc(q)}".</p>`

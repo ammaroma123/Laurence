@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="<%= (session[:theme] = params[:theme].presence_in(%w[aurora midnight]) || session[:theme] || "aurora") %>">
   <% setting = Setting.current %>
   <head>
     <title><%= content_for(:title) || setting.shop_name %></title>
@@ -23,36 +23,36 @@
   <body class="min-h-screen pb-16 lg:pb-0">
     <% if authenticated? %>
       <%# Computer: fixed sidebar with words. Phone: top bar + bottom bar. %>
-      <aside class="hidden lg:flex fixed inset-y-0 left-0 w-56 flex-col border-r border-zinc-200/70 bg-white no-print">
-        <div class="px-5 h-14 flex items-center"><%= link_to setting.shop_name, root_path, class: "font-serif text-2xl" %></div>
+      <aside class="sidebar hidden lg:flex fixed w-56 flex-col z-20 no-print">
+        <div class="px-5 h-16 flex items-center"><%= link_to setting.shop_name, root_path, class: "font-serif text-2xl side-strong" %></div>
         <div class="px-3 space-y-2">
           <%= link_to "Sell", new_sale_path, class: "btn-primary w-full" %>
           <%= link_to "Add stock", new_purchase_path, class: "btn-light w-full" %>
         </div>
-        <nav class="mt-5 px-3 flex flex-col gap-0.5 text-sm">
+        <nav class="mt-5 px-3 flex flex-col gap-0.5 text-sm overflow-y-auto">
           <%= side_link "Home", root_path %>
           <%= side_link "Stock", items_path %>
           <%= side_link "Sales", sales_path %>
           <%= side_link "Customers", customers_path %>
-          <div class="mt-4 mb-1 px-3 text-xs font-medium text-zinc-400">Shop floor</div>
+          <div class="mt-4 mb-1 px-3 text-xs font-medium side-muted">Shop floor</div>
           <%= side_link "Daily count", count_sheets_path %>
           <%= side_link "Movement log", movements_path %>
           <%= side_link "Tray cards", tray_cards_path %>
           <%= side_link "Supplier cards", suppliers_path %>
           <%= side_link "Stock in", purchases_path %>
-          <div class="mt-4 mb-1 px-3 text-xs font-medium text-zinc-400">Money</div>
+          <div class="mt-4 mb-1 px-3 text-xs font-medium side-muted">Money</div>
           <%= side_link "Sales report", sales_report_path %>
           <%= side_link "Returns", sale_returns_path %>
           <%= side_link "Expenses", expenses_path %>
           <% if current_user.owner? %>
-            <div class="mt-4 mb-1 px-3 text-xs font-medium text-zinc-400">Owner</div>
+            <div class="mt-4 mb-1 px-3 text-xs font-medium side-muted">Owner</div>
             <%= side_link "Users", users_path %>
             <%= side_link "Settings", edit_settings_path %>
           <% end %>
         </nav>
-        <div class="mt-auto px-5 py-4 border-t border-zinc-200 text-sm flex items-center justify-between">
-          <span class="text-zinc-600 truncate"><%= current_user.display_name %></span>
-          <%= button_to "Log out", session_path, method: :delete, class: "text-zinc-500 hover:text-ink" %>
+        <div class="mt-auto px-5 py-4 text-sm flex items-center justify-between">
+          <span class="truncate side-strong"><%= current_user.display_name %></span>
+          <%= button_to "Log out", session_path, method: :delete, class: "side-muted hover:opacity-80" %>
         </div>
       </aside>
 
@@ -83,7 +83,7 @@
       </nav>
     <% end %>
 
-    <main class="<%= 'lg:pl-56' if authenticated? %>">
+    <main class="<%= 'lg:pl-56 lg:[[data-theme=aurora]_&]:pl-[15.5rem]' if authenticated? %>">
       <div class="max-w-[1600px] px-3 sm:px-5 lg:px-8 py-4 lg:py-6">
         <% if notice.present? %>
           <div class="mb-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800 no-print"><%= notice %></div>

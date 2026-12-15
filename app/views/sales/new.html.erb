@@ -28,7 +28,7 @@
           </div>
         </div>
       <% else %>
-        <input type="search" autofocus autocomplete="off" placeholder="Type or scan the item code, or search brand, reference, serial…" class="input !py-3 !text-base"
+        <input type="search" autofocus autocomplete="off" value="<%= params[:q] %>" placeholder="Type or scan the item code, or search brand, reference, serial…" class="input !py-3 !text-base"
                data-item-picker-target="query" data-action="input->item-picker#search">
         <div class="mt-2 divide-y divide-zinc-100 max-h-96 overflow-auto rounded-lg ring-1 ring-zinc-200" data-item-picker-target="results"></div>
       <% end %>

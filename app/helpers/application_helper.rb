@@ -33,7 +33,7 @@ module ApplicationHelper
 
   def side_link(label, path)
     active = path == root_path ? current_page?(path) : request.path.start_with?(path)
-    link_to label, path, class: "px-3 py-2 rounded-md font-medium #{active ? 'bg-brand-50 text-brand-700' : 'text-zinc-600 hover:text-ink hover:bg-zinc-50'}"
+    link_to label, path, class: active ? "side-link-on" : "side-link"
   end
 
   def nav_link(label, path)

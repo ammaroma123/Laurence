@@ -11,7 +11,7 @@ class BuyAndSellTest < ActionDispatch::IntegrationTest
   test "home page shows the main buttons, without icons" do
     get root_path
     assert_response :success
-    assert_select "a", text: /Sell an item/
+    assert_select "form[action=?] input[name=q]", new_sale_path
     assert_select "a", text: /Add stock/
     assert_select "a", text: /Add customer/
     assert_select "a", text: /Daily count/
