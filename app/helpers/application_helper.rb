@@ -1,5 +1,5 @@
 module ApplicationHelper
-  QAR_PER_USD = BigDecimal("3.64") # the riyal is pegged to the dollar
+  QAR_PER_USD = BigDecimal("3.65") # the riyal is pegged to the dollar
 
   # The QAR / USD switch: when USD is on, every price on screen is shown in USD
   # (converted through QAR with each city's rate). Printed invoices stay as sold.
