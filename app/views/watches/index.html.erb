@@ -3,9 +3,14 @@
   <h1 class="text-2xl font-bold">Watches</h1>
   <%= link_to "+ Buy a watch", new_purchase_path, class: "btn-primary" %>
 </div>
+<div class="inline-flex rounded-xl bg-stone-200 p-1 mb-4">
+  <%= link_to "Available (#{@available_count})", watches_path(q: params[:q]), class: "px-4 py-2 rounded-lg text-sm font-semibold #{!@show_all && !@status ? 'bg-white shadow text-ink' : 'text-stone-600'}" %>
+  <%= link_to "All stock (#{@all_count})", watches_path(view: "all", q: params[:q]), class: "px-4 py-2 rounded-lg text-sm font-semibold #{@show_all || @status ? 'bg-white shadow text-ink' : 'text-stone-600'}" %>
+</div>
 <%= form_with url: watches_path, method: :get, class: "flex flex-wrap gap-2 mb-4" do %>
+  <% if @show_all %><input type="hidden" name="view" value="all"><% end %>
   <input type="search" name="q" value="<%= params[:q] %>" placeholder="Code, brand, model, reference, serial" class="input max-w-sm" autofocus>
-  <select name="status" class="input max-w-[10rem]" onchange="this.form.requestSubmit()"><option value="">All</option>
+  <select name="status" class="input max-w-[10rem]" onchange="this.form.requestSubmit()"><option value="">Any status</option>
     <% Watch::STATUSES.each do |s| %><option value="<%= s %>" <%= "selected" if @status == s %>><%= s.humanize %></option><% end %></select>
   <button class="btn-light">Search</button>
 <% end %>

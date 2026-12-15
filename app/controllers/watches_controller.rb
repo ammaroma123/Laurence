@@ -3,8 +3,12 @@ class WatchesController < ApplicationController
 
   def index
     @status = params[:status].presence_in(Watch::STATUSES)
+    @show_all = params[:view] == "all"
     @watches = Watch.search(params[:q]).includes(:supplier).with_attached_photos.order(created_at: :desc)
+    @watches = @watches.where(status: %w[in_stock reserved]) unless @show_all || @status
     @watches = @watches.where(status: @status) if @status
+    @available_count = Watch.where(status: %w[in_stock reserved]).count
+    @all_count = Watch.count
     @watches = @watches.limit(200)
   end
 

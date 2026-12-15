@@ -12,7 +12,14 @@ class CustomersController < ApplicationController
 
   def show
     @supplied = @customer.supplied_watches.with_attached_photos.order(created_at: :desc)
-    @sales = @customer.sales.includes(:watches).order(sold_on: :desc)
+    @sales = @customer.sales.includes(:watches, :payments).order(sold_on: :desc)
+    @purchases = @customer.purchases.includes(:watches).order(purchased_on: :desc)
+    active_sales = @sales.reject(&:cancelled?)
+    @total_sold_to = active_sales.sum(&:total)
+    @total_bought_from = @purchases.sum(&:total)
+    @balance_owed = active_sales.sum(&:balance_due)
+    @history = (@purchases.map { |p| { date: p.purchased_on, kind: :purchase, record: p } } +
+                @sales.map { |s| { date: s.sold_on, kind: :sale, record: s } }).sort_by { |h| [ h[:date], h[:record].created_at ] }.reverse
   end
 
   def new

@@ -81,4 +81,27 @@ class BuyAndSellTest < ActionDispatch::IntegrationTest
       assert_response :success, path
     end
   end
+
+  test "watches switch between available and all stock" do
+    Watch.create!(brand: "Rolex", model: "Daytona", status: "sold")
+    Watch.create!(brand: "Omega", model: "Speedmaster")
+    get watches_path
+    assert_match "Speedmaster", response.body
+    assert_no_match "Daytona", response.body
+    get watches_path(view: "all")
+    assert_match "Daytona", response.body
+  end
+
+  test "customer page shows full history and what they owe" do
+    post purchases_path, params: { purchase: { new_customer_name: "Ali", new_customer_phone: "5000",
+      watches_attributes: { "0" => { brand: "Tudor", model: "Black Bay", cost_price: "5000" } } } }
+    ali = Customer.last
+    w2 = Watch.create!(brand: "Cartier", model: "Santos")
+    post sales_path, params: { sale: { watch_id: w2.id, customer_id: ali.id, price: "20000", amount_paid: "5000" } }
+    get customer_path(ali)
+    assert_response :success
+    assert_match "Black Bay", response.body
+    assert_match "Santos", response.body
+    assert_match "15,000.00 QAR", response.body
+  end
 end

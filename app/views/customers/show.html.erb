@@ -11,27 +11,37 @@
     <%= link_to "Edit", edit_customer_path(@customer), class: "btn-light" %>
   </div>
 </div>
-<div class="grid md:grid-cols-2 gap-6">
-  <div class="card">
-    <h2 class="px-4 py-3 border-b border-stone-200 font-semibold">Watches bought from them (<%= @supplied.size %>)</h2>
-    <ul class="divide-y divide-stone-100">
-      <% @supplied.each do |w| %>
-        <li><%= link_to w, class: "flex items-center gap-3 px-4 py-3 hover:bg-stone-50" do %><%= watch_thumb w, size: 40 %>
-          <div class="flex-1"><div class="font-medium"><%= w.title %></div><div class="text-xs text-stone-500"><%= w.code %> · <%= qar w.cost_price %></div></div><%= status_badge w.status %><% end %></li>
-      <% end %>
-    </ul>
-  </div>
-  <div class="card">
-    <h2 class="px-4 py-3 border-b border-stone-200 font-semibold">Invoices to them (<%= @sales.size %>)</h2>
-    <ul class="divide-y divide-stone-100">
-      <% @sales.each do |s| %>
-        <li><%= link_to s, class: "flex items-center justify-between px-4 py-3 hover:bg-stone-50" do %>
-          <div><div class="font-medium"><%= s.number %></div><div class="text-xs text-stone-500"><%= l s.sold_on %> · <%= s.watches.map(&:title).join(", ") %></div></div>
-          <div class="text-right"><div class="font-semibold"><%= qar s.total %></div><%= status_badge s.status %></div><% end %></li>
-      <% end %>
-    </ul>
-  </div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+  <div class="card p-4"><div class="text-xs text-stone-500 uppercase">Bought from them</div><div class="text-lg font-bold"><%= qar @total_bought_from %></div><div class="text-xs text-stone-500"><%= pluralize @supplied.size, "watch" %></div></div>
+  <div class="card p-4"><div class="text-xs text-stone-500 uppercase">Sold to them</div><div class="text-lg font-bold"><%= qar @total_sold_to %></div><div class="text-xs text-stone-500"><%= pluralize @sales.count { |s| !s.cancelled? }, "invoice" %></div></div>
+  <div class="card p-4"><div class="text-xs text-stone-500 uppercase">They owe you</div><div class="text-lg font-bold <%= 'text-red-700' if @balance_owed.positive? %>"><%= qar @balance_owed %></div></div>
+  <div class="card p-4"><div class="text-xs text-stone-500 uppercase">Customer since</div><div class="text-lg font-bold"><%= l @customer.created_at.to_date %></div></div>
 </div>
+
+<div class="card mb-6">
+  <h2 class="px-4 py-3 border-b border-stone-200 font-semibold">History</h2>
+  <% if @history.any? %>
+    <ul class="divide-y divide-stone-100">
+      <% @history.each do |h| r = h[:record] %>
+        <li><%= link_to r, class: "flex items-center gap-3 px-4 py-3 hover:bg-stone-50" do %>
+          <% if h[:kind] == :purchase %>
+            <span class="badge bg-sky-50 text-sky-700 ring-1 ring-sky-200 w-20 justify-center">Bought</span>
+          <% else %>
+            <span class="badge bg-brand-50 text-brand-700 ring-1 ring-brand-500/30 w-20 justify-center">Sold</span>
+          <% end %>
+          <div class="flex-1 min-w-0">
+            <div class="font-medium truncate"><%= r.watches.map(&:title).join(", ") %></div>
+            <div class="text-xs text-stone-500"><%= l h[:date] %> · <%= r.number %><%= " · #{r.watches.map(&:code).join(', ')}" %></div>
+          </div>
+          <div class="text-right"><div class="font-semibold"><%= qar r.total %></div><% if h[:kind] == :sale %><%= status_badge r.status %><% end %></div>
+        <% end %></li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="p-4 text-sm text-stone-500">No purchases or sales with this customer yet.</p>
+  <% end %>
+</div>
+
 <% if @customer.id_photo.attached? %>
   <div class="card p-4 mt-6"><div class="label">ID photo</div><%= image_tag @customer.id_photo.variant(resize_to_limit: [ 600, 400 ]), class: "rounded-lg" %></div>
 <% end %>
