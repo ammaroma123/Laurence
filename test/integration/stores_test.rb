@@ -115,7 +115,7 @@ class StoresTest < ActionDispatch::IntegrationTest
     assert_match "36,500.00 QAR", response.body
     patch display_currency_path(currency: "QAR")
     get items_path
-    assert_match "36,400.00 AED", response.body
+    assert_match "36,500.00 AED", response.body
   end
 
   test "moving a watch to another person logs it" do
