@@ -6,7 +6,9 @@ class AddInvoiceBrandingToStores < ActiveRecord::Migration[8.1]
     Store.reset_column_information
 
     # Laurence's details from Ammar's letterhead (only where still blank).
-    store = Store.find_by(name: "Laurence") or return
+    store = Store.where("name ILIKE ?", "Laurence%").order(:id).first or return
+    store.name = "Laurence Jewelry"
+    store.name_ar = "لاورنس جولري"
     store.address = "Sheraton Grand Doha Hotel Lobby" if store.address.blank?
     store.phone = "5020 0011" if store.phone.blank?
     store.cr_number = "197132"

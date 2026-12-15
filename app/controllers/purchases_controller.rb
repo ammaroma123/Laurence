@@ -33,7 +33,7 @@ class PurchasesController < ApplicationController
     end
 
     if saved
-      redirect_to(@purchase.items.one? ? @purchase.items.first : @purchase, notice: "Bought #{@purchase.items.size} item(es). #{@purchase.number} saved.")
+      redirect_to(@purchase.items.one? ? @purchase.items.first : @purchase, notice: "Bought #{@purchase.items.size} #{"item".pluralize(@purchase.items.size)}. #{@purchase.number} saved.")
     else
       @purchase.items.build if @purchase.items.empty?
       render :new, status: :unprocessable_entity

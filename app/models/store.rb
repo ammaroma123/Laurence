@@ -34,8 +34,8 @@ class Store < ApplicationRecord
 
   # The first store on a fresh install: LAURENCE with its manual's code series.
   def self.seed_laurence!
-    find_by(name: "Laurence") || transaction do
-      store = create!(name: "Laurence", uses_shelf_map: true, invoice_prefix: "INV")
+    where("name ILIKE ?", "Laurence%").order(:id).first || transaction do
+      store = create!(name: "Laurence Jewelry", name_ar: "لاورنس جولري", uses_shelf_map: true, invoice_prefix: "INV")
       store.default_branch.update!(name: "Sheraton Grand Doha")
       LAURENCE_SERIES.each_with_index do |(code, name, category, ownership, supplier), i|
         sup = supplier && Customer.find_or_create_by!(name: supplier) { |c| c.supplier_code = supplier.split.map(&:first).join.upcase }

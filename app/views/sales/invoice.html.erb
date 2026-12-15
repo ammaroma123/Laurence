@@ -15,7 +15,7 @@
   <button onclick="window.print()" class="btn-primary">Print or save as PDF</button>
 </div>
 
-<div class="inv">
+<div class="inv" id="inv">
   <div class="inv-sheet relative mx-auto mb-10 print:mb-0 bg-white shadow-sm text-sm text-ink flex flex-col overflow-hidden">
     <% if logo %>
       <img src="<%= logo %>" alt="" class="pointer-events-none select-none absolute left-1/2 top-[52%] -translate-x-1/2 -translate-y-1/2 w-[105mm] opacity-[0.045] grayscale">
@@ -128,3 +128,13 @@
     </div>
   </div>
 </div>
+<script>
+  // On a phone the A4 sheet is shrunk to fit the screen; printing keeps full size.
+  (function () {
+    var el = document.getElementById("inv"), sheet = el.firstElementChild;
+    function fit() { var w = sheet.offsetWidth; el.style.zoom = window.innerWidth < w ? window.innerWidth / w : 1; }
+    fit(); window.addEventListener("resize", fit);
+    window.addEventListener("beforeprint", function () { el.style.zoom = 1; });
+    window.addEventListener("afterprint", fit);
+  })();
+</script>
