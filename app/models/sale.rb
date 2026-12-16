@@ -1,7 +1,8 @@
 class Sale < ApplicationRecord
   include StoreScoped
   PAYMENT_METHODS = Purchase::PAYMENT_METHODS
-  STATUSES = %w[unpaid partial paid cancelled].freeze
+  # "bank" = the customer paid by card and we are waiting for the bank to send the money.
+  STATUSES = %w[unpaid partial bank paid cancelled].freeze
 
   belongs_to :customer
   belongs_to :user, optional: true
@@ -29,11 +30,13 @@ class Sale < ApplicationRecord
   def returnable_sale_items = sale_items.reject { |si| returned_item_ids.include?(si.item_id) }
   def amount_paid = payments.sum(:amount)
   def balance_due = total - amount_paid
+  def bank_fees = payments.sum(&:bank_fee)
 
   def refresh_status!
     return if cancelled?
     paid = amount_paid
-    update!(status: paid >= total ? "paid" : (paid.positive? ? "partial" : "unpaid"))
+    full = paid >= total
+    update!(status: full ? (payments.any?(&:waiting_for_bank?) ? "bank" : "paid") : (paid.positive? ? "partial" : "unpaid"))
     # Movement log: a sale line stays open until the sale is complete.
     movements.open.each { |m| m.close!(user: Current.session&.user) } if paid?
   end

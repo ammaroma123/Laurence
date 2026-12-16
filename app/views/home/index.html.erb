@@ -60,7 +60,7 @@
   <%# 2. Today at a glance. %>
   <div class="stat xl:col-span-5 !p-5"><div>Sales today</div><b class="!text-2xl lg:!text-3xl whitespace-nowrap"><%= qar @sales_today.sum(:total) %></b><div class="mt-1"><%= pluralize(@sales_today.count, "sale") %></div></div>
   <div class="stat xl:col-span-5 !p-5"><div>This month</div><b class="!text-2xl lg:!text-3xl whitespace-nowrap"><%= qar @sales_month_total %></b>
-    <div class="mt-1"><%= @unpaid_count.positive? ? link_to("#{@unpaid_count} not fully paid", sales_path(status: "partial"), class: "text-amber-700 font-medium") : "All invoices paid" %></div></div>
+    <div class="mt-1"><%= @unpaid_count.positive? ? link_to("#{@unpaid_count} not fully paid", sales_path(status: "partial"), class: "text-amber-700 font-medium") : "All invoices paid" %><% if @bank_count.positive? %> · <%= link_to "#{@bank_count} waiting for bank", sales_path(status: "bank"), class: "text-sky-700 font-medium" %><% end %></div></div>
 
   <%# 3. The other jobs, big and clear. %>
   <% [ ["Add stock", "New codes, with photos", new_purchase_path, "bg-emerald-500"],

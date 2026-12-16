@@ -75,7 +75,30 @@
     <div class="card p-4">
       <h2 class="font-semibold mb-2">Payments</h2>
       <% if @sale.payments.any? %>
-        <ul class="text-sm divide-y divide-zinc-100"><% @sale.payments.each do |p| %><li class="py-2 flex justify-between"><span><%= l p.paid_on %> · <%= p.method.humanize %></span><span class="font-medium"><%= qar p.amount %></span></li><% end %></ul>
+        <ul class="text-sm divide-y divide-zinc-100">
+          <% @sale.payments.each do |p| %>
+            <li class="py-2">
+              <div class="flex justify-between"><span><%= l p.paid_on %> · <%= p.method.humanize %></span><span class="font-medium"><%= qar p.amount %></span></div>
+              <% if p.waiting_for_bank? %>
+                <div class="mt-2 rounded-xl bg-sky-50 ring-1 ring-sky-200 p-3">
+                  <div class="font-medium text-sky-900">Waiting for the bank</div>
+                  <% if may?(:money) %>
+                    <p class="text-xs text-sky-900/80 mb-2">When the money is in the bank, type what arrived. The difference is saved as the bank's cut.</p>
+                    <%= form_with url: confirm_sale_payment_path(@sale, p), class: "grid grid-cols-2 gap-2" do %>
+                      <div><label class="label" for="received_<%= p.id %>">Received (QAR)</label><input id="received_<%= p.id %>" name="received" value="<%= p.amount.to_s("F").delete_suffix(".0") %>" class="input font-semibold" inputmode="decimal" required></div>
+                      <div><label class="label" for="received_on_<%= p.id %>">Date</label><input id="received_on_<%= p.id %>" type="date" name="received_on" value="<%= Date.current %>" class="input"></div>
+                      <button class="btn-primary col-span-2">Money arrived</button>
+                    <% end %>
+                  <% else %>
+                    <p class="text-xs text-sky-900/80">The accountant confirms it when the money is in the bank.</p>
+                  <% end %>
+                </div>
+              <% elsif p.method == "card" && p.bank_amount %>
+                <div class="text-xs text-zinc-500 mt-0.5">Bank paid <%= qar p.bank_amount %> on <%= l p.bank_received_on %><%= " · bank kept #{qar p.bank_fee}" if p.bank_fee.positive? %></div>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
       <% else %><p class="text-sm text-zinc-500">No payments yet.</p><% end %>
     </div>
     <% if @sale.balance_due.positive? && !@sale.cancelled? %>

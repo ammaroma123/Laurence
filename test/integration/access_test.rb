@@ -177,6 +177,18 @@ class AccessTest < ActionDispatch::IntegrationTest
     assert_redirected_to expenses_path(category: "Rent")
   end
 
+  test "a sales login takes a card payment but only the money side confirms the bank" do
+    login "staff", store: @store
+    post sales_path, params: { sale: { item_id: @item.id, new_customer_name: "Khalid", price: "20000", amount_paid: "20000", payment_method: "card" } }
+    sale = Sale.last
+    assert sale.bank?
+    get sale_path(sale)
+    assert_match "Waiting for the bank", response.body
+    assert_no_match "Money arrived", response.body
+    refused :post, confirm_sale_payment_path(sale, sale.payments.first), params: { received: "19000" }
+    assert sale.reload.bank?
+  end
+
   test "sales logins can't touch expense categories" do
     login "staff", store: @store
     refused :get, expense_categories_path

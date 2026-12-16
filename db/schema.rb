@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -251,6 +251,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_160000) do
     t.date "paid_on", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.date "bank_received_on"
+    t.decimal "bank_amount", precision: 12, scale: 2
+    t.bigint "fee_expense_id"
+    t.index ["fee_expense_id"], name: "index_payments_on_fee_expense_id"
     t.index ["sale_id"], name: "index_payments_on_sale_id"
   end
 
@@ -408,6 +412,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_160000) do
   add_foreign_key "movements", "stores"
   add_foreign_key "movements", "users", column: "checked_by_id"
   add_foreign_key "movements", "users", column: "taken_by_id"
+  add_foreign_key "payments", "expenses", column: "fee_expense_id", on_delete: :nullify
   add_foreign_key "payments", "sales"
   add_foreign_key "purchases", "customers", column: "supplier_id"
   add_foreign_key "purchases", "stores"

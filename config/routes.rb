@@ -33,7 +33,9 @@ Rails.application.routes.draw do
       post :cancel
       get :invoice
     end
-    resources :payments, only: :create
+    resources :payments, only: :create do
+      post :confirm, on: :member
+    end
     resources :sale_returns, only: %i[new create], path: "returns"
   end
   resources :sale_returns, only: %i[index show], path: "returns"

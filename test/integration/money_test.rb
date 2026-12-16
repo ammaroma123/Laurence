@@ -108,6 +108,57 @@ class MoneyTest < ActionDispatch::IntegrationTest
     assert_match first.number, response.body
   end
 
+  test "a card sale waits for the bank, then the bank's cut becomes an expense" do
+    post purchases_path, params: { purchase: { series: "LJ-W-SR", payment_method: "cash", purchased_on: Date.current,
+                                               items_attributes: { "0" => { brand: "Omega", model: "Speedmaster", cost_price: "15000", location: "2B" } } } }
+    item = Item.last
+    post sales_path, params: { sale: { item_id: item.id, new_customer_name: "Khalid", price: "45000", amount_paid: "45000", payment_method: "card" } }
+    sale = Sale.last
+    assert sale.bank?, "card sale should wait for the bank"
+    assert_equal 0, sale.balance_due
+    assert item.movements.where(reason: "S").first.closed_on.nil?
+    get sale_path(sale)
+    assert_match "Waiting for the bank", response.body
+    get root_path
+    assert_match "1 waiting for bank", response.body
+    get sales_path(status: "bank")
+    assert_match sale.number, response.body
+
+    payment = sale.payments.first
+    post confirm_sale_payment_path(sale, payment), params: { received: "46000" }
+    assert sale.reload.bank?
+    post confirm_sale_payment_path(sale, payment), params: { received: "44,100", received_on: Date.current.iso8601 }
+    assert_redirected_to sale_path(sale)
+    assert sale.reload.paid?
+    assert_equal 900, payment.reload.bank_fee
+    expense = Expense.last
+    assert_equal [ "Fees", "Bank card fee", 900 ], [ expense.category, expense.subcategory, expense.amount ]
+    assert_match sale.number, expense.description
+    assert ExpenseCategory.find_by!(name: "Fees").subcategories.exists?(name: "Bank card fee")
+    assert_not_nil item.movements.where(reason: "S").first.closed_on
+    follow_redirect!
+    assert_match "bank kept", response.body
+
+    # Confirming twice is not possible.
+    post confirm_sale_payment_path(sale, payment), params: { received: "44100" }
+    assert_response :not_found
+    assert_equal 1, Expense.count
+  end
+
+  test "cash is complete at once and a card paid in full by the bank makes no expense" do
+    _item, sale = stock_and_sell(price: "20000", paid: "20000")
+    assert sale.paid?
+    post purchases_path, params: { purchase: { series: "LJ-W-SR", payment_method: "cash",
+                                               items_attributes: { "0" => { brand: "Omega", model: "X", cost_price: "1", location: "2B" } } } }
+    post sales_path, params: { sale: { item_id: Item.last.id, new_customer_name: "K", price: "1000", payment_method: "cash" } }
+    sale = Sale.last
+    post sale_payments_path(sale), params: { payment: { amount: "1000", method: "card" } }
+    assert sale.reload.bank?
+    post confirm_sale_payment_path(sale, sale.payments.first), params: { received: "1000" }
+    assert sale.reload.paid?
+    assert_equal 0, Expense.count
+  end
+
   test "discount bigger than the price is refused" do
     post purchases_path, params: { purchase: { series: "LJ-W-SR", payment_method: "cash",
                                                items_attributes: { "0" => { brand: "Omega", model: "X", cost_price: "1", location: "2B" } } } }

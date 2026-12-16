@@ -49,6 +49,8 @@ class BuyAndSellTest < ActionDispatch::IntegrationTest
     assert line.open?, "sale line stays open until paid"
 
     post sale_payments_path(sale), params: { payment: { amount: "30000", method: "cash" } }
+    assert sale.reload.bank?, "the card part still waits for the bank"
+    post confirm_sale_payment_path(sale, sale.payments.find_by!(method: "card")), params: { received: "20000" }
     assert sale.reload.paid?
     assert_not line.reload.open?
 

@@ -7,6 +7,7 @@ class HomeController < ApplicationController
     @open_movements = Movement.open.count
     @today_sheet = CountSheet.find_by(counted_on: today)
     @unpaid_count = Sale.where(status: %w[unpaid partial]).count
+    @bank_count = Sale.where(status: "bank").count
     @recent_sales = Sale.includes(:customer, :items).order(created_at: :desc).limit(5)
     @recent_items = Item.includes(:supplier, :sale_items, store: :branches).with_attached_photos.order(created_at: :desc).limit(6)
   end

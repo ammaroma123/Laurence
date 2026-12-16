@@ -24,7 +24,7 @@ module Access
   RULES = {
     "home" => { "*": :view }, "sessions" => { "*": :view }, "passwords" => { "*": :view }, "display_currencies" => { "*": :view },
     "sales" => { index: :view, show: :view, invoice: :view, new: :sell, create: :sell, item_row: :sell, "*": :manage },
-    "payments" => { "*": :payments },
+    "payments" => { confirm: :money, "*": :payments },
     "items" => { index: :view, show: :view, lookup: :view, "*": :manage },
     "item_costs" => { "*": :manage },
     "customers" => { index: :view, show: :view, lookup: :view, destroy: :manage, "*": :customers },
