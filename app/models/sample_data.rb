@@ -93,12 +93,12 @@ module SampleData
 
   # Ammar's own five watches (his photos) and five test customers, 2026-12-16.
   PHOTO_WATCHES = [
-    { brand: "Hublot", model: "Classic Fusion Titanium", condition: "Very good", photo: "hublot-classic-fusion.jpg" },
-    { brand: "Audemars Piguet", model: "Royal Oak Chronograph Rose Gold", serial_number: "MW5948W", condition: "Unworn", papers: true, photo: "ap-royal-oak-chrono.jpg" },
-    { brand: "Rolex", model: "Oyster Perpetual 41 Green", reference_number: "124300", serial_number: "6011D4G9", year: "2022", condition: "Excellent",
+    { brand: "Hublot", model: "Classic Fusion Titanium", asking_price: 16500, condition: "Very good", photo: "hublot-classic-fusion.jpg" },
+    { brand: "Audemars Piguet", model: "Royal Oak Chronograph Rose Gold", asking_price: 230000, serial_number: "MW5948W", condition: "Unworn", papers: true, photo: "ap-royal-oak-chrono.jpg" },
+    { brand: "Rolex", model: "Oyster Perpetual 41 Green", asking_price: 35000, reference_number: "124300", serial_number: "6011D4G9", year: "2022", condition: "Excellent",
       box: true, papers: true, photo: "rolex-op-124300.jpg" },
-    { brand: "A. Lange & Söhne", model: "Grand Lange 1", condition: "Excellent", box: true, photo: "lange-grand-lange-1.jpg" },
-    { brand: "Rolex", model: "Yacht-Master 40 Rhodium", reference_number: "126622", condition: "Excellent", box: true, papers: true, photo: "rolex-yacht-master.jpg" }
+    { brand: "A. Lange & Söhne", model: "Grand Lange 1", asking_price: 110000, condition: "Excellent", box: true, photo: "lange-grand-lange-1.jpg" },
+    { brand: "Rolex", model: "Yacht-Master 40 Rhodium", asking_price: 49000, reference_number: "126622", condition: "Excellent", box: true, papers: true, photo: "rolex-yacht-master.jpg" }
   ].freeze
   TEST_CUSTOMERS = [ [ "Test Customer One", "33110001" ], [ "Test Customer Two", "33110002" ], [ "Test Customer Three", "33110003" ],
                      [ "Test Customer Four", "33110004" ], [ "Test Customer Five", "33110005" ] ].freeze
@@ -131,6 +131,14 @@ module SampleData
     "Added 5 watches with photos and 5 test customers to #{store.name}."
   ensure
     Current.store = was
+  end
+
+  # Rough market prices (QAR) for the photo watches, for ones added before prices were asked for.
+  def price_photo_watches!
+    ids = SampleRecord.where(record_type: "Item").pluck(:record_id)
+    PHOTO_WATCHES.sum do |w|
+      Item.all_stores.where(id: ids, brand: w[:brand], model: w[:model], asking_price: nil).update_all(asking_price: w[:asking_price])
+    end
   end
 
   def remember(record) = SampleRecord.create!(record_type: record.class.name, record_id: record.id)
