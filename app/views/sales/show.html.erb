@@ -22,7 +22,7 @@
 
   <div class="card p-8">
     <div class="flex justify-between items-start border-b border-zinc-200 pb-6 mb-4">
-      <div><div class="font-serif text-3xl"><%= @sale.store.name %></div><div class="text-xs text-zinc-500 mt-1"><%= @sale.store.address.presence || "Doha, Qatar" %></div></div>
+      <div><div class="font-serif text-3xl"><%= @sale.store.name %></div></div>
       <div class="text-right"><div class="page-title">INVOICE</div><div class="text-zinc-600"><%= @sale.number %></div>
         <div class="text-sm text-zinc-500"><%= l @sale.sold_on, format: :long %></div><div class="mt-1"><%= status_badge @sale.status %></div></div>
     </div>

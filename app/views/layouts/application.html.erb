@@ -15,7 +15,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
-    <style>:root { --accent: <%= store.accent_hex %>; }</style>
+    <style>
+      :root { --accent: <%= store.accent_hex %>; }
+      /* Printing any page: no page margin, so the browser has no room for its own web address, date and page number lines. */
+      @media print { @page { margin: 0; } body { padding: 12mm !important; } main { padding-left: 0 !important; } }
+    </style>
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
   </head>
