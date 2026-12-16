@@ -7,7 +7,7 @@ class ReportsController < ApplicationController
                  .includes(:customer, :payments, :sale_returns, sale_items: { item: :item_costs }, sale_returns: :return_items).order(:sold_on, :id)
     @rows = @sales.map { |s| row_for(s) }
     @expenses = Expense.where(spent_on: @from..@to).sum(:amount)
-    @totals = %i[subtotal discount total paid balance refunded cost profit].index_with { |k| @rows.sum { |r| r[k] } }
+    @totals = %i[subtotal discount total paid bank_fee balance refunded cost profit].index_with { |k| @rows.sum { |r| r[k] } }
     @by_method = Payment.joins(:sale).where(sales: { id: @sales.map(&:id) }).group(:method).sum(:amount)
 
     respond_to do |format|
@@ -29,7 +29,7 @@ class ReportsController < ApplicationController
     paid = sale.payments.sum(&:amount)
     { sale: sale, date: sale.sold_on, number: sale.number, customer: sale.customer.name,
       items: sale.sale_items.map { |si| si.item.code }.join(", "),
-      subtotal: sale.sale_items.sum(&:price), discount: sale.discount, total: sale.total, paid: paid,
+      subtotal: sale.sale_items.sum(&:price), discount: sale.discount, total: sale.total, paid: paid, bank_fee: sale.payments.sum(&:bank_fee),
       balance: sale.total - paid, refunded: refunded, cost: cost, profit: sale.total - refunded - cost }
   end
 
@@ -39,16 +39,16 @@ class ReportsController < ApplicationController
     package.workbook.add_worksheet(name: "Sales") do |sheet|
       bold = sheet.styles.add_style(b: true)
       money = sheet.styles.add_style(num_fmt: 4)
-      headers = [ "Date", "Invoice", "Customer", "Items", "Subtotal", "Discount", "Total", "Paid", "Balance", "Refunded" ]
+      headers = [ "Date", "Invoice", "Customer", "Items", "Subtotal", "Discount", "Total", "Paid", "Bank kept", "Balance", "Refunded" ]
       headers += [ "Cost", "Profit" ] if owner
       sheet.add_row [ "Sales #{@from} to #{@to}" ], style: bold
       sheet.add_row headers, style: bold
       @rows.each do |r|
-        values = [ r[:date], r[:number], r[:customer], r[:items], r[:subtotal], r[:discount], r[:total], r[:paid], r[:balance], r[:refunded] ]
+        values = [ r[:date], r[:number], r[:customer], r[:items], r[:subtotal], r[:discount], r[:total], r[:paid], r[:bank_fee], r[:balance], r[:refunded] ]
         values += [ r[:cost], r[:profit] ] if owner
         sheet.add_row values.map { |v| v.is_a?(BigDecimal) ? v.to_f : v }, style: [ nil, nil, nil, nil ] + [ money ] * (values.size - 4)
       end
-      totals = [ "Total", nil, nil, nil ] + %i[subtotal discount total paid balance refunded].map { |k| @totals[k].to_f }
+      totals = [ "Total", nil, nil, nil ] + %i[subtotal discount total paid bank_fee balance refunded].map { |k| @totals[k].to_f }
       totals += [ @totals[:cost].to_f, @totals[:profit].to_f ] if owner
       sheet.add_row totals, style: bold
       sheet.add_row []

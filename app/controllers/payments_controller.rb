@@ -23,4 +23,11 @@ class PaymentsController < ApplicationController
   rescue ArgumentError, Date::Error => e
     redirect_to sale, alert: e.message
   end
+
+  # A wrong amount was typed: put the card payment back to waiting so it can be entered again.
+  def reopen
+    sale = Sale.find(params[:sale_id])
+    sale.payments.find(params[:id]).reopen_bank!
+    redirect_to sale, notice: "Back to Awaiting. Type the amount the bank really paid."
+  end
 end

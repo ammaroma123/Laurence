@@ -28,7 +28,7 @@
   <table class="min-w-full">
     <thead><tr class="border-b border-zinc-200">
       <th class="table-th">Date</th><th class="table-th">Invoice</th><th class="table-th">Customer</th><th class="table-th">Items</th>
-      <th class="table-th text-right">Discount</th><th class="table-th text-right">Total</th><th class="table-th text-right">Paid</th><th class="table-th text-right">Balance</th><th class="table-th text-right">Refunded</th>
+      <th class="table-th text-right">Discount</th><th class="table-th text-right">Total</th><th class="table-th text-right">Paid</th><th class="table-th text-right">Bank kept</th><th class="table-th text-right">Balance</th><th class="table-th text-right">Refunded</th>
       <% if owner %><th class="table-th text-right">Cost</th><th class="table-th text-right">Profit</th><% end %>
     </tr></thead>
     <tbody class="divide-y divide-zinc-100 tabular-nums">
@@ -41,17 +41,18 @@
           <td class="table-td text-right"><%= qar r[:discount] %></td>
           <td class="table-td text-right font-medium"><%= qar r[:total] %></td>
           <td class="table-td text-right"><%= qar r[:paid] %></td>
+          <td class="table-td text-right text-zinc-600"><%= r[:bank_fee].positive? ? "− #{qar r[:bank_fee]}" : "–" %></td>
           <td class="table-td text-right <%= 'text-red-700' if r[:balance].positive? %>"><%= qar r[:balance] %></td>
           <td class="table-td text-right"><%= qar r[:refunded] %></td>
           <% if owner %><td class="table-td text-right"><%= qar r[:cost] %></td><td class="table-td text-right font-medium"><%= qar r[:profit] %></td><% end %>
         </tr>
       <% end %>
-      <% if @rows.empty? %><tr><td colspan="11" class="table-td text-zinc-500">No sales in these dates.</td></tr><% end %>
+      <% if @rows.empty? %><tr><td colspan="12" class="table-td text-zinc-500">No sales in these dates.</td></tr><% end %>
     </tbody>
     <% if @rows.any? %>
       <tfoot class="border-t border-zinc-300 font-semibold tabular-nums"><tr>
         <td class="table-td" colspan="4">Total</td>
-        <% %i[discount total paid balance refunded].each do |k| %><td class="table-td text-right"><%= qar @totals[k] %></td><% end %>
+        <% %i[discount total paid bank_fee balance refunded].each do |k| %><td class="table-td text-right"><%= qar @totals[k] %></td><% end %>
         <% if owner %><td class="table-td text-right"><%= qar @totals[:cost] %></td><td class="table-td text-right"><%= qar @totals[:profit] %></td><% end %>
       </tr></tfoot>
     <% end %>

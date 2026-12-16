@@ -32,4 +32,14 @@ class Payment < ApplicationRecord
       update!(bank_received_on: on, bank_amount: received, fee_expense: expense)
     end
   end
+
+  # Undo a bank confirmation (wrong amount typed); the fee expense it made goes with it.
+  def reopen_bank!
+    return unless method == "card" && bank_received_on
+    transaction do
+      expense = fee_expense
+      update!(bank_received_on: nil, bank_amount: nil, fee_expense: nil)
+      expense&.destroy!
+    end
+  end
 end

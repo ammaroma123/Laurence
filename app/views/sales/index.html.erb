@@ -17,7 +17,7 @@
         <tr class="hover:bg-zinc-50 cursor-pointer" onclick="Turbo.visit('<%= sale_path(s) %>', { frame: '_top' })">
           <td class="table-td font-medium"><%= s.number %></td><td class="table-td"><%= l s.sold_on %></td>
           <td class="table-td"><%= s.customer.name %></td><td class="table-td"><%= s.items.map(&:title).join(", ") %></td>
-          <td class="table-td text-right font-semibold"><%= qar s.total %></td><td class="table-td"><%= status_badge s.status %></td>
+          <td class="table-td text-right font-semibold"><%= qar s.total %><% if may?(:money) && (fee = s.bank_fees).positive? %><div class="text-xs font-normal text-sky-800">Received <%= qar s.total - fee %></div><% end %></td><td class="table-td"><%= status_badge s.status %></td>
         </tr>
       <% end %>
     </tbody>

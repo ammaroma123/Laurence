@@ -140,6 +140,22 @@ class MoneyTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_match "bank kept", response.body
 
+    get sale_path(sale)
+    assert_match "You received", response.body
+    assert_match "44,100", response.body
+    get sales_path
+    assert_match "Received", response.body
+    get sales_report_path
+    assert_select "th", text: "Bank kept"
+
+    # A wrong amount can be corrected: back to Awaiting, the old fee expense goes.
+    post reopen_sale_payment_path(sale, payment)
+    assert sale.reload.bank?
+    assert_equal 0, Expense.count
+    post confirm_sale_payment_path(sale, payment), params: { received: "44000" }
+    assert sale.reload.paid?
+    assert_equal 1000, Expense.last.amount
+
     # Confirming twice is not possible.
     post confirm_sale_payment_path(sale, payment), params: { received: "44100" }
     assert_response :not_found

@@ -2,7 +2,7 @@ class SalesController < ApplicationController
   include PicksCustomer
 
   def index
-    @sales = Sale.includes(:customer, :items).order(created_at: :desc)
+    @sales = Sale.includes(:customer, :items, :payments).order(created_at: :desc)
     @sales = @sales.where(status: params[:status]) if params[:status].present?
     @sales = @sales.joins(:customer).where("sales.number ILIKE :q OR customers.name ILIKE :q", q: "%#{Sale.sanitize_sql_like(params[:q])}%") if params[:q].present?
     @sales = @sales.limit(200)

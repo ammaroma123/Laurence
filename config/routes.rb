@@ -35,6 +35,7 @@ Rails.application.routes.draw do
     end
     resources :payments, only: :create do
       post :confirm, on: :member
+      post :reopen, on: :member
     end
     resources :sale_returns, only: %i[new create], path: "returns"
   end
