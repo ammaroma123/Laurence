@@ -1,6 +1,6 @@
 class Expense < ApplicationRecord
   include StoreScoped
-  CATEGORIES = [ "Rent", "Salaries", "Repairs", "Marketing", "Supplies", "Fees", "Other" ].freeze
+  CATEGORIES = [ "Rent", "Salaries", "Utilities", "Transportation", "Shipping", "Government fees", "Office supplies", "Marketing", "Fees", "Other" ].freeze
   METHODS = Purchase::PAYMENT_METHODS
 
   belongs_to :user, optional: true
