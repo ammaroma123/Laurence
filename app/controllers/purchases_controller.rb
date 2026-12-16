@@ -45,7 +45,7 @@ class PurchasesController < ApplicationController
   def purchase_params
     params.require(:purchase).permit(:purchased_on, :payment_method, :notes, :series, :receipt_number,
       items_attributes: [ :brand, :model, :reference_number, :serial_number, :year, :condition, :box, :papers,
-                          :jewelry_type, :karat, :weight_grams, :stones, :diamond_carat, :diamond_clarity, :diamond_color, :location,
+                          :jewelry_type, :karat, :weight_grams, :stones, :diamond_carat, :diamond_clarity, :diamond_color, :supplier_ref, :location,
                           :cost_price, :asking_price, :notes, { photos: [] } ])
   end
 end

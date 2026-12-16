@@ -55,6 +55,7 @@
         <div><dt>Weight</dt><dd><%= @item.weight_grams ? "#{@item.weight_grams.to_s('F')} g" : "—" %></dd></div>
         <div><dt>Diamond</dt><dd><%= @item.diamond_summary.presence || "—" %></dd></div>
         <div><dt>Other stones</dt><dd><%= @item.stones.presence || "—" %></dd></div>
+        <div><dt>Supplier's ref</dt><dd class="tabular-nums"><%= @item.reference_number.presence || "—" %></dd></div>
       <% else %>
         <div><dt>Reference</dt><dd><%= @item.reference_number || "—" %></dd></div>
         <div><dt>Serial</dt><dd><%= @item.serial_number || "—" %></dd></div>

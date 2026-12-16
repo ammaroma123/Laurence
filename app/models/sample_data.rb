@@ -74,12 +74,12 @@ module SampleData
       if category == "jewelry"
         type, karat, grams, stones, price = JEWELRY[i % JEWELRY.size]
         base.merge(jewelry_type: type, karat: karat, weight_grams: grams, stones: (stones unless stones.to_s.start_with?("Diamond")), diamond_carat: stones.to_s[/Diamond ([\d.]+)ct/, 1],
-                   diamond_color: (%w[F G H][i % 3] if stones.to_s.start_with?("Diamond")), diamond_clarity: (%w[VVS2 VS1 VS2][i % 3] if stones.to_s.start_with?("Diamond")), cost_price: price, cost_price: (price * 0.7).round(-2))
+                   diamond_color: (%w[F G H][i % 3] if stones.to_s.start_with?("Diamond")), diamond_clarity: (%w[VVS2 VS1 VS2][i % 3] if stones.to_s.start_with?("Diamond")), asking_price: price, cost_price: (price * 0.7).round(-2))
       else
         brand, model, ref, price = WATCHES[i % WATCHES.size]
         price += (i / WATCHES.size) * 1500
         base.merge(brand: brand, model: model, reference_number: ref, serial_number: format("SMP%05d", 10_000 + i * 137), year: (2018 + i % 8).to_s,
-                   condition: Item::CONDITIONS[i % 4], box: i % 3 != 0, papers: i.even?, cost_price: price, cost_price: (price * 0.82).round(-2))
+                   condition: Item::CONDITIONS[i % 4], box: i % 3 != 0, papers: i.even?, asking_price: price, cost_price: (price * 0.82).round(-2))
       end
     end
     rows.each_slice(10) do |slice|

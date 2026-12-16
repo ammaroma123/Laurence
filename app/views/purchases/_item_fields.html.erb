@@ -17,6 +17,7 @@
     <div><label class="label">Diamond carat</label><input name="<%= p %>[diamond_carat]" value="<%= item.diamond_carat %>" class="input" inputmode="decimal" placeholder="1.00"></div>
     <div><label class="label">Diamond purity</label><input name="<%= p %>[diamond_clarity]" value="<%= item.diamond_clarity %>" class="input uppercase" list="clarities" placeholder="VS1"></div>
     <div><label class="label">Diamond colour</label><input name="<%= p %>[diamond_color]" value="<%= item.diamond_color %>" class="input uppercase" list="diamond-colors" placeholder="G"></div>
+    <div><label class="label">Supplier's ref</label><input name="<%= p %>[supplier_ref]" value="<%= item.reference_number if item.jewelry? %>" class="input uppercase" placeholder="B-00048"></div>
     <div><label class="label">Other stones</label><input name="<%= p %>[stones]" value="<%= item.stones %>" class="input" placeholder="Emerald 1.20ct"></div>
   </div>
 

@@ -32,6 +32,12 @@ class Item < ApplicationRecord
   validates :weight_grams, numericality: { greater_than: 0 }, allow_nil: true
   validate :location_on_shop_map
 
+  # On the stock-in form a jewelry piece's supplier reference has its own box
+  # (the watch reference box is hidden for jewelry); both land in reference_number.
+  def supplier_ref=(value)
+    self.reference_number = value.to_s.strip.upcase if value.present?
+  end
+
   normalizes :diamond_clarity, :diamond_color, with: ->(v) { v.to_s.strip.upcase.presence }
   validates :diamond_carat, numericality: { greater_than: 0 }, allow_nil: true
   before_validation { self.cost_price = 0 if cost_price.blank? }
