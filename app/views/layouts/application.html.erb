@@ -44,7 +44,7 @@
         </div>
         <nav class="mt-5 px-3 flex flex-col gap-0.5 text-sm overflow-y-auto">
           <%= side_link "Home", root_path %>
-          <% if show_whereabouts?(store) %><%= side_link "Stores", stock_where_path %><% end %>
+          <% if show_stores_page?(store) %><%= side_link "Stores", stock_where_path %><% end %>
           <%= side_link "Stock", items_path %>
           <%= side_link "Sales", sales_path %>
           <%= side_link "Customers", customers_path %>

@@ -1,7 +1,7 @@
 <% content_for :title, "Stores" %>
 <% total_qar = @branches.sum { |b| b.to_qar((@worth[b.id] || [0, 0])[1]) } %>
 <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
-  <div><h1 class="page-title">Stores</h1><p class="text-sm text-zinc-500">Where <%= current_store.name %>'s stock is, by city and by who holds it, at selling price.</p></div>
+  <div><h1 class="page-title">Stores</h1><p class="text-sm text-zinc-500">Where <%= current_store.name %>'s stock is, by city and by who holds it, <%= show_cost? ? "at what it cost you" : "at selling price" %>.</p></div>
   <div class="text-right"><div class="text-sm text-zinc-500">All cities</div><div class="text-3xl font-semibold tabular-nums"><%= qar total_qar %></div></div>
 </div>
 <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -10,9 +10,20 @@
       <div class="flex items-baseline justify-between"><span class="text-xl font-semibold"><%= b.name %></span><span class="text-sm text-zinc-500"><%= pluralize(n, "piece") %></span></div>
       <div><div class="text-2xl font-semibold tabular-nums"><%= money value, b.currency %></div>
         <% if b.currency != "QAR" && !show_usd? %><div class="text-sm text-zinc-500">≈ <%= qar b.to_qar(value) %></div><% end %></div>
-      <% if show_cost? %><div class="text-sm text-zinc-500">Cost <%= money cost, b.currency %></div><% end %>
       <div class="text-sm text-zinc-600"><%= b.holders.select { |h| h.parent_id.nil? }.map(&:name).join(", ").presence || "No one holding stock here yet" %></div>
     <% end %>
   <% end %>
 </div>
-<% if current_user.owner? %><p class="text-sm text-zinc-500 mt-4">Add cities in <%= link_to "shop settings", edit_store_path(current_store), class: "text-brand-600" %>.</p><% end %>
+<% if current_user.owner? %>
+  <%= form_with url: branches_path, scope: :branch, class: "card p-5 mt-4" do |f| %>
+    <h2 class="font-semibold">Add a city</h2>
+    <p class="text-sm text-zinc-500 mb-3">For stock you keep outside <%= current_store.default_branch&.name %>, like Dubai or Hong Kong. Then open the city to add who holds the pieces there.</p>
+    <div class="grid sm:grid-cols-[1fr_9rem_12rem_auto] gap-3 items-end">
+      <div><%= f.label :name, "City", class: "label" %><%= f.text_field :name, class: "input", placeholder: "Dubai", required: true %></div>
+      <div><%= f.label :currency, class: "label" %><%= f.select :currency, Branch::CURRENCIES, {}, class: "input" %></div>
+      <div><%= f.label :rate_to_qar, "1 unit = ? QAR", class: "label" %><%= f.text_field :rate_to_qar, class: "input", inputmode: "decimal", placeholder: "1" %></div>
+      <%= f.submit "Add city", class: "btn-primary" %>
+    </div>
+    <p class="text-xs text-zinc-500 mt-3">Rename or remove a city in <%= link_to "shop settings", edit_store_path(current_store), class: "text-brand-600" %>.</p>
+  <% end %>
+<% end %>

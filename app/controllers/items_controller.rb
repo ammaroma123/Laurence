@@ -8,7 +8,7 @@ class ItemsController < ApplicationController
     @show_all = params[:view] == "all"
     @every_store = params[:stores] == "all" && current_user.owner?
     base = @every_store ? Item.all_stores : Item.all
-    @items = base.search(params[:q]).includes(:supplier, :sale_items, :branch, store: :branches, holder: { parent: :parent }).with_attached_photos.by_priority
+    @items = base.search(params[:q]).includes(:supplier, :sale_items, :branch, :item_costs, store: :branches, holder: { parent: :parent }).with_attached_photos.by_priority
     @items = @items.available unless @show_all || @status
     @items = @items.where(status: @status) if @status
     @items = @items.where(category: @category) if @category

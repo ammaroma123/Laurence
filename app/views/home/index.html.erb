@@ -8,9 +8,9 @@
   <%= link_to "Sales report", sales_report_path, class: "btn-light hidden sm:inline-flex" %>
 </div>
 
-<% if show_whereabouts?(current_store) %>
+<% if show_stores_page?(current_store) %>
   <% avail = Item.available %>
-  <% counts = avail.group(:branch_id).count; values = avail.group(:branch_id).sum(:asking_price) %>
+  <% counts = avail.group(:branch_id).count; values = Item.worth_by(avail, :branch_id, at_cost: show_cost?) %>
   <div class="flex items-center justify-between mb-2"><h2 class="font-semibold">Stores</h2><%= link_to "See all", stock_where_path, class: "text-sm font-medium text-brand-600" %></div>
   <div class="flex gap-3 overflow-x-auto pb-1 mb-4 -mx-3 px-3 sm:mx-0 sm:px-0">
     <% current_store.branches.each do |b| %>

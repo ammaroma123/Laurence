@@ -15,6 +15,35 @@ class StoresTest < ActionDispatch::IntegrationTest
                                                items_attributes: models.each_with_index.to_h { |(m, price), n| [ n.to_s, { brand: "Rolex", model: m, cost_price: price, asking_price: price } ] } } }
   end
 
+  test "the owner can open Stores with one city and add Dubai from there" do
+    post switch_store_path(@store)
+    get root_path
+    assert_select "a[href='#{stock_where_path}']", text: "Stores"
+    get stock_where_path
+    assert_response :success
+    assert_match "Add a city", response.body
+    assert_difference -> { @store.branches.count } => 1 do
+      post branches_path, params: { branch: { name: "Dubai", currency: "AED", rate_to_qar: "0.99" } }
+    end
+    follow_redirect!
+    assert_match "Dubai added", response.body
+  end
+
+  test "stock list searches while typing and ends with what the piece cost" do
+    add_watches(@watch_shop, where: "#{@doha.id}:", models: [ [ "GMT", "50000" ] ])
+    item = Item.last
+    item.update!(asking_price: nil)
+    item.item_costs.create!(description: "Transport", amount: 500, spent_on: Date.current)
+    get items_path
+    assert_select "th", text: "Cost"
+    assert_select "th", text: "Price", count: 0
+    assert_select "turbo-frame#stock_list td", text: /50,500/
+    assert_select "form[data-turbo-frame='stock_list'] input[name=q][oninput]"
+    assert_select "button", text: "Search", count: 0
+    get stock_where_path
+    assert_match "50,500", response.body
+  end
+
   test "stores keep their stock and invoices apart" do
     add_watches(@watch_shop, where: "#{@doha.id}:", models: [ [ "GMT", "50000" ] ])
     assert_equal "CW-0001", Item.all_stores.last.code

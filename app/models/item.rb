@@ -88,6 +88,14 @@ class Item < ApplicationRecord
   def whereabouts = [ (holder ? holder.chain : branch&.name), location ].compact_blank.join(" · ")
 
   # Purchase cost plus extra costs added later (transport, service...).
+  # Value of a set of pieces per city or holder: what they cost (with extra costs), or their selling prices.
+  def self.worth_by(scope, column, at_cost:)
+    return scope.group(column).sum(:asking_price).transform_values(&:to_d) unless at_cost
+    cost = scope.group(column).sum(:cost_price)
+    extra = ItemCost.joins(:item).where(item_id: scope.select(:id)).group("items.#{column}").sum(:amount)
+    (cost.keys | extra.keys).index_with { |k| cost[k].to_d + extra[k].to_d }
+  end
+
   def extra_costs = item_costs.sum(&:amount)
   def total_cost = cost_price.to_d + extra_costs
   def outside_home? = branch_id.present? && store && branch_id != store.default_branch&.id

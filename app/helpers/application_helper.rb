@@ -43,6 +43,9 @@ module ApplicationHelper
 
   def show_whereabouts?(store) = store.branches.size > 1 || Holder.joins(:branch).where(branches: { store_id: store.id }).exists?
 
+  # The Stores page (cities and who holds stock). The owner always has it, so a first city can be added.
+  def show_stores_page?(store) = current_user&.owner? || show_whereabouts?(store)
+
   # Row colours Ammar asked for: sold = red, in stock outside the home city = yellow.
   def item_tone(item)
     return "bg-rose-50/80 hover:bg-rose-100/70" if item.sold?

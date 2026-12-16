@@ -7,42 +7,42 @@
   </div>
 </div>
 
-<div class="flex flex-wrap gap-3 mb-4">
-  <div class="inline-flex rounded-full bg-zinc-900/5 p-1">
-    <%= link_to "Available #{@available_count}", items_path(q: params[:q], category: @category, stores: params[:stores]), class: "seg rounded-full #{'seg-on' if !@show_all && !@status}" %>
-    <%= link_to "All stock #{@all_count}", items_path(view: "all", q: params[:q], category: @category, stores: params[:stores]), class: "seg rounded-full #{'seg-on' if @show_all || @status}" %>
-  </div>
-  <% if current_user.owner? && Store.many? %>
-    <div class="inline-flex rounded-full bg-zinc-900/5 p-1">
-      <%= link_to current_store.name, items_path(q: params[:q], view: params[:view]), class: "seg rounded-full #{'seg-on' unless @every_store}" %>
-      <%= link_to "Every shop", items_path(q: params[:q], view: params[:view], stores: "all"), class: "seg rounded-full #{'seg-on' if @every_store}" %>
-    </div>
-  <% end %>
-</div>
-
-<%= form_with url: items_path, method: :get, class: "flex flex-wrap gap-2 mb-5" do %>
+<%= form_with url: items_path, method: :get, class: "flex flex-wrap gap-2 mb-4", data: { turbo_frame: "stock_list", turbo_action: "replace" } do %>
   <% if @show_all %><input type="hidden" name="view" value="all"><% end %>
   <% if @every_store %><input type="hidden" name="stores" value="all"><% end %>
-  <input type="search" name="q" value="<%= params[:q] %>" placeholder="Code, brand, reference, serial, type or location" class="input max-w-sm" autofocus>
+  <input type="search" name="q" value="<%= params[:q] %>" placeholder="Code, brand, reference, serial, type or location" class="input max-w-md" autofocus autocomplete="off"
+         oninput="clearTimeout(this._t); const f = this.form; this._t = setTimeout(() => f.requestSubmit(), 250)">
   <select name="category" class="input max-w-[11rem]" onchange="this.form.requestSubmit()"><option value="">All kinds</option>
     <% Shop::CATEGORIES.each do |k, v| %><option value="<%= k %>" <%= "selected" if @category == k %>><%= v %></option><% end %></select>
   <select name="series" class="input max-w-[11rem]" onchange="this.form.requestSubmit()"><option value="">All series</option>
     <% current_store.code_series.map(&:code).each do |s| %><option <%= "selected" if params[:series] == s %>><%= s %></option><% end %></select>
   <select name="status" class="input max-w-[10rem]" onchange="this.form.requestSubmit()"><option value="">Any status</option>
     <% Item::STATUSES.each do |s| %><option value="<%= s %>" <%= "selected" if @status == s %>><%= s.humanize %></option><% end %></select>
-  <button class="btn-light">Search</button>
 <% end %>
 
+<turbo-frame id="stock_list" data-turbo-action="replace">
+<div class="flex flex-wrap gap-3 mb-4">
+  <div class="inline-flex rounded-full bg-zinc-900/5 p-1">
+    <%= link_to "Available #{@available_count}", items_path(q: params[:q], category: @category, stores: params[:stores]), data: { turbo_frame: "_top" }, class: "seg rounded-full #{'seg-on' if !@show_all && !@status}" %>
+    <%= link_to "All stock #{@all_count}", items_path(view: "all", q: params[:q], category: @category, stores: params[:stores]), data: { turbo_frame: "_top" }, class: "seg rounded-full #{'seg-on' if @show_all || @status}" %>
+  </div>
+  <% if current_user.owner? && Store.many? %>
+    <div class="inline-flex rounded-full bg-zinc-900/5 p-1">
+      <%= link_to current_store.name, items_path(q: params[:q], view: params[:view]), data: { turbo_frame: "_top" }, class: "seg rounded-full #{'seg-on' unless @every_store}" %>
+      <%= link_to "Every shop", items_path(q: params[:q], view: params[:view], stores: "all"), data: { turbo_frame: "_top" }, class: "seg rounded-full #{'seg-on' if @every_store}" %>
+    </div>
+  <% end %>
+</div>
 <div class="flex flex-wrap gap-4 text-xs text-zinc-600 mb-2">
   <span class="inline-flex items-center gap-1.5"><span class="size-3 rounded bg-amber-100 ring-1 ring-amber-300"></span>In stock outside <%= current_store.default_branch&.name %></span>
   <span class="inline-flex items-center gap-1.5"><span class="size-3 rounded bg-rose-100 ring-1 ring-rose-300"></span>Sold</span>
 </div>
 <div class="card overflow-x-auto">
   <table class="min-w-full">
-    <thead><tr class="border-b border-zinc-200"><th class="table-th">Code</th><th class="table-th">Item</th><% if @every_store %><th class="table-th">Store</th><% end %><th class="table-th">Where</th><th class="table-th">Status</th><th class="table-th text-right">Price</th></tr></thead>
+    <thead><tr class="border-b border-zinc-200"><th class="table-th">Code</th><th class="table-th">Item</th><% if @every_store %><th class="table-th">Store</th><% end %><th class="table-th">Where</th><th class="table-th">Status</th><th class="table-th text-right"><%= show_cost? ? "Cost" : "Price" %></th></tr></thead>
     <tbody class="divide-y divide-zinc-100">
       <% @items.each do |i| %>
-        <tr class="<%= item_tone(i) %> cursor-pointer" onclick="Turbo.visit('<%= item_path(i) %>')">
+        <tr class="<%= item_tone(i) %> cursor-pointer" onclick="Turbo.visit('<%= item_path(i) %>', { frame: '_top' })">
           <td class="table-td font-semibold tabular-nums whitespace-nowrap"><%= i.code %></td>
           <td class="table-td"><div class="flex items-center gap-3"><%= item_thumb i, size: 36, klass: "hidden sm:flex" %>
             <div><div class="font-medium"><%= i.title %></div><div class="text-xs text-zinc-500"><%= [i.category_name, i.reference_number, (i.weight_grams && "#{i.weight_grams.to_s('F')} g"), (i.supplier && "from #{i.supplier.name}")].compact_blank.join(" · ") %></div>
@@ -50,10 +50,11 @@
           <% if @every_store %><td class="table-td"><%= i.store.name %></td><% end %>
           <td class="table-td tabular-nums"><%= (i.store.branches.size > 1 || i.holder) ? i.whereabouts : (i.location || "—") %></td>
           <td class="table-td"><%= status_badge i.status %></td>
-          <td class="table-td text-right tabular-nums whitespace-nowrap"><%= money i.asking_price, i.branch.currency %></td>
+          <td class="table-td text-right tabular-nums whitespace-nowrap"><%= show_cost? ? (i.total_cost.positive? ? money(i.total_cost, i.branch.currency) : "—") : money(i.asking_price, i.branch.currency) %></td>
         </tr>
       <% end %>
     </tbody>
   </table>
   <% if @items.empty? %><p class="p-6 text-center text-zinc-500 text-sm">No items found.</p><% end %>
 </div>
+</turbo-frame>

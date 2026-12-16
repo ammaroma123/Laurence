@@ -1,6 +1,6 @@
 <% content_for :title, @branch.name %>
 <% scope_items = Item.available.where(branch: @branch) %>
-<% value = scope_items.sum(:asking_price) %>
+<% value = Item.worth_by(scope_items, :branch_id, at_cost: show_cost?)[@branch.id].to_d %>
 <div class="text-sm mb-1"><%= link_to "Stores", stock_where_path, class: "text-brand-600" %></div>
 <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
   <h1 class="page-title"><%= @branch.name %></h1>
@@ -24,7 +24,7 @@
         <% @unassigned.each do |i| %>
           <%= link_to i, class: "flex items-center gap-3 py-2.5 px-3 rounded-xl hover:bg-zinc-900/[.03]" do %>
             <%= item_thumb i, size: 36 %><span class="flex-1 min-w-0 truncate"><span class="font-medium"><%= i.title %></span> <span class="text-xs text-zinc-500"><%= i.code %></span></span>
-            <span class="tabular-nums text-sm"><%= money i.asking_price, @branch.currency %></span>
+            <span class="tabular-nums text-sm"><%= money(show_cost? ? i.total_cost : i.asking_price, @branch.currency) %></span>
           <% end %>
         <% end %>
       </div>

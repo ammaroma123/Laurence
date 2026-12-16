@@ -46,7 +46,7 @@ Rails.application.routes.draw do
     post :switch, on: :member
     resources :code_series, only: :create
   end
-  resources :branches, only: :show do
+  resources :branches, only: %i[show create] do
     resources :holders, only: %i[create]
   end
   resources :holders, only: %i[show edit update]
