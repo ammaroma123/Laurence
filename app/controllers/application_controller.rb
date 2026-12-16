@@ -4,6 +4,7 @@ class ApplicationController < ActionController::Base
 
   helper_method :current_user, :current_store
   before_action :set_current_store
+  before_action :check_access
 
   private
 
@@ -17,7 +18,13 @@ class ApplicationController < ActionController::Base
     Current.store = stores.find_by(id: session[:store_id]) || stores.first
   end
 
-  def require_owner!
-    redirect_to root_path, alert: "Only the owner can do that." unless current_user&.owner?
+  # Every page and action is checked against the access table (app/models/access.rb).
+  def check_access
+    return unless current_user
+    return if current_user.may?(Access.permission_for(controller_name, action_name))
+    respond_to do |format|
+      format.html { redirect_to (controller_name == "home" ? new_session_path : root_path), alert: "Your login can't open that. Ask the main admin if you need it." }
+      format.any { head :forbidden }
+    end
   end
 end

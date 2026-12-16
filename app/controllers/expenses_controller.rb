@@ -1,6 +1,5 @@
 class ExpensesController < ApplicationController
   before_action :set_expense, only: %i[edit update destroy]
-  before_action :require_owner!, only: :destroy
 
   def index
     @from = parse_date(params[:from]) || Date.current.beginning_of_month

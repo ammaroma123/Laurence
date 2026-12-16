@@ -34,7 +34,7 @@ class ReportsController < ApplicationController
   end
 
   def xlsx
-    owner = current_user.owner?
+    owner = current_user.may?(:costs)
     package = Axlsx::Package.new
     package.workbook.add_worksheet(name: "Sales") do |sheet|
       bold = sheet.styles.add_style(b: true)

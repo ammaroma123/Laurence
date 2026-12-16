@@ -8,7 +8,6 @@ class BranchesController < ApplicationController
 
   # A new city, added straight from the Stores page.
   def create
-    return redirect_to(stock_where_path, alert: "Only the owner can add a city.") unless current_user.owner?
     branch = current_store.branches.new(branch_params)
     branch.rate_to_qar = 1 if branch.rate_to_qar.blank? || branch.currency == "QAR"
     if branch.save
@@ -31,7 +30,7 @@ class BranchesController < ApplicationController
   def worth_by(scope)
     column = scope.group_values.first
     counts = scope.count
-    value = Item.worth_by(scope.unscope(:group), column, at_cost: current_user.owner?)
+    value = Item.worth_by(scope.unscope(:group), column, at_cost: current_user.may?(:costs))
     cost = scope.sum(:cost_price)
     counts.keys.index_with { |k| [ counts[k], value[k].to_d, cost[k].to_d ] }
   end

@@ -37,7 +37,7 @@
           <% end %><% end %>
         </div>
         <% if @item.holder&.phone %><div class="text-xs text-zinc-600 mt-2"><%= @item.holder.name %>: <%= link_to @item.holder.phone, "tel:#{@item.holder.phone}", class: "text-brand-700" %></div><% end %>
-        <% if current_user.owner? %><div class="mt-2"><%= link_to "Move to another city or person", edit_item_path(@item), class: "text-xs font-medium text-brand-700" %></div><% end %>
+        <% if current_user.full_access? %><div class="mt-2"><%= link_to "Move to another city or person", edit_item_path(@item), class: "text-xs font-medium text-brand-700" %></div><% end %>
       </div>
     <% end %>
 
@@ -82,17 +82,20 @@
           <div class="font-semibold"><dt class="!text-ink">Total cost</dt><dd class="tabular-nums"><%= money @item.total_cost, cur %></dd></div>
           <% if @item.asking_price && @item.total_cost.positive? %><div><dt>Margin at asking price</dt><dd class="tabular-nums"><%= money @item.asking_price - @item.total_cost, cur %></dd></div><% end %>
         </dl>
+        <% if may?(:manage) %>
         <%= form_with model: [@item, ItemCost.new], url: item_item_costs_path(@item), class: "grid grid-cols-[1fr_7rem] gap-2 mt-3" do |f| %>
           <%= f.text_field :description, class: "input", placeholder: "Transport, service…", list: "cost-kinds", required: true %>
           <%= f.text_field :amount, class: "input", placeholder: "Amount", inputmode: "decimal", required: true %>
           <%= f.date_field :spent_on, value: Date.current, class: "input" %>
           <%= f.submit "Add cost", class: "btn-light" %>
         <% end %>
+        <% end %>
         <datalist id="cost-kinds"><% ItemCost::SUGGESTIONS.each do |s| %><option value="<%= s %>"><% end %></datalist>
       </div>
     <% end %>
     <% if @item.notes.present? %><div class="text-sm text-zinc-600"><%= simple_format @item.notes %></div><% end %>
 
+    <% if may?(:manage) %>
     <div class="space-y-3">
       <% if @item.in_stock? || @item.reserved? %>
         <details class="card p-4">
@@ -124,6 +127,7 @@
       <% end %>
       <%= link_to "Edit details and photos", edit_item_path(@item), class: "btn-light w-full" %>
     </div>
+    <% end %>
   </div>
 </div>
 

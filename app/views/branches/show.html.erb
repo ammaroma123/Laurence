@@ -31,7 +31,7 @@
     <% end %>
   </section>
 
-  <% if current_user.owner? %>
+  <% if current_user.full_access? %>
     <section class="card p-5 h-fit">
       <h2 class="font-semibold mb-3">Add a person</h2>
       <%= form_with model: Holder.new, url: branch_holders_path(@branch), class: "space-y-3" do |f| %>

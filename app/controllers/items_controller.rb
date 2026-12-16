@@ -6,7 +6,7 @@ class ItemsController < ApplicationController
     @status = params[:status].presence_in(Item::STATUSES)
     @category = params[:category].presence_in(Shop::CATEGORIES.keys)
     @show_all = params[:view] == "all"
-    @every_store = params[:stores] == "all" && current_user.owner?
+    @every_store = params[:stores] == "all" && current_user.full_access?
     base = @every_store ? Item.all_stores : Item.all
     @items = base.search(params[:q]).includes(:supplier, :sale_items, :branch, :item_costs, store: :branches, holder: { parent: :parent }).with_attached_photos.by_priority
     @items = @items.available unless @show_all || @status
@@ -22,7 +22,7 @@ class ItemsController < ApplicationController
   def lookup
     items = Item.search(params[:q]).available.includes(:supplier, :branch, holder: :parent).with_attached_photos.by_priority.limit(12).to_a
     # The owner also sees matches in their other shops, marked with the shop name.
-    if current_user.owner? && params[:q].present?
+    if current_user.full_access? && params[:q].present?
       items += Item.all_stores.where.not(store_id: current_store.id).search(params[:q]).available
                    .includes(:store, :branch, holder: :parent).with_attached_photos.by_priority.limit(8)
     end
@@ -43,7 +43,7 @@ class ItemsController < ApplicationController
     @item.photos.attach(params[:item][:new_photos]) if params.dig(:item, :new_photos).present?
     (params.dig(:item, :remove_photo_ids) || []).each { |id| @item.photos.find_by(id: id)&.purge_later }
     @item.assign_attributes(item_params)
-    @item.assign_attributes(picked_whereabouts(params.dig(:item, :whereabouts))) if current_user.owner? && params.dig(:item, :whereabouts)
+    @item.assign_attributes(picked_whereabouts(params.dig(:item, :whereabouts))) if current_user.full_access? && params.dig(:item, :whereabouts)
     moved = @item.branch_id_changed? || @item.holder_id_changed?
     saved = Item.transaction do
       @item.save && (!moved || @item.movements.create!(reason: "M", taken_by: current_user, taken_on: Date.current, closed_on: Date.current,
@@ -107,7 +107,7 @@ class ItemsController < ApplicationController
     @item = Item.find_by(id: params[:id])
     return if @item
     other = Item.all_stores.find(params[:id])
-    raise ActiveRecord::RecordNotFound unless current_user.owner?
+    raise ActiveRecord::RecordNotFound unless current_user.full_access?
     session[:store_id] = Current.store = other.store
     flash.now[:notice] = "Switched to #{other.store.name}."
     @item = other
@@ -119,7 +119,7 @@ class ItemsController < ApplicationController
     permitted = params.require(:item).permit(:brand, :model, :reference_number, :serial_number, :year, :condition,
                                              :box, :papers, :jewelry_type, :karat, :weight_grams, :stones, :diamond_carat, :diamond_clarity, :diamond_color, :receipt_number,
                                              :cost_price, :asking_price, :status, :notes)
-    permitted.delete(:cost_price) unless current_user.owner?
+    permitted.delete(:cost_price) unless current_user.full_access?
     permitted.delete(:status) unless Item::AVAILABLE.include?(@item.status) && Item::AVAILABLE.include?(permitted[:status])
     permitted
   end

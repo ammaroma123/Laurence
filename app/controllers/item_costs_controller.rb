@@ -1,7 +1,5 @@
 # Extra costs on a piece (owner only: cost is confidential).
 class ItemCostsController < ApplicationController
-  before_action :require_owner!
-
   def create
     item = Item.find(params[:item_id])
     cost = item.item_costs.new(params.require(:item_cost).permit(:description, :amount, :spent_on).merge(user: current_user))

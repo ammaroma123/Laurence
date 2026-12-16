@@ -1,10 +1,34 @@
 <%= render "shared/errors", record: user %>
-<%= form_with model: user, class: "card p-4 space-y-4" do |f| %>
-  <div><%= f.label :name, class: "label" %><%= f.text_field :name, class: "input" %></div>
-  <div><%= f.label :email_address, "Email", class: "label" %><%= f.email_field :email_address, class: "input", required: true %></div>
-  <div><%= f.label :password, user.persisted? ? "New password (leave empty to keep)" : "Password", class: "label" %><%= f.password_field :password, class: "input" %></div>
-  <div><%= f.label :role, class: "label" %><%= f.select :role, [ [ "Owner (everything)", "owner" ], [ "Staff", "staff" ] ], {}, class: "input" %></div>
-  <div><%= f.label :store_id, "Shop (for staff)", class: "label" %><%= f.select :store_id, Store.ordered.map { |s| [ s.name, s.id ] }, { selected: user.store_id || current_store&.id }, class: "input" %>
-    <p class="text-xs text-zinc-500 mt-1">Staff only see this shop. The owner sees all shops.</p></div>
-  <%= f.submit "Save", class: "btn-primary w-full" %>
+<% own = user == current_user %>
+<%= form_with model: user, class: "card p-5 space-y-4" do |f| %>
+  <div><%= f.label :name, "Person's name", class: "label" %><%= f.text_field :name, class: "input", placeholder: "Mohamed", required: true %></div>
+  <div><%= f.label :email_address, "Login", class: "label" %><%= f.text_field :email_address, class: "input", required: true, autocapitalize: "none", autocorrect: "off", placeholder: "mohamed or mohamed@gmail.com" %>
+    <p class="text-xs text-zinc-500 mt-1">What they type to sign in. An email or a simple name without spaces.</p></div>
+  <div>
+    <%= f.label :password, user.persisted? ? "New password (leave empty to keep the one they have)" : "Password", class: "label" %>
+    <div class="flex gap-2">
+      <%= f.text_field :password, value: nil, class: "input tabular-nums", autocomplete: "off", minlength: 6, required: !user.persisted?, id: "login_password" %>
+      <button type="button" class="btn-light shrink-0" onclick="const a='abcdefghjkmnpqrstuvwxyz23456789', r=crypto.getRandomValues(new Uint32Array(10)); document.getElementById('login_password').value=[...r].map(n=>a[n%a.length]).join('')">Make one</button>
+    </div>
+    <p class="text-xs text-zinc-500 mt-1">At least 6 characters. Write it down or send it to them now. It can't be shown again later, only replaced.</p>
+  </div>
+  <% unless own %>
+    <fieldset>
+      <legend class="label">What kind of login</legend>
+      <div class="space-y-2">
+        <% Access::ROLE_NAMES.each do |role, title| %>
+          <label class="flex items-start gap-3 rounded-xl ring-1 ring-zinc-200 bg-white px-4 py-3 cursor-pointer has-[:checked]:ring-2 has-[:checked]:ring-brand-500">
+            <%= f.radio_button :role, role, class: "mt-1 size-4" %>
+            <span><span class="block font-medium"><%= title %></span><span class="block text-sm text-zinc-500"><%= Access::ROLE_NOTES[role] %></span></span>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+    <div><%= f.label :store_id, "Shop", class: "label" %><%= f.select :store_id, Store.ordered.map { |s| [ s.name, s.id ] }, { include_blank: "Every shop (accountant only)" }, class: "input" %>
+      <p class="text-xs text-zinc-500 mt-1">A shop employee sees only this shop. An accountant can have one shop or every shop. Main admin and owner always see every shop.</p></div>
+    <% if user.persisted? %>
+      <label class="flex items-center gap-3"><%= f.check_box :active, class: "size-5" %><span><span class="font-medium">This login works</span><span class="block text-sm text-zinc-500">Untick when someone leaves. They are signed out at once and can't sign in again. Their past sales stay.</span></span></label>
+    <% end %>
+  <% end %>
+  <%= f.submit user.persisted? ? "Save" : "Create login", class: "btn-primary w-full !py-3" %>
 <% end %>

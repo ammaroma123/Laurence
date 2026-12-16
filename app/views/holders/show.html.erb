@@ -10,7 +10,7 @@
     <% if cur != "QAR" && !show_usd? %><div class="text-sm text-zinc-500">≈ <%= qar @holder.branch.to_qar(value) %></div><% end %>
     <% if show_cost? %><div class="text-sm text-zinc-500">Cost <%= money @items.sum { |i| i.cost_price.to_d }, cur %></div><% end %></div>
 </div>
-<% if current_user.owner? %><div class="mb-4"><%= link_to "Edit", edit_holder_path(@holder), class: "btn-light" %></div><% end %>
+<% if current_user.full_access? %><div class="mb-4"><%= link_to "Edit", edit_holder_path(@holder), class: "btn-light" %></div><% end %>
 <div class="card overflow-x-auto">
   <table class="min-w-full">
     <thead><tr class="border-b border-zinc-200"><th class="table-th">Code</th><th class="table-th">Item</th><th class="table-th">From</th><th class="table-th">Held by</th><th class="table-th">Status</th><th class="table-th text-right">Price</th></tr></thead>

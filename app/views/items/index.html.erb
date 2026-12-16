@@ -26,7 +26,7 @@
     <%= link_to "Available #{@available_count}", items_path(q: params[:q], category: @category, stores: params[:stores]), data: { turbo_frame: "_top" }, class: "seg rounded-full #{'seg-on' if !@show_all && !@status}" %>
     <%= link_to "All stock #{@all_count}", items_path(view: "all", q: params[:q], category: @category, stores: params[:stores]), data: { turbo_frame: "_top" }, class: "seg rounded-full #{'seg-on' if @show_all || @status}" %>
   </div>
-  <% if current_user.owner? && Store.many? %>
+  <% if current_user.full_access? && Store.many? %>
     <div class="inline-flex rounded-full bg-zinc-900/5 p-1">
       <%= link_to current_store.name, items_path(q: params[:q], view: params[:view]), data: { turbo_frame: "_top" }, class: "seg rounded-full #{'seg-on' unless @every_store}" %>
       <%= link_to "Every shop", items_path(q: params[:q], view: params[:view], stores: "all"), data: { turbo_frame: "_top" }, class: "seg rounded-full #{'seg-on' if @every_store}" %>

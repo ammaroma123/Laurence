@@ -1,15 +1,15 @@
+# Logins: the main admin makes one for each person, picks what kind it is and
+# which shop it belongs to, and sets or changes its password.
 class UsersController < ApplicationController
-  before_action :require_owner!
   before_action :set_user, only: %i[edit update]
 
-  def index = @users = User.order(:created_at)
-  def new = @user = User.new
+  def index = @users = User.includes(:store).order(:created_at).group_by(&:role)
+  def new = @user = User.new(role: params[:role].presence_in(User.roles.keys) || "staff", store: current_store)
 
   def create
     @user = User.new(user_params)
-    @user.role = chosen_role || "staff"
     if @user.save
-      redirect_to users_path, notice: "User added."
+      redirect_to users_path, notice: "Login for #{@user.display_name} is ready. Give them the login name and the password you just set."
     else
       render :new, status: :unprocessable_entity
     end
@@ -20,9 +20,11 @@ class UsersController < ApplicationController
   def update
     attrs = user_params
     attrs = attrs.except(:password) if attrs[:password].blank?
-    @user.role = chosen_role if chosen_role
+    # You can't lock yourself out or take away your own admin rights.
+    attrs = attrs.except(:role, :active, :store_id) if @user == current_user
     if @user.update(attrs)
-      redirect_to users_path, notice: "User updated."
+      @user.sessions.destroy_all if !@user.active? || (attrs[:password].present? && @user != current_user)
+      redirect_to users_path, notice: attrs[:password].present? ? "Saved. #{@user.display_name} has a new password." : "Saved."
     else
       render :edit, status: :unprocessable_entity
     end
@@ -31,6 +33,5 @@ class UsersController < ApplicationController
   private
 
   def set_user = @user = User.find(params[:id])
-  def user_params = params.require(:user).permit(:name, :email_address, :password, :store_id)
-  def chosen_role = params.dig(:user, :role).presence_in(User.roles.keys)
+  def user_params = params.require(:user).permit(:name, :email_address, :password, :role, :store_id, :active)
 end

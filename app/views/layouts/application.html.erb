@@ -48,25 +48,25 @@
           <%= side_link "Stock", items_path %>
           <%= side_link "Sales", sales_path %>
           <%= side_link "Customers", customers_path %>
-          <div class="mt-4 mb-1 px-3 text-xs font-medium side-muted">Shop floor</div>
+          <% if may?(:floor) || may?(:money) %><div class="mt-4 mb-1 px-3 text-xs font-medium side-muted">Shop floor</div><% end %>
           <% if store.uses_shelf_map %><%= side_link "Daily count", count_sheets_path %><% end %>
           <%= side_link "Movement log", movements_path %>
           <% if store.uses_shelf_map %><%= side_link "Tray cards", tray_cards_path %><% end %>
           <%= side_link "Supplier cards", suppliers_path %>
           <%= side_link "Stock in", purchases_path %>
-          <div class="mt-4 mb-1 px-3 text-xs font-medium side-muted">Money</div>
+          <% if may?(:money) %><div class="mt-4 mb-1 px-3 text-xs font-medium side-muted">Money</div><% end %>
           <%= side_link "Sales report", sales_report_path %>
           <%= side_link "Returns", sale_returns_path %>
           <%= side_link "Expenses", expenses_path %>
-          <% if current_user.owner? %>
-            <div class="mt-4 mb-1 px-3 text-xs font-medium side-muted">Owner</div>
-            <%= side_link "Users", users_path %>
+          <% if current_user.full_access? %>
+            <div class="mt-4 mb-1 px-3 text-xs font-medium side-muted">Settings</div>
+            <%= side_link "Logins", users_path %>
             <%= side_link "Shops", stores_path %>
             <%= side_link "Shop settings", edit_store_path(store) %>
           <% end %>
         </nav>
         <div class="mt-auto px-5 py-4 text-sm flex items-center justify-between">
-          <span class="truncate side-strong"><%= current_user.display_name %></span>
+          <span class="truncate"><span class="block truncate side-strong"><%= current_user.display_name %></span><span class="block text-xs side-muted"><%= current_user.role_name %></span></span>
           <%= button_to "Log out", session_path, method: :delete, class: "side-muted hover:opacity-80" %>
         </div>
       </aside>
@@ -83,8 +83,8 @@
                   ["Supplier cards", suppliers_path], ["Stock in", purchases_path], ["Sales report", sales_report_path], ["Returns", sale_returns_path], ["Expenses", expenses_path]].compact.each do |label, path| %>
                 <%= link_to label, path, class: "block px-4 py-2.5 hover:bg-zinc-50" %>
               <% end %>
-              <% if current_user.owner? %>
-                <%= link_to "Users", users_path, class: "block px-4 py-2.5 hover:bg-zinc-50" %>
+              <% if current_user.full_access? %>
+                <%= link_to "Logins", users_path, class: "block px-4 py-2.5 hover:bg-zinc-50" %>
                 <%= link_to "Shops", stores_path, class: "block px-4 py-2.5 hover:bg-zinc-50" %>
                 <%= link_to "Shop settings", edit_store_path(store), class: "block px-4 py-2.5 hover:bg-zinc-50" %>
               <% end %>

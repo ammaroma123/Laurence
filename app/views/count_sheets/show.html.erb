@@ -9,7 +9,7 @@
   <div class="flex gap-2 no-print">
     <button onclick="window.print()" class="btn-light">Print</button>
     <% unless @sheet.closed? %><%= button_to "Close the day", close_count_sheet_path(@sheet), class: "btn-primary" %><% end %>
-    <% if @sheet.closed? && !@sheet.owner_checked_at && current_user.owner? %><%= button_to "Owner check", owner_check_count_sheet_path(@sheet), class: "btn-primary" %><% end %>
+    <% if @sheet.closed? && !@sheet.owner_checked_at && current_user.full_access? %><%= button_to "Owner check", owner_check_count_sheet_path(@sheet), class: "btn-primary" %><% end %>
   </div>
 </div>
 

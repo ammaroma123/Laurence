@@ -44,7 +44,7 @@ module ApplicationHelper
   def show_whereabouts?(store) = store.branches.size > 1 || Holder.joins(:branch).where(branches: { store_id: store.id }).exists?
 
   # The Stores page (cities and who holds stock). The owner always has it, so a first city can be added.
-  def show_stores_page?(store) = current_user&.owner? || show_whereabouts?(store)
+  def show_stores_page?(store) = current_user&.may?(:stores)
 
   # Row colours Ammar asked for: sold = red, in stock outside the home city = yellow.
   def item_tone(item)
@@ -70,7 +70,32 @@ module ApplicationHelper
   end
 
   # Cost is confidential (manual): only the owner sees it.
-  def show_cost? = current_user&.owner?
+  # Links and buttons to something this login can't use are simply not drawn.
+  def link_to(name = nil, options = nil, html_options = nil, &block)
+    target = block ? name : options
+    method = ((block ? options : html_options) || {}).then { |h| h.is_a?(Hash) ? (h.dig(:data, :turbo_method) || h[:method]) : nil } || :get
+    may_reach?(target, method) ? super : "".html_safe
+  end
+
+  def button_to(name = nil, options = nil, html_options = nil, &block)
+    target = block ? name : options
+    method = ((block ? options : html_options) || {}).then { |h| h.is_a?(Hash) ? h[:method] : nil } || :post
+    may_reach?(target, method) ? super : "".html_safe
+  end
+
+  def may_reach?(target, method = :get)
+    return true unless current_user && target
+    path = target.is_a?(String) ? target : url_for(target)
+    return true unless path.start_with?("/")
+    route = Rails.application.routes.recognize_path(path.split("?").first, method: method.to_s.upcase)
+    current_user.may?(Access.permission_for(route[:controller], route[:action]))
+  rescue ActionController::RoutingError, ArgumentError, NoMethodError
+    true
+  end
+
+  def may?(permission) = current_user&.may?(permission)
+
+  def show_cost? = current_user&.may?(:costs)
 
   # Shelf-map stores pick from the map; others get the places already in use.
   def location_options

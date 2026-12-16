@@ -14,7 +14,7 @@
     <% end %>
   <% end %>
 </div>
-<% if current_user.owner? %>
+<% if current_user.full_access? %>
   <%= form_with url: branches_path, scope: :branch, class: "card p-5 mt-4" do |f| %>
     <h2 class="font-semibold">Add a city</h2>
     <p class="text-sm text-zinc-500 mb-3">For stock you keep outside <%= current_store.default_branch&.name %>, like Dubai or Hong Kong. Then open the city to add who holds the pieces there.</p>

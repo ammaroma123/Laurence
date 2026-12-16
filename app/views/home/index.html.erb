@@ -24,6 +24,7 @@
 
 <div class="grid grid-cols-2 xl:grid-cols-12 gap-3 lg:gap-4">
   <%# 1. The main job: sell. Type a code or a name, pick it, done. %>
+  <% if may?(:sell) %>
   <div class="col-span-2 xl:col-span-7 xl:row-span-2 rounded-3xl p-6 lg:p-8 text-white bg-gradient-to-br from-brand-500 via-brand-600 to-violet-600 shadow-lg shadow-brand-500/25 flex flex-col justify-between gap-6 relative z-10"
        data-controller="item-picker" data-item-picker-url-value="<%= lookup_items_path %>" data-item-picker-sell-url-value="<%= new_sale_path %>">
     <input type="hidden" data-item-picker-target="id">
@@ -41,6 +42,20 @@
       <div hidden data-item-picker-target="results" class="absolute left-0 right-0 mt-2 max-h-80 overflow-auto rounded-2xl bg-white text-ink shadow-xl ring-1 ring-zinc-200 divide-y divide-zinc-100"></div>
     </form>
   </div>
+  <% else %>
+  <div class="col-span-2 xl:col-span-7 xl:row-span-2 rounded-3xl p-6 lg:p-8 text-white bg-gradient-to-br from-brand-500 via-brand-600 to-violet-600 shadow-lg shadow-brand-500/25 flex flex-col justify-between gap-6 min-h-56">
+    <div>
+      <div class="text-sm font-medium text-white/70">Find</div>
+      <div class="text-3xl lg:text-4xl font-semibold tracking-tight mt-1">Type the item code</div>
+      <div class="text-white/70 mt-1">or the brand, model, reference or serial</div>
+    </div>
+    <%= form_with url: items_path, method: :get, class: "flex gap-2" do %>
+      <input type="hidden" name="view" value="all">
+      <input type="search" name="q" autocomplete="off" placeholder="<%= current_store.code_series.first&.code.to_s %>-0001" class="flex-1 min-w-0 rounded-2xl border-0 bg-white/95 text-ink text-lg px-5 py-4 placeholder:text-zinc-400">
+      <button class="rounded-2xl bg-ink text-white font-semibold px-6 text-lg hover:bg-black">Find</button>
+    <% end %>
+  </div>
+  <% end %>
 
   <%# 2. Today at a glance. %>
   <div class="stat xl:col-span-5 !p-5"><div>Sales today</div><b class="!text-2xl lg:!text-3xl whitespace-nowrap"><%= qar @sales_today.sum(:total) %></b><div class="mt-1"><%= pluralize(@sales_today.count, "sale") %></div></div>

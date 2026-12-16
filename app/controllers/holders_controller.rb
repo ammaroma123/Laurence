@@ -1,5 +1,4 @@
 class HoldersController < ApplicationController
-  before_action :require_owner!, except: :show
   before_action :set_holder, only: %i[show edit update]
 
   def show

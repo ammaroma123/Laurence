@@ -1,7 +1,6 @@
 # The owner's list of stores: add a store, switch between them, and edit each
 # store's details, branches and code series.
 class StoresController < ApplicationController
-  before_action :require_owner!, except: :switch
   before_action :set_store, only: %i[edit update]
 
   def index

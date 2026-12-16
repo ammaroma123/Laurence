@@ -1,6 +1,4 @@
 class CodeSeriesController < ApplicationController
-  before_action :require_owner!
-
   def create
     store = Store.find(params[:store_id])
     series = store.code_series.new(params.require(:code_series).permit(:code, :name, :category, :ownership, :supplier_id))
