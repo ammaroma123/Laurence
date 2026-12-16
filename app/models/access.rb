@@ -30,7 +30,7 @@ module Access
     "customers" => { index: :view, show: :view, lookup: :view, destroy: :manage, "*": :customers },
     "count_sheets" => { owner_check: :manage, "*": :floor }, "movements" => { "*": :floor }, "tray_cards" => { "*": :floor },
     "purchases" => { index: :money, show: :money, "*": :manage },
-    "suppliers" => { "*": :money }, "expenses" => { destroy: :manage, "*": :money }, "reports" => { "*": :money },
+    "suppliers" => { "*": :money }, "expenses" => { destroy: :manage, "*": :money }, "expense_categories" => { "*": :money }, "reports" => { "*": :money },
     "sale_returns" => { index: :money, show: :money, "*": :manage },
     "branches" => { index: :stores, show: :stores, create: :admin, "*": :manage },
     "holders" => { show: :stores, "*": :manage },

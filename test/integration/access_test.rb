@@ -116,7 +116,7 @@ class AccessTest < ActionDispatch::IntegrationTest
       get path
       assert_response :success, path
     end
-    post expenses_path, params: { expense: { description: "Rent", amount: "100", spent_on: Date.current, category: Expense::CATEGORIES.first } }
+    post expenses_path, params: { expense: { description: "Rent", amount: "100", spent_on: Date.current, category: "Rent" } }
     assert_response :redirect
     assert_not_equal root_url, response.location
 
@@ -127,6 +127,44 @@ class AccessTest < ActionDispatch::IntegrationTest
     refused :get, new_customer_path
     refused :get, users_path
     assert @item.reload.in_stock?
+  end
+
+  test "the accountant adds expense categories and sub-categories and uses them" do
+    login "accountant"
+    post expense_categories_path, params: { expense_category: { name: " Rent " } }
+    rent = ExpenseCategory.find_by!(name: "Rent")
+    %w[House\ rent Villa\ rent Shop\ rent].each { |n| post expense_categories_path, params: { expense_category: { name: n, parent_id: rent.id } } }
+    assert_equal [ "House rent", "Villa rent", "Shop rent" ], rent.subcategories.map(&:name)
+    assert_no_difference -> { ExpenseCategory.count } do
+      post expense_categories_path, params: { expense_category: { name: "shop RENT", parent_id: rent.id } }
+    end
+    get expense_categories_path
+    assert_response :success
+    assert_match "Villa rent", response.body
+
+    get new_expense_path
+    assert_select "select[name='expense[category]'] option", text: "Rent"
+    post expenses_path, params: { expense: { amount: "9000", spent_on: Date.current, category: "Rent", subcategory: "Shop rent", paid_by: "cash" } }
+    post expenses_path, params: { expense: { amount: "4000", spent_on: Date.current, category: "Rent", subcategory: "Villa rent", paid_by: "cash" } }
+    assert_equal "Rent · Shop rent", Expense.order(:id).first.category_label
+    get expenses_path(category: "Rent")
+    assert_select "select[name=subcategory] option", text: "Villa rent"
+    assert_match "13,000", response.body
+    get expenses_path(category: "Rent", subcategory: "Shop rent")
+    assert_match "9,000", response.body
+    assert_no_match "13,000", response.body
+
+    # Removing a sub-category from the list leaves saved expenses alone.
+    delete expense_category_path(rent.subcategories.find_by!(name: "Shop rent"))
+    assert_equal "Shop rent", Expense.order(:id).first.subcategory
+    get edit_expense_path(Expense.order(:id).first)
+    assert_select "select[name='expense[subcategory]'] option[selected]", text: "Shop rent"
+  end
+
+  test "sales logins can't touch expense categories" do
+    login "staff", store: @store
+    refused :get, expense_categories_path
+    refused :post, expense_categories_path, params: { expense_category: { name: "X" } }
   end
 
   test "an accountant tied to one shop stays in it" do

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -108,6 +108,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_150000) do
     t.index ["supplier_code"], name: "index_customers_on_supplier_code", unique: true, where: "(supplier_code IS NOT NULL)"
   end
 
+  create_table "expense_categories", force: :cascade do |t|
+    t.string "name", null: false
+    t.bigint "parent_id"
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["parent_id"], name: "index_expense_categories_on_parent_id"
+  end
+
   create_table "expenses", force: :cascade do |t|
     t.date "spent_on", null: false
     t.string "category", null: false
@@ -118,6 +127,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_150000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "store_id", null: false
+    t.string "subcategory"
     t.index ["spent_on"], name: "index_expenses_on_spent_on"
     t.index ["store_id"], name: "index_expenses_on_store_id"
     t.index ["user_id"], name: "index_expenses_on_user_id"
@@ -378,6 +388,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_150000) do
   add_foreign_key "count_sheets", "stores"
   add_foreign_key "count_sheets", "users", column: "closed_by_id"
   add_foreign_key "count_sheets", "users", column: "owner_checked_by_id"
+  add_foreign_key "expense_categories", "expense_categories", column: "parent_id"
   add_foreign_key "expenses", "stores"
   add_foreign_key "expenses", "users"
   add_foreign_key "holders", "branches"

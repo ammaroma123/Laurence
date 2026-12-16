@@ -3,8 +3,12 @@
   <div class="grid sm:grid-cols-2 gap-3">
     <div><%= f.label :amount, "Amount (QAR)", class: "label" %><%= f.text_field :amount, class: "input !text-lg font-semibold", inputmode: "decimal", autofocus: true %></div>
     <div><%= f.label :spent_on, "Date", class: "label" %><%= f.date_field :spent_on, class: "input" %></div>
-    <div><%= f.label :category, class: "label" %><%= f.select :category, (Expense::CATEGORIES | [ f.object.category ].compact_blank), { include_blank: "Choose" }, class: "input" %></div>
+    <% tree = ExpenseCategory.tree; tree[expense.category] ||= [] if expense.category.present? %>
+    <% tree[expense.category] |= [ expense.subcategory ] if expense.subcategory.present? %>
+    <div><%= f.label :category, class: "label" %><%= f.select :category, tree.keys, { include_blank: "Choose" }, class: "input", required: true, data: { subs: tree.to_json }, onchange: "expenseSubs(this)" %></div>
+    <div><%= f.label :subcategory, "Sub-category", class: "label" %><%= f.select :subcategory, tree[expense.category] || [], { include_blank: "None" }, class: "input" %></div>
     <div><%= f.label :paid_by, "Paid by", class: "label" %><%= f.select :paid_by, payment_options, {}, class: "input" %></div>
+    <div class="flex items-end"><%= link_to "Add or remove categories", expense_categories_path, class: "text-sm font-medium text-brand-600 pb-3" %></div>
   </div>
   <div><%= f.label :description, class: "label" %><%= f.text_field :description, class: "input", placeholder: "What was it for?" %></div>
   <div class="flex gap-3">
@@ -12,3 +16,12 @@
     <%= link_to "Cancel", expenses_path, class: "btn-light" %>
   </div>
 <% end %>
+<script>
+  // The sub-category list follows the chosen category.
+  function expenseSubs(select) {
+    const subs = JSON.parse(select.dataset.subs)[select.value] || []
+    const target = select.form.querySelector("[name$='[subcategory]'], [name='subcategory']")
+    const blank = target.options[0].outerHTML
+    target.innerHTML = blank + subs.map((s) => `<option>${s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]))}</option>`).join("")
+  }
+</script>

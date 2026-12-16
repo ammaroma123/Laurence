@@ -37,6 +37,7 @@ Rails.application.routes.draw do
     resources :sale_returns, only: %i[new create], path: "returns"
   end
   resources :sale_returns, only: %i[index show], path: "returns"
+  resources :expense_categories, only: %i[index create destroy], path: "expenses/categories"
   resources :expenses, except: :show
   get "reports/sales", to: "reports#sales", as: :sales_report
   resources :users, only: %i[index new create edit update]

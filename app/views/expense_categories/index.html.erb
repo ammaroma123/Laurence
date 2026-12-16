@@ -1,0 +1,33 @@
+<% content_for :title, "Expense categories" %>
+<div class="text-sm mb-1"><%= link_to "Expenses", expenses_path, class: "text-brand-600" %></div>
+<div class="mb-5"><h1 class="page-title">Expense categories</h1><p class="text-sm text-zinc-500">Each category can have sub-categories, like Rent with House rent, Villa rent and Shop rent.</p></div>
+
+<%= form_with model: ExpenseCategory.new, class: "card p-4 mb-4 flex flex-wrap gap-2 items-end" do |f| %>
+  <div class="flex-1 min-w-52"><%= f.label :name, "New category", class: "label" %><%= f.text_field :name, class: "input", placeholder: "Insurance", required: true, maxlength: 60 %></div>
+  <%= f.submit "Add category", class: "btn-primary" %>
+<% end %>
+
+<div class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
+  <% @categories.each do |c| %>
+    <section class="card p-4 flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="font-semibold text-lg"><%= c.name %></h2>
+        <%= button_to "Remove", expense_category_path(c), method: :delete, class: "text-xs text-rose-700 font-medium", form: { data: { turbo_confirm: "Remove #{c.name} and its sub-categories from the list? Saved expenses keep it." } } %>
+      </div>
+      <div class="divide-y divide-zinc-100">
+        <% c.subcategories.each do |s| %>
+          <div class="flex items-center justify-between gap-3 py-2">
+            <span><%= s.name %></span>
+            <%= button_to "Remove", expense_category_path(s), method: :delete, class: "text-xs text-rose-700", form: { data: { turbo_confirm: "Remove #{s.name} from the list?" } } %>
+          </div>
+        <% end %>
+        <% if c.subcategories.empty? %><p class="text-sm text-zinc-500 py-2">No sub-categories yet.</p><% end %>
+      </div>
+      <%= form_with model: ExpenseCategory.new, class: "flex gap-2 mt-auto" do |f| %>
+        <%= f.hidden_field :parent_id, value: c.id %>
+        <%= f.text_field :name, class: "input", placeholder: "Add under #{c.name}", required: true, maxlength: 60, "aria-label": "New sub-category under #{c.name}" %>
+        <%= f.submit "Add", class: "btn-light" %>
+      <% end %>
+    </section>
+  <% end %>
+</div>
