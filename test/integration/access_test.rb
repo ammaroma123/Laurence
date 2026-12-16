@@ -154,11 +154,25 @@ class AccessTest < ActionDispatch::IntegrationTest
     assert_match "9,000", response.body
     assert_no_match "13,000", response.body
 
+    # The accountant can fix an expense but only the admin and owner can remove one.
+    assert_select "button", text: "Remove", count: 0
+    refused :delete, expense_path(Expense.order(:id).first)
+
     # Removing a sub-category from the list leaves saved expenses alone.
     delete expense_category_path(rent.subcategories.find_by!(name: "Shop rent"))
     assert_equal "Shop rent", Expense.order(:id).first.subcategory
     get edit_expense_path(Expense.order(:id).first)
     assert_select "select[name='expense[subcategory]'] option[selected]", text: "Shop rent"
+  end
+
+  test "the admin removes a wrong expense from the list" do
+    post expenses_path, params: { expense: { amount: "500", spent_on: Date.current, category: "Rent", paid_by: "cash" } }
+    get expenses_path
+    assert_select "button", text: "Remove"
+    assert_difference -> { Expense.count } => -1 do
+      delete expense_path(Expense.last, category: "Rent")
+    end
+    assert_redirected_to expenses_path(category: "Rent")
   end
 
   test "sales logins can't touch expense categories" do

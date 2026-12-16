@@ -36,7 +36,7 @@ class ExpensesController < ApplicationController
 
   def destroy
     @expense.destroy!
-    redirect_to expenses_path, notice: "Expense deleted."
+    redirect_to expenses_path(params.permit(:from, :to, :category, :subcategory)), notice: "Expense of #{helpers.qar @expense.amount} removed."
   end
 
   private

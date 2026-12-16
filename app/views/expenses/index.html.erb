@@ -15,7 +15,7 @@
 <div class="grid lg:grid-cols-[1fr_18rem] gap-4">
   <div class="card overflow-x-auto">
     <table class="min-w-full">
-      <thead><tr class="border-b border-zinc-200"><th class="table-th">Date</th><th class="table-th">Category</th><th class="table-th">Description</th><th class="table-th">Paid by</th><th class="table-th text-right">Amount</th></tr></thead>
+      <thead><tr class="border-b border-zinc-200"><th class="table-th">Date</th><th class="table-th">Category</th><th class="table-th">Description</th><th class="table-th">Paid by</th><th class="table-th text-right">Amount</th><th class="table-th"></th></tr></thead>
       <tbody class="divide-y divide-zinc-100">
         <% @expenses.each do |e| %>
           <tr class="hover:bg-zinc-50">
@@ -24,9 +24,13 @@
             <td class="table-td text-zinc-600"><%= e.description %></td>
             <td class="table-td"><%= e.paid_by.humanize %></td>
             <td class="table-td text-right tabular-nums"><%= qar e.amount %></td>
+            <td class="table-td"><div class="flex items-center justify-end gap-4 text-sm">
+              <%= link_to "Edit", edit_expense_path(e), class: "font-medium text-brand-600" %>
+              <%= button_to "Remove", expense_path(e, from: @from, to: @to, category: params[:category], subcategory: params[:subcategory]), method: :delete, class: "font-medium text-rose-700", form: { data: { turbo_confirm: "Remove this expense of #{qar e.amount} (#{e.category_label})? This can't be undone." } } %>
+            </div></td>
           </tr>
         <% end %>
-        <% if @expenses.empty? %><tr><td colspan="5" class="table-td text-zinc-500">No expenses in these dates.</td></tr><% end %>
+        <% if @expenses.empty? %><tr><td colspan="6" class="table-td text-zinc-500">No expenses in these dates.</td></tr><% end %>
       </tbody>
     </table>
   </div>
