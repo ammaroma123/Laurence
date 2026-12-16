@@ -4,7 +4,7 @@
   <p class="text-zinc-500 text-sm mb-4">Pick the item first. Who you bought it from shows up automatically, then choose the buyer.</p>
   <%= render "shared/errors", record: @sale %>
 
-  <%= form_with model: @sale, class: "space-y-4" do |f| %>
+  <%= form_with model: @sale, html: { multipart: true }, class: "space-y-4" do |f| %>
     <div class="card p-4" data-controller="item-picker" data-item-picker-url-value="<%= lookup_items_path %>">
       <div class="flex items-center justify-between mb-2">
         <span class="label !mb-0">1. Item</span>

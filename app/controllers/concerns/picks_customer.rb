@@ -13,6 +13,13 @@ module PicksCustomer
 
     phone = form[:new_customer_phone].to_s.gsub(/[^\d+]/, "")
     existing = Customer.find_by(phone: phone) if phone.present?
-    existing || Customer.new(name: name, phone: phone)
+    customer = existing || Customer.new(name: name, phone: phone)
+    # ID or passport typed on the same screen (kept for an existing customer only where theirs is empty).
+    customer.id_type = form[:new_customer_id_type] if form[:new_customer_id_type].present? && customer.id_type.blank?
+    customer.national_id = form[:new_customer_national_id].to_s.strip if form[:new_customer_national_id].present? && customer.national_id.blank?
+    files = Array(form[:new_customer_id_documents]).reject(&:blank?)
+    customer.id_documents.attach(files) if files.any?
+    customer.save if customer.persisted? && customer.changed?
+    customer
   end
 end

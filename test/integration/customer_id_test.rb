@@ -23,4 +23,20 @@ class CustomerIdTest < ActionDispatch::IntegrationTest
     post customers_path, params: { customer: { name: "X", id_documents: [ fixture_file_upload("id.txt", "text/plain") ] } }
     assert_response :unprocessable_entity
   end
+
+  test "new buyer's ID and ID photo are saved from the sale page" do
+    post purchases_path, params: { purchase: { series: "LJ-W-SR", payment_method: "cash",
+                                               items_attributes: { "0" => { brand: "Rolex", model: "Idtest", location: "2B" } } } }
+    get new_sale_path(item_id: Item.find_by!(model: "Idtest").id)
+    assert_select "input[name='sale[new_customer_national_id]']"
+    assert_select "input[type=file][name='sale[new_customer_id_documents][]']"
+    post sales_path, params: { sale: { item_id: Item.find_by!(model: "Idtest").id, new_customer_name: "Walk In", new_customer_phone: "44556677",
+                                       new_customer_id_type: "QID", new_customer_national_id: "28800012345", price: "45000", payment_method: "cash",
+                                       new_customer_id_documents: [ fixture_file_upload(Rails.root.join("db/sample_photos/rolex-yacht-master.jpg"), "image/jpeg") ] } }
+    buyer = Customer.find_by!(name: "Walk In")
+    assert_equal [ "QID", "28800012345" ], [ buyer.id_type, buyer.national_id ]
+    assert buyer.id_documents.attached?
+    get invoice_sale_path(Sale.last)
+    assert_match "QID 28800012345", response.body
+  end
 end

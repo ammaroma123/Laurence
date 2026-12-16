@@ -21,6 +21,16 @@
       <div><label class="label">Name</label><input type="text" name="<%= scope %>[new_customer_name]" value="<%= new_name %>" class="input" data-customer-picker-target="newName"></div>
       <div><label class="label">Phone</label><input type="tel" name="<%= scope %>[new_customer_phone]" value="<%= new_phone %>" class="input" data-customer-picker-target="newPhone"></div>
     </div>
-    <p class="text-xs text-zinc-500">You can add ID, email and other details later from the customer's page.</p>
+    <div class="grid sm:grid-cols-2 gap-3">
+      <div><label class="label">ID type</label>
+        <select name="<%= scope %>[new_customer_id_type]" class="input"><option value=""></option>
+          <% Customer::ID_TYPES.each do |t| %><option <%= "selected" if params.dig(scope, :new_customer_id_type) == t %>><%= t %></option><% end %></select></div>
+      <div><label class="label">ID / passport number</label><input type="text" name="<%= scope %>[new_customer_national_id]" value="<%= params.dig(scope, :new_customer_national_id) %>" class="input"></div>
+    </div>
+    <div>
+      <label class="label">ID / passport copy (photo or PDF)</label>
+      <input type="file" name="<%= scope %>[new_customer_id_documents][]" multiple accept="image/*,application/pdf" class="block w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-zinc-900 file:text-white file:px-4 file:py-2 file:font-semibold">
+    </div>
+    <p class="text-xs text-zinc-500">All optional here. You can add or change them later from the customer's page.</p>
   </div>
 </div>

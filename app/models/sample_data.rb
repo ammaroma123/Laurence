@@ -74,12 +74,12 @@ module SampleData
       if category == "jewelry"
         type, karat, grams, stones, price = JEWELRY[i % JEWELRY.size]
         base.merge(jewelry_type: type, karat: karat, weight_grams: grams, stones: (stones unless stones.to_s.start_with?("Diamond")), diamond_carat: stones.to_s[/Diamond ([\d.]+)ct/, 1],
-                   diamond_color: (%w[F G H][i % 3] if stones.to_s.start_with?("Diamond")), diamond_clarity: (%w[VVS2 VS1 VS2][i % 3] if stones.to_s.start_with?("Diamond")), asking_price: price, cost_price: (price * 0.7).round(-2))
+                   diamond_color: (%w[F G H][i % 3] if stones.to_s.start_with?("Diamond")), diamond_clarity: (%w[VVS2 VS1 VS2][i % 3] if stones.to_s.start_with?("Diamond")), cost_price: price, cost_price: (price * 0.7).round(-2))
       else
         brand, model, ref, price = WATCHES[i % WATCHES.size]
         price += (i / WATCHES.size) * 1500
         base.merge(brand: brand, model: model, reference_number: ref, serial_number: format("SMP%05d", 10_000 + i * 137), year: (2018 + i % 8).to_s,
-                   condition: Item::CONDITIONS[i % 4], box: i % 3 != 0, papers: i.even?, asking_price: price, cost_price: (price * 0.82).round(-2))
+                   condition: Item::CONDITIONS[i % 4], box: i % 3 != 0, papers: i.even?, cost_price: price, cost_price: (price * 0.82).round(-2))
       end
     end
     rows.each_slice(10) do |slice|
@@ -93,12 +93,12 @@ module SampleData
 
   # Ammar's own five watches (his photos) and five test customers, 2026-12-16.
   PHOTO_WATCHES = [
-    { brand: "Hublot", model: "Classic Fusion Titanium", asking_price: 16500, condition: "Very good", photo: "hublot-classic-fusion.jpg" },
-    { brand: "Audemars Piguet", model: "Royal Oak Chronograph Rose Gold", asking_price: 230000, serial_number: "MW5948W", condition: "Unworn", papers: true, photo: "ap-royal-oak-chrono.jpg" },
-    { brand: "Rolex", model: "Oyster Perpetual 41 Green", asking_price: 35000, reference_number: "124300", serial_number: "6011D4G9", year: "2022", condition: "Excellent",
+    { brand: "Hublot", model: "Classic Fusion Titanium", cost_price: 16500, condition: "Very good", photo: "hublot-classic-fusion.jpg" },
+    { brand: "Audemars Piguet", model: "Royal Oak Chronograph Rose Gold", cost_price: 230000, serial_number: "MW5948W", condition: "Unworn", papers: true, photo: "ap-royal-oak-chrono.jpg" },
+    { brand: "Rolex", model: "Oyster Perpetual 41 Green", cost_price: 35000, reference_number: "124300", serial_number: "6011D4G9", year: "2022", condition: "Excellent",
       box: true, papers: true, photo: "rolex-op-124300.jpg" },
-    { brand: "A. Lange & Söhne", model: "Grand Lange 1", asking_price: 110000, condition: "Excellent", box: true, photo: "lange-grand-lange-1.jpg" },
-    { brand: "Rolex", model: "Yacht-Master 40 Rhodium", asking_price: 49000, reference_number: "126622", condition: "Excellent", box: true, papers: true, photo: "rolex-yacht-master.jpg" }
+    { brand: "A. Lange & Söhne", model: "Grand Lange 1", cost_price: 110000, condition: "Excellent", box: true, photo: "lange-grand-lange-1.jpg" },
+    { brand: "Rolex", model: "Yacht-Master 40 Rhodium", cost_price: 49000, reference_number: "126622", condition: "Excellent", box: true, papers: true, photo: "rolex-yacht-master.jpg" }
   ].freeze
   TEST_CUSTOMERS = [ [ "Test Customer One", "33110001" ], [ "Test Customer Two", "33110002" ], [ "Test Customer Three", "33110003" ],
                      [ "Test Customer Four", "33110004" ], [ "Test Customer Five", "33110005" ] ].freeze
@@ -133,12 +133,17 @@ module SampleData
     Current.store = was
   end
 
-  # Rough market prices (QAR) for the photo watches, for ones added before prices were asked for.
-  def price_photo_watches!
+  # The amounts on the photo watches are Ammar's cost, not a selling price
+  # (the price is decided on the invoice): move them over.
+  def photo_prices_to_cost!
     ids = SampleRecord.where(record_type: "Item").pluck(:record_id)
-    PHOTO_WATCHES.sum do |w|
-      Item.all_stores.where(id: ids, brand: w[:brand], model: w[:model], asking_price: nil).update_all(asking_price: w[:asking_price])
+    moved = PHOTO_WATCHES.sum do |w|
+      Item.all_stores.where(id: ids, brand: w[:brand], model: w[:model], cost_price: 0).update_all(cost_price: w[:cost_price], asking_price: nil)
     end
+    Purchase.all_stores.where(id: Item.all_stores.where(id: ids).select(:purchase_id)).find_each do |pu|
+      pu.update_columns(total: Item.all_stores.where(purchase_id: pu.id).sum(:cost_price))
+    end
+    moved
   end
 
   def remember(record) = SampleRecord.create!(record_type: record.class.name, record_id: record.id)
