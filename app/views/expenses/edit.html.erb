@@ -2,7 +2,7 @@
 <div class="max-w-xl">
   <h1 class="page-title mb-4">Edit expense</h1>
   <%= render "form", expense: @expense %>
-  <% if current_user.full_access? %>
+  <% if may?(:money) %>
     <%= button_to "Remove this expense", expense_path(@expense), method: :delete, class: "btn-danger mt-4", form: { data: { turbo_confirm: "Delete this expense? This can't be undone." } } %>
   <% end %>
 </div>
