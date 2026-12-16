@@ -1,0 +1,22 @@
+<%# locals: (item:, price: nil) %>
+<div class="flex flex-wrap gap-4 items-start py-4" data-sale-items-target="row" data-item-id="<%= item.id %>">
+  <input type="hidden" name="sale[item_ids][]" value="<%= item.id %>">
+  <%= item_thumb item, size: 72 %>
+  <div class="flex-1 min-w-48 space-y-0.5">
+    <div class="font-serif text-xl leading-tight"><%= item.title %></div>
+    <div class="text-sm text-zinc-600 tabular-nums"><span class="font-semibold text-ink"><%= item.code %></span> · at <%= item.location || "—" %><%= " · Ref #{item.reference_number}" if item.reference_number.present? %><%= " · S/N #{item.serial_number}" if item.serial_number.present? %></div>
+    <div class="text-sm text-zinc-600"><%= (item.jewelry? ? [ item.karat, (item.weight_grams && "#{item.weight_grams.to_s('F')} g"), item.diamond_summary, item.stones ] : [ item.year, item.condition, (item.box ? "Box" : nil), (item.papers ? "Papers" : nil) ]).compact_blank.join(" · ") %></div>
+    <% if item.supplier %>
+      <div class="text-sm text-zinc-600">
+        <%= item.consignment? ? "Consignment from" : "From" %> <%= link_to item.supplier.name, item.supplier, class: "font-semibold text-ink", target: "_blank" %><%= " (#{item.supplier.phone})" if item.supplier.phone.present? %><%= " on #{l item.purchase.purchased_on}" if item.purchase %>
+      </div>
+    <% end %>
+  </div>
+  <div class="w-full sm:w-52">
+    <label class="label" for="price_<%= item.id %>">Selling price (QAR)</label>
+    <input id="price_<%= item.id %>" name="sale[prices][<%= item.id %>]" value="<%= price || item.asking_price&.to_s("F")&.delete_suffix(".0") %>" class="input !text-lg font-bold" inputmode="decimal" required
+           data-sale-items-target="price" data-action="input->sale-items#sum">
+    <% if show_cost? && item.total_cost.positive? %><p class="text-xs text-zinc-500 mt-1">Cost <%= qar item.total_cost %></p><% end %>
+  </div>
+  <button type="button" class="text-sm text-rose-700 font-semibold sm:mt-8" data-action="sale-items#remove">Remove</button>
+</div>

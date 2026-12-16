@@ -20,35 +20,49 @@ class SalesController < ApplicationController
 
   def new
     @sale = Sale.new(sold_on: Date.current, customer_id: params[:customer_id])
-    @item = Item.find_by(id: params[:item_id])
+    @items = Item.where(id: [ params[:item_id], *Array(params[:item_ids]) ].compact_blank).to_a
+    @prices = {}
+  end
+
+  # One more piece for the sale that is being typed in (added without reloading the page).
+  def item_row
+    item = Item.available.find(params[:item_id])
+    render partial: "sales/item_row", locals: { item: item, price: nil }
   end
 
   def create
     form = params.require(:sale)
-    @item = Item.find_by(id: form[:item_id])
+    ids = (Array(form[:item_ids]).presence || [ form[:item_id] ]).compact_blank.map(&:to_i).uniq
+    @items = Item.where(id: ids).sort_by { |i| ids.index(i.id) }
+    @prices = form[:prices].present? ? form[:prices].to_unsafe_h : { form[:item_id].to_s => form[:price] }
+    prices = @items.to_h { |i| [ i.id, @prices[i.id.to_s].to_s.delete(",").presence&.to_d ] }
     @sale = Sale.new(form.permit(:sold_on, :payment_method, :notes).merge(user: current_user))
     customer = pick_customer(form)
-    price = form[:price].presence&.to_d
+    subtotal = prices.values.compact.sum
     discount = form[:discount].presence&.to_d || 0
     paid = form[:amount_paid].presence&.to_d
 
-    @sale.errors.add(:base, "Pick the item you are selling") unless @item
+    @sale.errors.add(:base, "Pick the item you are selling") if @items.empty?
     @sale.errors.add(:base, "Pick the buyer, or type their name to add them") unless customer
-    @sale.errors.add(:base, "Enter the selling price") unless price
-    @sale.errors.add(:base, "#{@item.code} is already sold") if @item&.sold?
-    @sale.errors.add(:base, "The discount can't be more than the price") if price && (discount.negative? || discount > price)
+    @items.each do |item|
+      @sale.errors.add(:base, "Enter the selling price for #{item.code}") unless prices[item.id]
+      @sale.errors.add(:base, "#{item.code} is already sold") if item.sold?
+    end
+    @sale.errors.add(:base, "The discount can't be more than the price") if @items.any? && prices.values.all? && (discount.negative? || discount > subtotal)
     return render(:new, status: :unprocessable_entity) if @sale.errors.any?
 
     Sale.transaction do
       customer.save! if customer.new_record?
       @sale.customer = customer
       @sale.discount = discount
-      @sale.total = price - discount
-      @sale.sale_items.build(item: @item, price: price)
+      @sale.total = subtotal - discount
+      @items.each { |item| @sale.sale_items.build(item: item, price: prices[item.id]) }
       @sale.save!
-      @item.movements.create!(reason: "S", sale: @sale, from_location: @item.location, taken_by: current_user, taken_on: @sale.sold_on,
-                              details: "#{@sale.number} · #{customer.name}#{" · #{customer.phone}" if customer.phone}")
-      @item.update!(status: "sold", location: nil)
+      @items.each do |item|
+        item.movements.create!(reason: "S", sale: @sale, from_location: item.location, taken_by: current_user, taken_on: @sale.sold_on,
+                               details: "#{@sale.number} · #{customer.name}#{" · #{customer.phone}" if customer.phone}")
+        item.update!(status: "sold", location: nil)
+      end
       @sale.payments.create!(amount: [ paid, @sale.total ].min, method: @sale.payment_method) if paid&.positive?
     end
     @sale.refresh_status!

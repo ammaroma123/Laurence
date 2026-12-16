@@ -28,6 +28,51 @@ class MoneyTest < ActionDispatch::IntegrationTest
     assert_match "الهوية / الجواز", response.body
   end
 
+  test "two pieces go on one invoice, each with its own price" do
+    post purchases_path, params: { purchase: { series: "LJ-W-SR", payment_method: "cash", purchased_on: Date.current,
+                                               items_attributes: { "0" => { brand: "Omega", model: "Speedmaster", cost_price: "15000", location: "2B" },
+                                                                   "1" => { brand: "Rolex", model: "Datejust", cost_price: "30000", location: "2C" } } } }
+    first, second = Item.order(:id).last(2)
+
+    get new_sale_path(item_id: first.id)
+    assert_response :success
+    assert_match "Add another piece to this invoice", response.body
+    get item_row_sales_path(item_id: second.id)
+    assert_response :success
+    assert_match second.code, response.body
+    assert_match "sale[prices][#{second.id}]", response.body
+
+    post sales_path, params: { sale: { item_ids: [ first.id, second.id ], prices: { first.id => "20,000", second.id => "" },
+                                       new_customer_name: "Khalid", payment_method: "cash" } }
+    assert_response :unprocessable_entity
+    assert_match "Enter the selling price for #{second.code}", response.body
+    assert_match second.code, response.body
+    assert first.reload.in_stock?
+
+    post sales_path, params: { sale: { item_ids: [ first.id, second.id ], prices: { first.id => "20,000", second.id => "45000" },
+                                       discount: "5000", amount_paid: "60000", new_customer_name: "Khalid", payment_method: "cash" } }
+    sale = Sale.last
+    assert_redirected_to sale_path(sale)
+    assert_equal [ 20_000, 45_000 ], sale.sale_items.order(:id).map(&:price)
+    assert_equal 60_000, sale.total
+    assert sale.paid?
+    assert first.reload.sold? && second.reload.sold?
+    assert_equal 1, first.movements.where(reason: "S", sale: sale).count
+    assert_equal 1, second.movements.where(reason: "S", sale: sale).count
+
+    get invoice_sale_path(sale)
+    assert_match first.code, response.body
+    assert_match second.code, response.body
+    assert_match "Sixty thousand Qatari riyals only", response.body
+
+    # One of the two comes back; the other stays sold.
+    post sale_sale_returns_path(sale), params: { sale_return: { refund_amount: "20000", refund_method: "cash", reason: "Changed mind",
+                                                               items: { first.id.to_s => { selected: "1", back_to_location: "2B" } } } }
+    assert first.reload.in_stock?
+    assert second.reload.sold?
+    assert_equal [ second.id ], sale.reload.returnable_sale_items.map(&:item_id)
+  end
+
   test "discount bigger than the price is refused" do
     post purchases_path, params: { purchase: { series: "LJ-W-SR", payment_method: "cash",
                                                items_attributes: { "0" => { brand: "Omega", model: "X", cost_price: "1", location: "2B" } } } }

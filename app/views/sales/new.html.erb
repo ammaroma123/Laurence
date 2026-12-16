@@ -1,54 +1,52 @@
 <% content_for :title, "Sell an item" %>
 <div class="max-w-4xl">
-  <h1 class="page-title mb-1">Sell an item</h1>
-  <p class="text-zinc-500 text-sm mb-4">Pick the item first. Who you bought it from shows up automatically, then choose the buyer.</p>
+  <h1 class="page-title mb-1">Sell</h1>
+  <p class="text-zinc-500 text-sm mb-4">Pick the item first. Who you bought it from shows up automatically. Add more pieces if they go on the same invoice, then choose the buyer.</p>
   <%= render "shared/errors", record: @sale %>
 
   <%= form_with model: @sale, html: { multipart: true }, class: "space-y-4" do |f| %>
-    <div class="card p-4" data-controller="item-picker" data-item-picker-url-value="<%= lookup_items_path %>">
-      <div class="flex items-center justify-between mb-2">
-        <span class="label !mb-0">1. Item</span>
-        <% if @item %><button type="button" class="text-sm text-brand-700 font-semibold" data-action="item-picker#change">Change</button><% end %>
-      </div>
-      <input type="hidden" name="sale[item_id]" value="<%= @item&.id %>" data-item-picker-target="id">
-      <% if @item %>
-        <div class="flex gap-4 items-start">
-          <%= item_thumb @item, size: 96 %>
-          <div class="flex-1 space-y-1">
-            <div class="font-serif text-2xl"><%= @item.title %></div>
-            <div class="text-sm text-zinc-600 tabular-nums"><span class="font-semibold text-ink"><%= @item.code %></span> · at <%= @item.location || "—" %><%= " · Ref #{@item.reference_number}" if @item.reference_number %><%= " · S/N #{@item.serial_number}" if @item.serial_number %></div>
-            <div class="text-sm text-zinc-600"><%= (@item.jewelry? ? [@item.karat, (@item.weight_grams && "#{@item.weight_grams.to_s('F')} g"), @item.stones] : [@item.year, @item.condition, (@item.box ? "Box" : nil), (@item.papers ? "Papers" : nil)]).compact_blank.join(" · ") %></div>
-            <% if @item.supplier %>
-              <div class="mt-2 rounded-lg bg-mist ring-1 ring-zinc-200 px-3 py-2 text-sm">
-                <%= @item.consignment? ? "Consignment from" : "From" %> <%= link_to @item.supplier.name, @item.supplier, class: "font-semibold", target: "_blank" %>
-                <%= " (#{@item.supplier.phone})" if @item.supplier.phone %>
-                <%= " on #{l @item.purchase.purchased_on}" if @item.purchase %><% if show_cost? %> for <strong><%= qar @item.cost_price %></strong><%= " + #{qar @item.extra_costs} extra costs" if @item.extra_costs.positive? %><% end %>
-              </div>
-            <% end %>
-          </div>
-        </div>
-      <% else %>
+    <% if @items.empty? %>
+      <div class="card p-4" data-controller="item-picker" data-item-picker-url-value="<%= lookup_items_path %>">
+        <span class="label">1. Item</span>
+        <input type="hidden" data-item-picker-target="id">
         <input type="search" autofocus autocomplete="off" value="<%= params[:q] %>" placeholder="Type the item code, or search brand, reference, serial…" class="input !py-3 !text-base"
                data-item-picker-target="query" data-action="input->item-picker#search">
         <div class="mt-2 divide-y divide-zinc-100 max-h-96 overflow-auto rounded-lg ring-1 ring-zinc-200" data-item-picker-target="results"></div>
-      <% end %>
-    </div>
+      </div>
+    <% else %>
+      <div class="card p-4" data-controller="sale-items" data-sale-items-url-value="<%= lookup_items_path %>" data-sale-items-row-url-value="<%= item_row_sales_path %>">
+        <div class="flex items-center justify-between">
+          <span class="label !mb-0">1. Items</span>
+          <span class="text-sm text-zinc-500"><span data-sale-items-target="count"></span></span>
+        </div>
+        <div class="divide-y divide-zinc-100" data-sale-items-target="list">
+          <% @items.each do |item| %><%= render "sales/item_row", item: item, price: @prices[item.id.to_s] %><% end %>
+        </div>
+        <div class="relative border-t border-zinc-100 pt-4">
+          <label class="label" for="add_piece">Add another piece to this invoice</label>
+          <input id="add_piece" type="search" autocomplete="off" placeholder="Type the item code, or search brand, reference, serial…" class="input"
+                 data-sale-items-target="query" data-action="input->sale-items#search keydown.enter->sale-items#first">
+          <div hidden class="absolute z-20 left-0 right-0 mt-1 divide-y divide-zinc-100 max-h-80 overflow-auto rounded-2xl bg-white shadow-xl ring-1 ring-zinc-200" data-sale-items-target="results"></div>
+        </div>
+        <div class="flex justify-between items-baseline border-t border-zinc-100 mt-4 pt-3" data-sale-items-target="totalRow">
+          <span class="text-sm text-zinc-500">Total of all pieces</span>
+          <span class="text-xl font-bold tabular-nums"><span data-sale-items-target="total">0</span> QAR</span>
+        </div>
+      </div>
+    <% end %>
 
-    <% if @item %>
+    <% if @items.any? %>
       <div class="card p-4">
         <%= render "shared/customer_picker", scope: "sale", label: "2. Buyer", customer: @sale.customer,
                    new_name: params.dig(:sale, :new_customer_name), new_phone: params.dig(:sale, :new_customer_phone) %>
       </div>
 
       <div class="card p-4 space-y-4">
-        <span class="label">3. Price and payment</span>
+        <span class="label">3. Discount and payment</span>
         <div class="grid sm:grid-cols-2 gap-3">
-          <div><label class="label">Selling price (QAR)</label>
-            <input name="sale[price]" value="<%= params.dig(:sale, :price) || @item.asking_price&.to_s("F")&.delete_suffix(".0") %>" class="input !text-xl font-bold" inputmode="decimal" required>
-            <% if show_cost? && @item.total_cost.positive? %><p class="text-xs text-zinc-500 mt-1">Total cost <%= qar @item.total_cost %></p><% end %></div>
           <div><label class="label">Discount (QAR)</label>
             <input name="sale[discount]" value="<%= params.dig(:sale, :discount) %>" class="input" inputmode="decimal" placeholder="0">
-            <p class="text-xs text-zinc-500 mt-1">Shown on the invoice. Total = price minus discount.</p></div>
+            <p class="text-xs text-zinc-500 mt-1">Off the whole invoice. Total = prices minus discount.</p></div>
           <div><label class="label">Paid now (QAR)</label>
             <input name="sale[amount_paid]" value="<%= params.dig(:sale, :amount_paid) %>" class="input !text-xl" inputmode="decimal" placeholder="Leave empty if not paid yet">
             <p class="text-xs text-zinc-500 mt-1">Type the full price if they paid everything.</p></div>

@@ -28,6 +28,7 @@ Rails.application.routes.draw do
   end
   resources :purchases, only: %i[index new create show]
   resources :sales, only: %i[index new create show] do
+    get :item_row, on: :collection
     member do
       post :cancel
       get :invoice
