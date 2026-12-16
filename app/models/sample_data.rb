@@ -91,6 +91,48 @@ module SampleData
     end
   end
 
+  # Ammar's own five watches (his photos) and five test customers, 2026-12-16.
+  PHOTO_WATCHES = [
+    { brand: "Hublot", model: "Classic Fusion Titanium", condition: "Very good", photo: "hublot-classic-fusion.jpg" },
+    { brand: "Audemars Piguet", model: "Royal Oak Chronograph Rose Gold", serial_number: "MW5948W", condition: "Unworn", papers: true, photo: "ap-royal-oak-chrono.jpg" },
+    { brand: "Rolex", model: "Oyster Perpetual 41 Green", reference_number: "124300", serial_number: "6011D4G9", year: "2022", condition: "Excellent",
+      box: true, papers: true, photo: "rolex-op-124300.jpg" },
+    { brand: "A. Lange & Söhne", model: "Grand Lange 1", condition: "Excellent", box: true, photo: "lange-grand-lange-1.jpg" },
+    { brand: "Rolex", model: "Yacht-Master 40 Rhodium", reference_number: "126622", condition: "Excellent", box: true, papers: true, photo: "rolex-yacht-master.jpg" }
+  ].freeze
+  TEST_CUSTOMERS = [ [ "Test Customer One", "33110001" ], [ "Test Customer Two", "33110002" ], [ "Test Customer Three", "33110003" ],
+                     [ "Test Customer Four", "33110004" ], [ "Test Customer Five", "33110005" ] ].freeze
+
+  def load_photo_batch!(store = Store.ordered.first)
+    return "No shop yet." unless store
+    return "Photo watches are already there." if Item.all_stores.exists?(serial_number: "6011D4G9")
+
+    was = Current.store
+    Current.store = store
+    ActiveRecord::Base.transaction(requires_new: true) do
+      TEST_CUSTOMERS.each { |name, phone| remember(Customer.create!(name: name, phone: phone, notes: "Sample customer")) }
+      series = store.code_series.where(category: "watch").order(:position).first
+      supplier = series.supplier || Customer.find_by!(name: TEST_CUSTOMERS.first.first)
+      rows = PHOTO_WATCHES.each_with_index.map do |w, i|
+        attrs = w.except(:photo).merge(notes: "Sample item")
+        attrs[:location] = SHOWCASE[i] if store.uses_shelf_map
+        attrs
+      end
+      purchase = Purchase.new(store: store, supplier: supplier, series: series.code, branch: store.default_branch, payment_method: "cash",
+                              purchased_on: Date.current, notes: "Sample stock", items_attributes: rows)
+      purchase.save!
+      remember(purchase)
+      purchase.items.sort_by(&:series_number).each_with_index do |item, i|
+        remember(item)
+        file = Rails.root.join("db/sample_photos", PHOTO_WATCHES[i][:photo])
+        item.photos.attach(io: File.open(file), filename: file.basename.to_s, content_type: "image/jpeg")
+      end
+    end
+    "Added 5 watches with photos and 5 test customers to #{store.name}."
+  ensure
+    Current.store = was
+  end
+
   def remember(record) = SampleRecord.create!(record_type: record.class.name, record_id: record.id)
 
   # Takes the sample data out again. A sample piece that was sold, returned or

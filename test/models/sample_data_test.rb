@@ -20,4 +20,16 @@ class SampleDataTest < ActiveSupport::TestCase
   ensure
     Current.store = nil
   end
+
+  test "photo batch adds 5 watches with photos and 5 customers, once" do
+    @store = Store.seed_laurence!
+    assert_match "Added 5 watches", SampleData.load_photo_batch!(@store)
+    items = Item.all_stores.where(notes: "Sample item")
+    assert_equal 5, items.count
+    assert items.all? { |i| i.photos.attached? }
+    assert_equal 5, Customer.where("name LIKE 'Test Customer%'").count
+    assert_equal "Photo watches are already there.", SampleData.load_photo_batch!(@store)
+    SampleData.clear!
+    assert_equal 0, Item.all_stores.where(notes: "Sample item").count
+  end
 end
