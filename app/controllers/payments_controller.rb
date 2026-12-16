@@ -19,7 +19,7 @@ class PaymentsController < ApplicationController
     on = Date.iso8601(params[:received_on].presence || Date.current.iso8601)
     payment.confirm_bank!(received: received, on: on, user: current_user)
     fee = payment.bank_fee
-    redirect_to sale, notice: fee.positive? ? "Bank money recorded. The bank kept #{helpers.qar fee}, saved under Expenses as #{Payment::FEE_SUBCATEGORY}." : "Bank money recorded in full."
+    redirect_to sale, notice: fee.positive? ? "Bank money recorded. Bank charge #{helpers.qar fee}, saved under Expenses as #{Payment::FEE_SUBCATEGORY}." : "Bank money recorded in full."
   rescue ArgumentError, Date::Error => e
     redirect_to sale, alert: e.message
   end

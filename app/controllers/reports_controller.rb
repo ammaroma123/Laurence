@@ -39,7 +39,7 @@ class ReportsController < ApplicationController
     package.workbook.add_worksheet(name: "Sales") do |sheet|
       bold = sheet.styles.add_style(b: true)
       money = sheet.styles.add_style(num_fmt: 4)
-      headers = [ "Date", "Invoice", "Customer", "Items", "Subtotal", "Discount", "Total", "Paid", "Bank kept", "Balance", "Refunded" ]
+      headers = [ "Date", "Invoice", "Customer", "Items", "Subtotal", "Discount", "Total", "Paid", "Bank charge", "Balance", "Refunded" ]
       headers += [ "Cost", "Profit" ] if owner
       sheet.add_row [ "Sales #{@from} to #{@to}" ], style: bold
       sheet.add_row headers, style: bold

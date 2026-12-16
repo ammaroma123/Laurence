@@ -1,6 +1,6 @@
 class Payment < ApplicationRecord
   FEE_CATEGORY = "Fees".freeze
-  FEE_SUBCATEGORY = "Bank card fee".freeze
+  FEE_SUBCATEGORY = "Bank charge".freeze
 
   belongs_to :sale
   belongs_to :fee_expense, class_name: "Expense", optional: true
@@ -27,7 +27,7 @@ class Payment < ApplicationRecord
         parent = ExpenseCategory.top.where("LOWER(name) = ?", FEE_CATEGORY.downcase).first || ExpenseCategory.create!(name: FEE_CATEGORY)
         parent.subcategories.find_by("LOWER(name) = ?", FEE_SUBCATEGORY.downcase) || parent.subcategories.create!(name: FEE_SUBCATEGORY)
         expense = Expense.create!(store: sale.store, spent_on: on, category: parent.name, subcategory: FEE_SUBCATEGORY, amount: fee, paid_by: "card",
-                                  description: "Bank kept this from the card payment on #{sale.number}", user: user)
+                                  description: "Bank charge on the card payment for #{sale.number}", user: user)
       end
       update!(bank_received_on: on, bank_amount: received, fee_expense: expense)
     end

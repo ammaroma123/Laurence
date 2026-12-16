@@ -133,12 +133,12 @@ class MoneyTest < ActionDispatch::IntegrationTest
     assert sale.reload.paid?
     assert_equal 900, payment.reload.bank_fee
     expense = Expense.last
-    assert_equal [ "Fees", "Bank card fee", 900 ], [ expense.category, expense.subcategory, expense.amount ]
+    assert_equal [ "Fees", "Bank charge", 900 ], [ expense.category, expense.subcategory, expense.amount ]
     assert_match sale.number, expense.description
-    assert ExpenseCategory.find_by!(name: "Fees").subcategories.exists?(name: "Bank card fee")
+    assert ExpenseCategory.find_by!(name: "Fees").subcategories.exists?(name: "Bank charge")
     assert_not_nil item.movements.where(reason: "S").first.closed_on
     follow_redirect!
-    assert_match "bank kept", response.body
+    assert_match "bank charge", response.body
 
     get sale_path(sale)
     assert_match "You received", response.body
@@ -146,7 +146,7 @@ class MoneyTest < ActionDispatch::IntegrationTest
     get sales_path
     assert_match "Received", response.body
     get sales_report_path
-    assert_select "th", text: "Bank kept"
+    assert_select "th", text: "Bank charge"
 
     # A wrong amount can be corrected: back to Awaiting, the old fee expense goes.
     post reopen_sale_payment_path(sale, payment)
