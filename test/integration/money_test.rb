@@ -73,6 +73,41 @@ class MoneyTest < ActionDispatch::IntegrationTest
     assert_equal [ second.id ], sale.reload.returnable_sale_items.map(&:item_id)
   end
 
+  test "a sale bigger than one invoice holds makes a second invoice by itself" do
+    Store.first.update!(max_invoice_items: 3)
+    rows = (0..4).to_h { |n| [ n.to_s, { brand: "Omega", model: "Piece #{n}", cost_price: "5000", location: "2B" } ] }
+    post purchases_path, params: { purchase: { series: "LJ-W-SR", payment_method: "cash", purchased_on: Date.current, items_attributes: rows } }
+    items = Item.order(:id).last(5)
+
+    get new_sale_path(item_ids: items.map(&:id))
+    assert_match 'data-sale-items-max-value="3"', response.body
+
+    assert_difference -> { Sale.count } => 2 do
+      post sales_path, params: { sale: { item_ids: items.map(&:id), prices: items.to_h { |i| [ i.id, "10000" ] },
+                                         discount: "1000", amount_paid: "35000", new_customer_name: "Khalid", payment_method: "cash" } }
+    end
+    first, second = Sale.order(:id).last(2)
+    assert_redirected_to sale_path(first)
+    assert_equal items.first(3).map(&:id), first.sale_items.order(:id).map(&:item_id)
+    assert_equal items.last(2).map(&:id), second.sale_items.order(:id).map(&:item_id)
+    assert_equal [ 600, 400 ], [ first.discount, second.discount ]
+    assert_equal [ 29_400, 19_600 ], [ first.total, second.total ]
+    assert first.paid?
+    assert second.partial?
+    assert_equal 5_600, second.amount_paid
+    assert_equal first.customer, second.customer
+    assert_equal [ second ], first.sibling_sales.to_a
+    assert items.all? { |i| i.reload.sold? }
+
+    follow_redirect!
+    assert_match "2 invoices were made", response.body
+    assert_match "Invoice 1 of 2", response.body
+    assert_match second.number, response.body
+    get invoice_sale_path(second)
+    assert_match "Invoice 2 of 2", response.body
+    assert_match first.number, response.body
+  end
+
   test "discount bigger than the price is refused" do
     post purchases_path, params: { purchase: { series: "LJ-W-SR", payment_method: "cash",
                                                items_attributes: { "0" => { brand: "Omega", model: "X", cost_price: "1", location: "2B" } } } }

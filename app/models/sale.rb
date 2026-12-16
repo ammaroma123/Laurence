@@ -19,6 +19,10 @@ class Sale < ApplicationRecord
 
   before_validation :assign_defaults, on: :create
 
+  # Other invoices made in the same sale (a sale bigger than one invoice holds is split).
+  def sibling_sales = group_number.present? ? Sale.where(group_number: group_number).where.not(id: id).order(:id) : Sale.none
+  def group_sales = group_number.present? ? Sale.where(group_number: group_number).order(:id).to_a : [ self ]
+
   def subtotal = sale_items.sum(&:price)
   def refunded = sale_returns.sum(:refund_amount)
   def returned_item_ids = ReturnItem.joins(:sale_return).where(sale_returns: { sale_id: id }).pluck(:item_id)

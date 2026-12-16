@@ -3,8 +3,8 @@ import { Controller } from "@hotwired/stimulus"
 // Sell screen: several pieces on one invoice. Search the stock, add a piece as
 // a new row (nothing typed so far is lost), remove a row, and keep a running total.
 export default class extends Controller {
-  static targets = ["list", "row", "price", "query", "results", "total", "totalRow", "count"]
-  static values = { url: String, rowUrl: String }
+  static targets = ["list", "row", "price", "query", "results", "total", "totalRow", "count", "split"]
+  static values = { url: String, rowUrl: String, max: Number }
 
   connect() { this.timer = null; this.rows = []; this.sum() }
 
@@ -67,5 +67,13 @@ export default class extends Controller {
     const n = this.rowTargets.length
     this.countTarget.textContent = n > 1 ? `${n} pieces` : ""
     this.totalRowTarget.hidden = n < 2
+    // More pieces than one invoice holds: say how they will be split.
+    const max = this.maxValue
+    this.splitTarget.hidden = !(max > 0 && n > max)
+    if (max > 0 && n > max) {
+      const parts = []
+      for (let left = n; left > 0; left -= max) parts.push(Math.min(left, max))
+      this.splitTarget.textContent = `One invoice holds ${max} pieces. These ${n} pieces will make ${parts.length} invoices (${parts.join(" + ")}), in the order shown here.`
+    }
   }
 }

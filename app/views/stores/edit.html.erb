@@ -13,6 +13,8 @@
         <div><%= f.label :phone, class: "label" %><%= f.text_field :phone, class: "input" %></div>
         <div><%= f.label :cr_number, "C.R. number", class: "label" %><%= f.text_field :cr_number, class: "input" %></div>
         <div><%= f.label :po_box, "P.O. Box", class: "label" %><%= f.text_field :po_box, class: "input", placeholder: "6000 Doha, Qatar" %></div>
+        <div><%= f.label :max_invoice_items, "Most pieces on one invoice", class: "label" %><%= f.number_field :max_invoice_items, class: "input", min: 1, max: 50 %>
+          <p class="text-xs text-zinc-500 mt-1">A bigger sale makes a second invoice by itself. 5 fits one printed page.</p></div>
         <div><%= f.label :brand_color, "Invoice colour", class: "label" %><%= f.text_field :brand_color, class: "input", placeholder: "#0f3624" %></div>
         <div>
           <%= f.label :logo, "Logo (for the invoice)", class: "label" %>

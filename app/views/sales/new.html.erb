@@ -14,7 +14,7 @@
         <div class="mt-2 divide-y divide-zinc-100 max-h-96 overflow-auto rounded-lg ring-1 ring-zinc-200" data-item-picker-target="results"></div>
       </div>
     <% else %>
-      <div class="card p-4" data-controller="sale-items" data-sale-items-url-value="<%= lookup_items_path %>" data-sale-items-row-url-value="<%= item_row_sales_path %>">
+      <div class="card p-4" data-controller="sale-items" data-sale-items-url-value="<%= lookup_items_path %>" data-sale-items-row-url-value="<%= item_row_sales_path %>" data-sale-items-max-value="<%= Current.store.max_invoice_items %>">
         <div class="flex items-center justify-between">
           <span class="label !mb-0">1. Items</span>
           <span class="text-sm text-zinc-500"><span data-sale-items-target="count"></span></span>
@@ -28,6 +28,7 @@
                  data-sale-items-target="query" data-action="input->sale-items#search keydown.enter->sale-items#first">
           <div hidden class="absolute z-20 left-0 right-0 mt-1 divide-y divide-zinc-100 max-h-80 overflow-auto rounded-2xl bg-white shadow-xl ring-1 ring-zinc-200" data-sale-items-target="results"></div>
         </div>
+        <p hidden class="mt-4 rounded-xl bg-amber-50 ring-1 ring-amber-200 px-4 py-3 text-sm text-amber-900" data-sale-items-target="split"></p>
         <div class="flex justify-between items-baseline border-t border-zinc-100 mt-4 pt-3" data-sale-items-target="totalRow">
           <span class="text-sm text-zinc-500">Total of all pieces</span>
           <span class="text-xl font-bold tabular-nums"><span data-sale-items-target="total">0</span> QAR</span>
@@ -46,7 +47,7 @@
         <div class="grid sm:grid-cols-2 gap-3">
           <div><label class="label">Discount (QAR)</label>
             <input name="sale[discount]" value="<%= params.dig(:sale, :discount) %>" class="input" inputmode="decimal" placeholder="0">
-            <p class="text-xs text-zinc-500 mt-1">Off the whole invoice. Total = prices minus discount.</p></div>
+            <p class="text-xs text-zinc-500 mt-1">Off the whole sale. Total = prices minus discount.</p></div>
           <div><label class="label">Paid now (QAR)</label>
             <input name="sale[amount_paid]" value="<%= params.dig(:sale, :amount_paid) %>" class="input !text-xl" inputmode="decimal" placeholder="Leave empty if not paid yet">
             <p class="text-xs text-zinc-500 mt-1">Type the full price if they paid everything.</p></div>

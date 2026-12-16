@@ -16,6 +16,16 @@
   .inv-table th.pr-4, .inv-table td.pr-4 { padding-right: 16px; }
   .inv-table tr.sub th { padding-top: 4px; font-weight: 500; }
   .inv-table td { padding: 12px 6px; text-align: center; font-size: 12.5px; }
+  /* Many pieces on one invoice: tighter spacing so it still prints on one page. */
+  .inv.compact .inv-sheet { padding-top: 10mm; }
+  .inv.compact .inv-head { padding-bottom: 12px; }
+  .inv.compact .inv-title { padding-top: 10px; padding-bottom: 10px; }
+  .inv.compact .inv-cust { margin-bottom: 14px; }
+  .inv.compact .inv-table td { padding-top: 6px; padding-bottom: 6px; }
+  .inv.compact .inv-table { margin-bottom: 12px; }
+  .inv.compact .inv-words { margin-top: 14px; padding-top: 8px; padding-bottom: 8px; }
+  .inv.compact .inv-sign { padding-top: 34px; }
+  .inv.compact .inv-signrow { margin-bottom: 16px; }
   @media print { .inv-sheet { box-shadow: none !important; margin: 0 !important; } }
 </style>
 
@@ -24,14 +34,14 @@
   <button onclick="window.print()" class="btn-primary">Print or save as PDF</button>
 </div>
 
-<div class="inv" id="inv">
+<div class="inv <%= "compact" if @sale.sale_items.size > 2 || @sale.group_number.present? %>" id="inv">
   <div class="inv-sheet relative mx-auto mb-10 print:mb-0 bg-white shadow-sm text-sm text-ink flex flex-col overflow-hidden">
     <% if logo %>
       <img src="<%= logo %>" alt="" class="pointer-events-none select-none absolute left-1/2 top-[52%] -translate-x-1/2 -translate-y-1/2 w-[105mm] opacity-[0.045] grayscale">
     <% end %>
 
     <%# Header: English name and address left, logo in the middle, Arabic right %>
-    <div class="relative grid grid-cols-[1fr_auto_1fr] items-center gap-6 pb-5 border-b-2 brand-line">
+    <div class="relative grid grid-cols-[1fr_auto_1fr] items-center gap-6 pb-5 border-b-2 brand-line inv-head">
       <div>
         <div class="font-serif text-3xl brand leading-tight"><%= s.name %></div>
         <div class="text-zinc-500 mt-1"><%= s.address.presence || "Doha, Qatar" %></div>
@@ -45,12 +55,12 @@
       </div>
     </div>
 
-    <div class="relative flex justify-between items-end py-5">
+    <div class="relative flex justify-between items-end py-5 inv-title">
       <div class="text-xl font-bold tracking-wide brand">INVOICE</div>
       <div class="ar text-xl font-semibold brand">فاتورة</div>
     </div>
 
-    <div class="relative grid grid-cols-2 gap-5 mb-6">
+    <div class="relative grid grid-cols-2 gap-5 mb-6 inv-cust">
       <div class="rounded-xl bg-zinc-50 p-4 space-y-1.5">
         <div class="flex justify-between text-xs text-zinc-500 mb-1"><span>Customer details</span><span class="ar">بيانات العميل</span></div>
         <div class="font-semibold text-base"><%= c.name %></div>
@@ -65,6 +75,9 @@
       </div>
       <div class="rounded-xl bg-zinc-50 p-4 space-y-1.5">
         <div class="flex justify-between gap-2"><span class="text-zinc-500">Invoice no.</span><span class="font-semibold"><%= @sale.number %></span><span class="ar text-zinc-500">رقم الفاتورة</span></div>
+        <% if (group = @sale.group_sales).size > 1 %>
+          <div class="flex justify-between gap-2 text-xs text-zinc-500"><span>Invoice <%= group.index(@sale) + 1 %> of <%= group.size %></span><span class="tabular-nums"><%= (group - [ @sale ]).map(&:number).join(", ") %></span><span class="ar">فاتورة <%= group.index(@sale) + 1 %> من <%= group.size %></span></div>
+        <% end %>
         <div class="flex justify-between gap-2"><span class="text-zinc-500">Date</span><span class="tabular-nums"><%= @sale.sold_on.strftime("%d/%m/%Y") %></span><span class="ar text-zinc-500">التاريخ</span></div>
         <div class="flex justify-between gap-2"><span class="text-zinc-500">Payment</span><span><%= @sale.payment_method.humanize %></span><span class="ar text-zinc-500">طريقة الدفع</span></div>
       </div>
@@ -130,7 +143,7 @@
     <% if @sale.cancelled? %><p class="relative mt-6 font-semibold text-rose-700">CANCELLED <span class="ar">/ ملغاة</span></p><% end %>
 
     <%# Amount in words, English and Arabic %>
-    <div class="relative mt-8 rounded-xl border brand-line px-4 py-3 space-y-1.5">
+    <div class="relative mt-8 rounded-xl border brand-line px-4 py-3 space-y-1.5 inv-words">
       <div class="flex gap-3"><span class="text-xs text-zinc-500 w-28 shrink-0 pt-0.5">Amount in words</span><span class="font-medium"><%= AmountInWords.english(@sale.total) %></span></div>
       <div class="ar flex gap-3"><span class="text-xs text-zinc-500 w-28 shrink-0 pt-0.5">المبلغ كتابةً</span><span class="font-medium"><%= AmountInWords.arabic(@sale.total) %></span></div>
     </div>
@@ -143,8 +156,8 @@
     <% end %>
 
     <%# Signatures and footer, pinned to the bottom of the page %>
-    <div class="relative mt-auto pt-24">
-      <div class="grid grid-cols-2 gap-10 mb-14 text-xs text-zinc-500">
+    <div class="relative mt-auto pt-24 inv-sign">
+      <div class="grid grid-cols-2 gap-10 mb-14 text-xs text-zinc-500 inv-signrow">
         <div class="border-t border-zinc-400 pt-2 flex justify-between"><span>Customer signature</span><span class="ar">توقيع العميل</span></div>
         <div class="border-t border-zinc-400 pt-2 flex justify-between"><span>For <%= s.name %></span><span class="ar">عن <%= s.name_ar.presence || "المحل" %></span></div>
       </div>

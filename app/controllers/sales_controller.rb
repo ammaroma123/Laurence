@@ -51,23 +51,42 @@ class SalesController < ApplicationController
     @sale.errors.add(:base, "The discount can't be more than the price") if @items.any? && prices.values.all? && (discount.negative? || discount > subtotal)
     return render(:new, status: :unprocessable_entity) if @sale.errors.any?
 
+    sales = []
     Sale.transaction do
       customer.save! if customer.new_record?
-      @sale.customer = customer
-      @sale.discount = discount
-      @sale.total = subtotal - discount
-      @items.each { |item| @sale.sale_items.build(item: item, price: prices[item.id]) }
-      @sale.save!
-      @items.each do |item|
-        item.movements.create!(reason: "S", sale: @sale, from_location: item.location, taken_by: current_user, taken_on: @sale.sold_on,
-                               details: "#{@sale.number} · #{customer.name}#{" · #{customer.phone}" if customer.phone}")
-        item.update!(status: "sold", location: nil)
+      groups = @items.each_slice(Current.store.max_invoice_items).to_a
+      left_to_pay = paid.to_d
+      discount_left = discount
+      groups.each_with_index do |group, n|
+        sale = n.zero? ? @sale : Sale.new(@sale.attributes.slice("sold_on", "payment_method", "notes", "user_id"))
+        group_total = group.sum { |item| prices[item.id] }
+        # The discount is shared by value; the last invoice takes what is left, so it adds up exactly.
+        part = n == groups.size - 1 ? discount_left : (subtotal.zero? ? 0 : (discount * group_total / subtotal).round(0))
+        discount_left -= part
+        sale.customer = customer
+        sale.discount = part
+        sale.total = group_total - part
+        sale.group_number = sales.first.number if n.positive?
+        group.each { |item| sale.sale_items.build(item: item, price: prices[item.id]) }
+        sale.save!
+        sales << sale
+        group.each do |item|
+          item.movements.create!(reason: "S", sale: sale, from_location: item.location, taken_by: current_user, taken_on: sale.sold_on,
+                                 details: "#{sale.number} · #{customer.name}#{" · #{customer.phone}" if customer.phone}")
+          item.update!(status: "sold", location: nil)
+        end
+        # Money paid now fills the first invoice, then the next.
+        pay = [ left_to_pay, sale.total ].min
+        sale.payments.create!(amount: pay, method: sale.payment_method) if pay.positive?
+        left_to_pay -= pay
       end
-      @sale.payments.create!(amount: [ paid, @sale.total ].min, method: @sale.payment_method) if paid&.positive?
+      sales.first.update!(group_number: sales.first.number) if sales.size > 1
     end
-    @sale.refresh_status!
+    sales.each(&:refresh_status!)
 
-    redirect_to @sale, notice: "Sold! Invoice #{@sale.number} is ready."
+    notice = sales.one? ? "Sold! Invoice #{@sale.number} is ready." :
+             "Sold! #{@items.size} pieces are more than one invoice holds, so #{sales.size} invoices were made: #{sales.map(&:number).to_sentence}."
+    redirect_to @sale, notice: notice
   rescue ActiveRecord::RecordInvalid => e
     @sale.errors.add(:base, e.record.errors.full_messages.to_sentence)
     render :new, status: :unprocessable_entity

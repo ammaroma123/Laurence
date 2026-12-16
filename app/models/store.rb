@@ -9,6 +9,7 @@ class Store < ApplicationRecord
   has_many :code_series, -> { order(:position, :id) }, class_name: "CodeSeries", dependent: :restrict_with_error, inverse_of: :store
   has_many :users, dependent: :nullify
   has_one_attached :logo
+  validates :max_invoice_items, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: 50 }
 
   accepts_nested_attributes_for :branches, allow_destroy: true, reject_if: ->(a) { a[:name].blank? }
 

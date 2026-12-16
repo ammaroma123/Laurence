@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -312,7 +312,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_120000) do
     t.datetime "updated_at", null: false
     t.decimal "discount", precision: 12, scale: 2, default: "0.0", null: false
     t.bigint "store_id", null: false
+    t.string "group_number"
     t.index ["customer_id"], name: "index_sales_on_customer_id"
+    t.index ["store_id", "group_number"], name: "index_sales_on_store_id_and_group_number"
     t.index ["store_id", "number"], name: "index_sales_on_store_id_and_number", unique: true
     t.index ["store_id"], name: "index_sales_on_store_id"
     t.index ["user_id"], name: "index_sales_on_user_id"
@@ -352,6 +354,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_120000) do
     t.string "cr_number"
     t.string "po_box"
     t.string "brand_color"
+    t.integer "max_invoice_items", default: 5, null: false
   end
 
   create_table "users", force: :cascade do |t|
