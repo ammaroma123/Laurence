@@ -6,7 +6,7 @@
 <%= form_with url: sales_path, method: :get, class: "flex flex-wrap gap-2 mb-4", data: { turbo_frame: "sales_list", turbo_action: "replace" } do %>
   <input type="search" name="q" value="<%= params[:q] %>" placeholder="Invoice no. or customer" class="input max-w-xs" autocomplete="off" oninput="clearTimeout(this._t); const f = this.form; this._t = setTimeout(() => f.requestSubmit(), 250)">
   <select name="status" class="input max-w-[10rem]" onchange="this.form.requestSubmit()"><option value="">All</option>
-    <% Sale::STATUSES.each do |s| %><option value="<%= s %>" <%= "selected" if params[:status] == s %>><%= s.humanize %></option><% end %></select>
+    <% Sale::STATUSES.each do |s| %><option value="<%= s %>" <%= "selected" if params[:status] == s %>><%= ApplicationHelper::STATUS_LABELS.fetch(s, s.humanize) %></option><% end %></select>
 <% end %>
 <turbo-frame id="sales_list" data-turbo-action="replace">
 <div class="card overflow-x-auto">

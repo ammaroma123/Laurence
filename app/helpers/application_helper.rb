@@ -63,7 +63,7 @@ module ApplicationHelper
   def qar(amount) = money(amount, "QAR")
 
   STATUS_LABELS = { "in_stock" => "IN · In stock", "reserved" => "IN · Reserved", "sold" => "S · Sold",
-                    "returned_to_supplier" => "RS · Returned", "out_for_repair" => "R · Repair", "bank" => "Waiting for bank" }.freeze
+                    "returned_to_supplier" => "RS · Returned", "out_for_repair" => "R · Repair", "bank" => "Awaiting" }.freeze
 
   def status_badge(status)
     tag.span(STATUS_LABELS.fetch(status.to_s, status.to_s.humanize), class: "badge-#{status}")

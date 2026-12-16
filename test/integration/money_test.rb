@@ -120,9 +120,10 @@ class MoneyTest < ActionDispatch::IntegrationTest
     get sale_path(sale)
     assert_match "Waiting for the bank", response.body
     get root_path
-    assert_match "1 waiting for bank", response.body
+    assert_match "1 awaiting the bank", response.body
     get sales_path(status: "bank")
     assert_match sale.number, response.body
+    assert_select "select[name=status] option[value=bank][selected]", text: "Awaiting"
 
     payment = sale.payments.first
     post confirm_sale_payment_path(sale, payment), params: { received: "46000" }
