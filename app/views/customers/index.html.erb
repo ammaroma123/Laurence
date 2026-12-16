@@ -3,10 +3,10 @@
   <h1 class="page-title">Customers</h1>
   <%= link_to "Add customer", new_customer_path, class: "btn-primary" %>
 </div>
-<%= form_with url: customers_path, method: :get, class: "flex gap-2 mb-4" do %>
-  <input type="search" name="q" value="<%= params[:q] %>" placeholder="Name, phone, email or ID" class="input max-w-sm" autofocus>
-  <button class="btn-light">Search</button>
+<%= form_with url: customers_path, method: :get, class: "flex gap-2 mb-4", data: { turbo_frame: "customers_list", turbo_action: "replace" } do %>
+  <input type="search" name="q" value="<%= params[:q] %>" placeholder="Name, phone, email or ID" class="input max-w-sm" autofocus autocomplete="off" oninput="clearTimeout(this._t); const f = this.form; this._t = setTimeout(() => f.requestSubmit(), 250)">
 <% end %>
+<turbo-frame id="customers_list" data-turbo-action="replace" target="_top">
 <div class="card divide-y divide-zinc-100">
   <% @customers.each do |c| %>
     <%= link_to c, class: "flex items-center justify-between px-4 py-3 hover:bg-zinc-50" do %>
@@ -16,3 +16,4 @@
   <% end %>
   <% if @customers.empty? %><p class="p-6 text-center text-zinc-500 text-sm">No customers found.</p><% end %>
 </div>
+</turbo-frame>

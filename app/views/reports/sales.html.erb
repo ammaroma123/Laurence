@@ -5,9 +5,8 @@
   <%= link_to "Download Excel", sales_report_path(from: @from, to: @to, format: :xlsx), class: "btn-light" %>
 </div>
 <%= form_with url: sales_report_path, method: :get, class: "flex flex-wrap items-end gap-2 mb-4" do %>
-  <div><label class="label">From</label><input type="date" name="from" value="<%= @from %>" class="input"></div>
-  <div><label class="label">To</label><input type="date" name="to" value="<%= @to %>" class="input"></div>
-  <button class="btn-light">Show</button>
+  <div><label class="label">From</label><input type="date" name="from" value="<%= @from %>" class="input" onchange="this.form.requestSubmit()"></div>
+  <div><label class="label">To</label><input type="date" name="to" value="<%= @to %>" class="input" onchange="this.form.requestSubmit()"></div>
   <% { "Today" => [Date.current, Date.current], "This month" => [Date.current.beginning_of_month, Date.current],
        "Last month" => [1.month.ago.to_date.beginning_of_month, 1.month.ago.to_date.end_of_month], "This year" => [Date.current.beginning_of_year, Date.current] }.each do |label, (f, t)| %>
     <%= link_to label, sales_report_path(from: f, to: t), class: "seg #{'seg-on' if @from == f && @to == t}" %>

@@ -3,18 +3,18 @@
   <h1 class="page-title">Sales</h1>
   <%= link_to "Sell an item", new_sale_path, class: "btn-primary" %>
 </div>
-<%= form_with url: sales_path, method: :get, class: "flex flex-wrap gap-2 mb-4" do %>
-  <input type="search" name="q" value="<%= params[:q] %>" placeholder="Invoice no. or customer" class="input max-w-xs">
+<%= form_with url: sales_path, method: :get, class: "flex flex-wrap gap-2 mb-4", data: { turbo_frame: "sales_list", turbo_action: "replace" } do %>
+  <input type="search" name="q" value="<%= params[:q] %>" placeholder="Invoice no. or customer" class="input max-w-xs" autocomplete="off" oninput="clearTimeout(this._t); const f = this.form; this._t = setTimeout(() => f.requestSubmit(), 250)">
   <select name="status" class="input max-w-[10rem]" onchange="this.form.requestSubmit()"><option value="">All</option>
     <% Sale::STATUSES.each do |s| %><option value="<%= s %>" <%= "selected" if params[:status] == s %>><%= s.humanize %></option><% end %></select>
-  <button class="btn-light">Search</button>
 <% end %>
+<turbo-frame id="sales_list" data-turbo-action="replace">
 <div class="card overflow-x-auto">
   <table class="min-w-full divide-y divide-zinc-200">
     <thead class="bg-zinc-50"><tr><th class="table-th">Invoice</th><th class="table-th">Date</th><th class="table-th">Customer</th><th class="table-th">Item</th><th class="table-th text-right">Total</th><th class="table-th">Status</th></tr></thead>
     <tbody class="divide-y divide-zinc-100">
       <% @sales.each do |s| %>
-        <tr class="hover:bg-zinc-50 cursor-pointer" onclick="Turbo.visit('<%= sale_path(s) %>')">
+        <tr class="hover:bg-zinc-50 cursor-pointer" onclick="Turbo.visit('<%= sale_path(s) %>', { frame: '_top' })">
           <td class="table-td font-medium"><%= s.number %></td><td class="table-td"><%= l s.sold_on %></td>
           <td class="table-td"><%= s.customer.name %></td><td class="table-td"><%= s.items.map(&:title).join(", ") %></td>
           <td class="table-td text-right font-semibold"><%= qar s.total %></td><td class="table-td"><%= status_badge s.status %></td>
@@ -24,3 +24,4 @@
   </table>
   <% if @sales.empty? %><p class="p-6 text-center text-zinc-500 text-sm">No invoices found.</p><% end %>
 </div>
+</turbo-frame>

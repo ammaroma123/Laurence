@@ -4,10 +4,9 @@
   <%= link_to "Add expense", new_expense_path, class: "btn-primary" %>
 </div>
 <%= form_with url: expenses_path, method: :get, class: "flex flex-wrap items-end gap-2 mb-4" do %>
-  <div><label class="label">From</label><input type="date" name="from" value="<%= @from %>" class="input"></div>
-  <div><label class="label">To</label><input type="date" name="to" value="<%= @to %>" class="input"></div>
-  <div><label class="label">Category</label><%= select_tag :category, options_for_select(Expense::CATEGORIES, params[:category]), include_blank: "All", class: "input" %></div>
-  <button class="btn-light">Show</button>
+  <div><label class="label">From</label><input type="date" name="from" value="<%= @from %>" class="input" onchange="this.form.requestSubmit()"></div>
+  <div><label class="label">To</label><input type="date" name="to" value="<%= @to %>" class="input" onchange="this.form.requestSubmit()"></div>
+  <div><label class="label">Category</label><%= select_tag :category, options_for_select(Expense::CATEGORIES, params[:category]), include_blank: "All", class: "input", onchange: "this.form.requestSubmit()" %></div>
 <% end %>
 
 <div class="grid lg:grid-cols-[1fr_18rem] gap-4">
