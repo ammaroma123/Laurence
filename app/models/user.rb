@@ -10,7 +10,7 @@ class User < ApplicationRecord
   normalizes :email_address, with: ->(e) { e.strip.downcase }
   validates :email_address, presence: true, uniqueness: true, format: { with: /\A\S+\z/, message: "can't have spaces" }
   validates :password, length: { minimum: 6 }, allow_nil: true
-  validates :store, presence: { message: "must be picked for a shop employee" }, if: :staff?
+  validates :store, presence: { message: "must be picked for a sales login" }, if: :staff?
   before_validation { self.store = nil if admin? || owner? }
 
   scope :active, -> { where(active: true) }

@@ -12,7 +12,7 @@ module Access
     "accountant" => %i[view payments money costs stores]
   }.freeze
 
-  ROLE_NAMES = { "admin" => "Main admin", "owner" => "Owner", "staff" => "Shop employee", "accountant" => "Accountant" }.freeze
+  ROLE_NAMES = { "admin" => "Main admin", "owner" => "Owner", "staff" => "Sales", "accountant" => "Accountant" }.freeze
   ROLE_NOTES = {
     "admin" => "Everything in every shop. Makes logins and changes settings.",
     "owner" => "Everything in every shop, with costs and profit. No logins or settings.",

@@ -25,7 +25,7 @@
       </div>
     </fieldset>
     <div><%= f.label :store_id, "Shop", class: "label" %><%= f.select :store_id, Store.ordered.map { |s| [ s.name, s.id ] }, { include_blank: "Every shop (accountant only)" }, class: "input" %>
-      <p class="text-xs text-zinc-500 mt-1">A shop employee sees only this shop. An accountant can have one shop or every shop. Main admin and owner always see every shop.</p></div>
+      <p class="text-xs text-zinc-500 mt-1">A sales login sees only this shop. An accountant can have one shop or every shop. Main admin and owner always see every shop.</p></div>
     <% if user.persisted? %>
       <label class="flex items-center gap-3"><%= f.check_box :active, class: "size-5" %><span><span class="font-medium">This login works</span><span class="block text-sm text-zinc-500">Untick when someone leaves. They are signed out at once and can't sign in again. Their past sales stay.</span></span></label>
     <% end %>
