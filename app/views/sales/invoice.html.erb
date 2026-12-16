@@ -4,6 +4,9 @@
   @page { size: A4; margin: 0; }
   .inv { --brand: <%= s.invoice_color %>; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .inv-sheet { width: 210mm; min-height: 297mm; padding: 14mm 16mm 10mm; }
+  /* The two names sit on one line: same height, same baseline, either side of the logo. */
+  .inv-name-en, .inv-name-ar { font-size: 30px; line-height: 40px; height: 40px; white-space: nowrap; }
+  .inv-name-ar { font-size: 28px; }
   .inv .brand { color: var(--brand); }
   .inv .brand-bg { background: var(--brand); color: #fff; }
   .inv .brand-line { border-color: var(--brand); }
@@ -43,13 +46,13 @@
     <%# Header: English name and address left, logo in the middle, Arabic right %>
     <div class="relative grid grid-cols-[1fr_auto_1fr] items-center gap-6 pb-5 border-b-2 brand-line inv-head">
       <div>
-        <div class="font-serif text-3xl brand leading-tight"><%= s.name %></div>
+        <div class="inv-name-en font-serif brand"><%= s.name %></div>
       </div>
       <div class="flex justify-center">
         <% if logo %><img src="<%= logo %>" alt="<%= s.name %>" class="h-[24mm] w-[24mm] object-contain"><% end %>
       </div>
       <div class="ar text-right">
-        <div class="text-2xl font-semibold brand"><%= s.name_ar.presence || s.name %></div>
+        <div class="inv-name-ar font-semibold brand"><%= s.name_ar.presence || s.name %></div>
       </div>
     </div>
 
@@ -123,18 +126,20 @@
       </tbody>
     </table>
 
+    <%# Totals: label, amount and Arabic label each in their own column, so the amounts line up. %>
+    <% row = "grid grid-cols-[24mm_1fr_26mm] items-baseline gap-2 px-3" %>
     <div class="relative ml-auto w-[95mm] space-y-1.5">
-      <div class="flex justify-between"><span>Subtotal</span><span class="tabular-nums"><%= qar_exact @sale.subtotal %></span><span class="ar text-zinc-500">المجموع الفرعي</span></div>
+      <div class="<%= row %>"><span>Subtotal</span><span class="tabular-nums text-right whitespace-nowrap"><%= qar_exact @sale.subtotal %></span><span class="ar text-zinc-500">المجموع الفرعي</span></div>
       <% if @sale.discount.positive? %>
-        <div class="flex justify-between"><span>Discount</span><span class="tabular-nums">− <%= qar_exact @sale.discount %></span><span class="ar text-zinc-500">الخصم</span></div>
+        <div class="<%= row %>"><span>Discount</span><span class="tabular-nums text-right whitespace-nowrap">− <%= qar_exact @sale.discount %></span><span class="ar text-zinc-500">الخصم</span></div>
       <% end %>
-      <div class="flex justify-between items-center font-bold text-base rounded-lg brand-bg px-3 py-2 !mt-3"><span>Total</span><span class="tabular-nums"><%= qar_exact @sale.total %></span><span class="ar">الإجمالي</span></div>
-      <div class="flex justify-between text-zinc-600 pt-1"><span>Paid</span><span class="tabular-nums"><%= qar_exact @sale.amount_paid %></span><span class="ar">المدفوع</span></div>
+      <div class="<%= row %> !items-center font-bold text-base rounded-lg brand-bg py-2 !mt-3"><span>Total</span><span class="tabular-nums text-right whitespace-nowrap"><%= qar_exact @sale.total %></span><span class="ar">الإجمالي</span></div>
+      <div class="<%= row %> text-zinc-600 pt-1"><span>Paid</span><span class="tabular-nums text-right whitespace-nowrap"><%= qar_exact @sale.amount_paid %></span><span class="ar">المدفوع</span></div>
       <% if @sale.balance_due.positive? %>
-        <div class="flex justify-between font-semibold"><span>Balance due</span><span class="tabular-nums"><%= qar_exact @sale.balance_due %></span><span class="ar">المتبقي</span></div>
+        <div class="<%= row %> font-semibold"><span>Balance due</span><span class="tabular-nums text-right whitespace-nowrap"><%= qar_exact @sale.balance_due %></span><span class="ar">المتبقي</span></div>
       <% end %>
       <% if @sale.refunded.positive? %>
-        <div class="flex justify-between text-zinc-600"><span>Refunded</span><span class="tabular-nums"><%= qar_exact @sale.refunded %></span><span class="ar">المسترد</span></div>
+        <div class="<%= row %> text-zinc-600"><span>Refunded</span><span class="tabular-nums text-right whitespace-nowrap"><%= qar_exact @sale.refunded %></span><span class="ar">المسترد</span></div>
       <% end %>
     </div>
 
